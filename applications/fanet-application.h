@@ -10,6 +10,7 @@
 #include <unordered_map>
 #include <functional>
 #include "ns3/fanet-plr.h"
+#include "ns3/fanet-packet-processor.h"
 
 namespace ns3
 {
@@ -23,6 +24,7 @@ namespace ns3
             virtual ~FANETApplication();
 
             std::unique_ptr<PLRManager> m_plrManager;
+            FANETPacketProcessor packetProcessor;
 
             /**
              * @brief Sets the destination IPv4 address.
@@ -69,33 +71,33 @@ namespace ns3
              */
             uint16_t GetPort();
 
-            /**
-             * @brief Retrieves the packet queue.
-             * 
-             * This function returns a reference to the queue holding packets to be processed.
-             * 
-             * @return A reference to the packet queue.
-             */
-            std::queue<Ptr<Packet>>& GetPacketQueue();
+            // /**
+            //  * @brief Retrieves the packet queue.
+            //  * 
+            //  * This function returns a reference to the queue holding packets to be processed.
+            //  * 
+            //  * @return A reference to the packet queue.
+            //  */
+            // std::queue<Ptr<Packet>>& GetPacketQueue();
 
-            /**
-             * @brief Retrieves the address queue.
-             * 
-             * This function returns a reference to the queue holding addresses associated with packets.
-             * 
-             * @return A reference to the address queue.
-             */
-            std::queue<Address>& GetAddressQueue();
+            // /**
+            //  * @brief Retrieves the address queue.
+            //  * 
+            //  * This function returns a reference to the queue holding addresses associated with packets.
+            //  * 
+            //  * @return A reference to the address queue.
+            //  */
+            // std::queue<Address>& GetAddressQueue();
 
-            /**
-             * @brief Processes the next packet in the queue.
-             * 
-             * This function retrieves and processes the next packet from the packet queue.
-             * It removes the packet from the queue, extracts its header, and dispatches it 
-             * to the appropriate handler based on the packet type (HELLO, DATA, REQUEST, RESPONSE).
-             * If the queue is not empty after processing, it schedules the next packet for processing.
-             */
-            void ProcessNextPacket(); 
+            // /**
+            //  * @brief Processes the next packet in the queue.
+            //  * 
+            //  * This function retrieves and processes the next packet from the packet queue.
+            //  * It removes the packet from the queue, extracts its header, and dispatches it 
+            //  * to the appropriate handler based on the packet type (HELLO, DATA, REQUEST, RESPONSE).
+            //  * If the queue is not empty after processing, it schedules the next packet for processing.
+            //  */
+            // void ProcessNextPacket(); 
 
             virtual void EnableInfoLog();
             virtual void EnableDebugLog();
@@ -132,18 +134,19 @@ namespace ns3
             Ipv4Address m_destAddr;
             /// @brief Port to listen to
             uint16_t m_port;
-            /// @brief Queue to store received packets for processing
-            std::queue<Ptr<Packet>> m_packetQueue;
-            /// @brief  Queue to store sender addresses associated with received packets
-            std::queue<Address> m_addressQueue;
-            /// @brief unordered map to store hello service-handler key-value pairs
-            std::unordered_map<int, std::function<void(FANETHeader*, Ptr<Packet>, Address)>> helloServiceHandlers;
-            /// @brief unordered map to store data service-handler key-value pairs
-            std::unordered_map<int, std::function<void(FANETHeader*, Ptr<Packet>, Address)>> dataServiceHandlers;
-            /// @brief unordered map to store request service-handler key-value pairs
-            std::unordered_map<int, std::function<void(FANETHeader*, Ptr<Packet>, Address)>> requestServiceHandlers;
-            /// @brief unordered map to store response service-handler key-value pairs
-            std::unordered_map<int, std::function<void(FANETHeader*, Ptr<Packet>, Address)>> responseServiceHandlers;     
+            // /// @brief Queue to store received packets for processing
+            // std::queue<Ptr<Packet>> m_packetQueue;
+            // /// @brief  Queue to store sender addresses associated with received packets
+            // std::queue<Address> m_addressQueue;
+            // /// @brief unordered map to store hello service-handler key-value pairs
+            // std::unordered_map<int, std::function<void(FANETHeader*, Ptr<Packet>, Address)>> helloServiceHandlers;
+            // /// @brief unordered map to store data service-handler key-value pairs
+            // std::unordered_map<int, std::function<void(FANETHeader*, Ptr<Packet>, Address)>> dataServiceHandlers;
+            // /// @brief unordered map to store request service-handler key-value pairs
+            // std::unordered_map<int, std::function<void(FANETHeader*, Ptr<Packet>, Address)>> requestServiceHandlers;
+            // /// @brief unordered map to store response service-handler key-value pairs
+            // std::unordered_map<int, std::function<void(FANETHeader*, Ptr<Packet>, Address)>> responseServiceHandlers;     
+
 
             
 

@@ -28,8 +28,8 @@ namespace ns3
 
     void FANETCommunication::ReceivePacket(Ptr<FANETApplication> app, Ptr<Socket> socket)
     {
-        std::queue<Ptr<Packet>>& packetQueue = app->GetPacketQueue();
-        std::queue<Address>& addressQueue = app->GetAddressQueue();
+        std::queue<Ptr<Packet>>& packetQueue = app->packetProcessor.GetPacketQueue();
+        std::queue<Address>& addressQueue = app->packetProcessor.GetAddressQueue();
 
         Ptr<Packet> packet;
         Address from;
@@ -42,6 +42,6 @@ namespace ns3
         }
 
         if (!packetQueue.empty())
-            Simulator::ScheduleNow(&FANETApplication::ProcessNextPacket, app);
+            Simulator::ScheduleNow(MakeCallback(&FANETPacketProcessor::ProcessNextPacket, &app->packetProcessor));
     }
 }

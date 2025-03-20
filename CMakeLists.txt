@@ -10,6 +10,7 @@ build_lib(
     applications/fanet-application.cc
     applications/fanet-communication.cc
     applications/fanet-plr.cc
+    applications/fanet-packet-processor.cc
     applications/add-client-server/add-server.cc
     applications/add-client-server/add-client.cc
     applications/cluster-node-app/cluster-node-app.cc
@@ -29,6 +30,7 @@ build_lib(
     applications/fanet-application.h
     applications/fanet-communication.h
     applications/fanet-plr.h
+    applications/fanet-packet-processor.h
     applications/add-client-server/add-server.h
     applications/add-client-server/add-client.h
     applications/cluster-node-app/cluster-node-app.h
