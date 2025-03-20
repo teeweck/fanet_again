@@ -59,7 +59,7 @@ namespace ns3
     {
         FANETApplication::RegisterHandlers();
 
-        helloServiceHandlers[CH_PROMO] = [this] (FANETHeader* header, Ptr<Packet> packet, Address from ) { HandleCHPromo(header, packet, from); };
+        packetProcessor.RegisterHandler(HELLO, CH_PROMO, [this] (FANETHeader* header, Ptr<Packet> packet, Address from ) { HandleCHPromo(header, packet, from); }); 
     }
 
     void ClusterNodeApp::EnableInfoLog()

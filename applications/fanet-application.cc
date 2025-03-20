@@ -28,83 +28,6 @@ namespace ns3
 
     uint16_t FANETApplication::GetPort() { return m_port; }
 
-    std::queue<Ptr<Packet>>& FANETApplication::GetPacketQueue() { return m_packetQueue; }
-
-    std::queue<Address>& FANETApplication::GetAddressQueue() { return m_addressQueue; }
-
-    void FANETApplication::ProcessNextPacket()
-    {
-        if (m_packetQueue.empty())
-            return;
-
-        Ptr<Packet> packet = m_packetQueue.front();
-        Address addr = m_addressQueue.front();
-        m_packetQueue.pop();
-        m_addressQueue.pop();
-
-        FANETHeader header;
-        packet->RemoveHeader(header);
-
-        // Use the dynamically registered handlers
-        switch (header.GetType())
-        {
-            case HELLO:
-                ProcessHelloPacket(&header, packet, addr);
-                break;
-            case DATA:
-                ProcessDataPacket(&header, packet, addr);
-                break;
-            case REQUEST:
-                ProcessRequestPacket(&header, packet, addr);
-                break;
-            case RESPONSE:
-                ProcessResponsePacket(&header, packet, addr);
-                break;
-            default:
-                NS_LOG_WARN("Unknown packet type received!");
-                return;
-        }
-
-        if (!m_packetQueue.empty()) {
-            Simulator::ScheduleNow(&FANETApplication::ProcessNextPacket, this);
-        }
-    }
-
-    void FANETApplication::ProcessHelloPacket(FANETHeader* header, Ptr<Packet> packet, Address from) {
-        auto it = helloServiceHandlers.find(header->GetService());
-        if (it != helloServiceHandlers.end()) {
-            it->second(header, packet, from);  
-        } else {
-            NS_LOG_DEBUG("No Hello handler registered for service type: " << header->GetService());
-        }
-    }
-
-    void FANETApplication::ProcessDataPacket(FANETHeader* header, Ptr<Packet> packet, Address from) {
-        auto it = dataServiceHandlers.find(header->GetService());
-        if (it != dataServiceHandlers.end()) {
-            it->second(header, packet, from);
-        } else {
-            NS_LOG_DEBUG("No Data handler registered for service type: " << header->GetService());
-        }
-    }
-
-    void FANETApplication::ProcessRequestPacket(FANETHeader* header, Ptr<Packet> packet, Address from) {
-        auto it = requestServiceHandlers.find(header->GetService());
-        if (it != requestServiceHandlers.end()) {
-            it->second(header, packet, from);
-        } else {
-            NS_LOG_DEBUG("No Request handler registered for service type: " << header->GetService());
-        }
-    }
-
-    void FANETApplication::ProcessResponsePacket(FANETHeader* header, Ptr<Packet> packet, Address from) {
-        auto it = responseServiceHandlers.find(header->GetService());
-        if (it != responseServiceHandlers.end()) {
-            it->second(header, packet, from);
-        } else {
-            NS_LOG_DEBUG("No Response handler registered for service type: " << header->GetService());
-        }
-    }
 
     void FANETApplication::EnableInfoLog()
     {
@@ -120,9 +43,9 @@ namespace ns3
 
     void FANETApplication::RegisterHandlers()
     {
-        dataServiceHandlers[PLR] = [this] (FANETHeader* header, Ptr<Packet> packet, Address from) { m_plrManager->HandleData(this, header, packet, from); };
-        requestServiceHandlers[PLR] = [this] (FANETHeader* header, Ptr<Packet> packet, Address from) { m_plrManager->HandleRequest(this, header, packet, from ); };
-        responseServiceHandlers[PLR] = [this] (FANETHeader* header, Ptr<Packet> packet, Address from) { m_plrManager->HandleResponse(this, header, packet, from ); };
+        packetProcessor.RegisterHandler(DATA, PLR, [this] (FANETHeader* header, Ptr<Packet> packet, Address from) { m_plrManager->HandleData(this, header, packet, from); });
+        packetProcessor.RegisterHandler(REQUEST, PLR, [this] (FANETHeader* header, Ptr<Packet> packet, Address from) { m_plrManager->HandleRequest(this, header, packet, from ); });
+        packetProcessor.RegisterHandler(DATA, PLR, [this] (FANETHeader* header, Ptr<Packet> packet, Address from) { m_plrManager->HandleResponse(this, header, packet, from ); });
     }
 
     void FANETApplication::HandleRead(Ptr<Socket> socket)
