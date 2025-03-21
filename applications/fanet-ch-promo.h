@@ -5,6 +5,7 @@
 #include "ns3/packet.h"
 #include "ns3/address.h"
 #include "ns3/fanet-application.h"
+#include "ns3/ipv4-address.h"
 
 namespace ns3
 {
@@ -12,6 +13,7 @@ namespace ns3
     {
         private:
             bool m_isCH;
+            Ipv4Address m_gdtIp;
 
         public:
 
@@ -19,11 +21,13 @@ namespace ns3
         
             virtual ~CHPromoManager();
 
+            void Setup(Ipv4Address gdtIp);
+
             bool GetCHStatus();
 
             void NotifyGDT(Ptr<FANETApplication> app, bool isCH);
 
-            void SendNotifGdtMessage(Ptr<FANETApplication> app);
+            void SendNotifyGdtMessage(Ptr<FANETApplication> app);
 
             void HandleCHPromo(Ptr<FANETApplication> app, FANETHeader* header, Ptr<Packet> packet, Address from);
     };
