@@ -14,18 +14,28 @@
 
 namespace ns3
 {
-    class FANETApplication : public Application  // Inherit from ns3::Application
+    class FANETApplication : public Application  
     {
         public:
-
-            //static TypeId GetTypeId();
-
+            /// @brief FANETApplication constructor
             FANETApplication();
+
+            /// @brief FANETApplication destructor
             virtual ~FANETApplication();
 
+            /// @class FANETPacketProcessor
+            /// @brief Handles packet processing logic for the application, including queuing, 
+            ///        and dispatching packets to appropriate handlers.
             FANETPacketProcessor packetProcessor;
+
+            /// @brief Manages the Packet Loss Ratio (PLR) service provided by the application.
+            /// @details Responsible for handling PLR-related tasks, such as packet loss ratio
+            ///          from device to device/cluster/network 
             std::unique_ptr<PLRManager> m_plrManager;
 
+            /// @brief Stores dynamically registered service handlers for processing different types of FANET packets.
+            /// @details The outer map key represents the service type, while the inner map key represents 
+            ///          the specific packet type. Each entry maps to a function that processes the packet.
             std::unordered_map<int, std::unordered_map<int, std::function<void(FANETHeader*, Ptr<Packet>, Address)>>> serviceHandlers;
 
             /**
@@ -109,8 +119,25 @@ namespace ns3
             /// @brief Port to listen to
             uint16_t m_port;
 
-            void HandleRead(Ptr<Socket> socket);
 
+            /**
+             * @brief Handles incoming data on the specified socket.
+             * 
+             * This function is triggered when data is received on the socket. It 
+             * delegates packet processing to FANETCommunication::ReceivePacket().
+             * 
+             * @param socket The socket on which data was received.
+             */
+            void HandleRead(Ptr<Socket> socket);
+            
+            /**
+             * @brief Initializes the FANET application.
+             * 
+             * This function sets up the UDP socket, binds it to the specified port, 
+             * enables broadcast, and assigns a receive callback. It also sets the 
+             * receive buffer size to 65536 bytes. Finally, it calls the base class 
+             * DoInitialize() to ensure proper NS-3 application setup.
+             */
             virtual void DoInitialize() override;
             
     };
