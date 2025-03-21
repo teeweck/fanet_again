@@ -26,6 +26,8 @@ namespace ns3
             FANETPacketProcessor packetProcessor;
             std::unique_ptr<PLRManager> m_plrManager;
 
+            std::unordered_map<int, std::unordered_map<int, std::function<void(FANETHeader*, Ptr<Packet>, Address)>>> serviceHandlers;
+
             /**
              * @brief Sets the destination IPv4 address.
              * 
@@ -75,16 +77,6 @@ namespace ns3
             virtual void EnableDebugLog();
 
         protected:
-            /// @brief unordered map to store hello service-handler key-value pairs
-            std::unordered_map<int, std::function<void(FANETHeader*, Ptr<Packet>, Address)>> helloServiceHandlers;
-            /// @brief unordered map to store data service-handler key-value pairs
-            std::unordered_map<int, std::function<void(FANETHeader*, Ptr<Packet>, Address)>> dataServiceHandlers;
-            /// @brief unordered map to store request service-handler key-value pairs
-            std::unordered_map<int, std::function<void(FANETHeader*, Ptr<Packet>, Address)>> requestServiceHandlers;
-            /// @brief unordered map to store response service-handler key-value pairs
-            std::unordered_map<int, std::function<void(FANETHeader*, Ptr<Packet>, Address)>> responseServiceHandlers;
-
-            
             /**
              * @brief Starts the application.
              * 

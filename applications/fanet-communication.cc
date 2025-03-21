@@ -1,5 +1,6 @@
 #include "fanet-communication.h"
 #include "ns3/core-module.h"
+#include <functional>
 
 namespace ns3
 {
@@ -42,6 +43,8 @@ namespace ns3
         }
 
         if (!packetQueue.empty())
-            Simulator::ScheduleNow(MakeCallback(&FANETPacketProcessor::ProcessNextPacket, &app->packetProcessor));
+            Simulator::ScheduleNow([app](){
+              app->packetProcessor.ProcessNextPacket(app->serviceHandlers);  
+            });
     }
 }

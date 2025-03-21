@@ -52,7 +52,9 @@ namespace ns3
     {
         FANETApplication::RegisterHandlers();
 
-        packetProcessor.RegisterHandler(HELLO, CH_PROMO, [this] (FANETHeader* header, Ptr<Packet> packet, Address from ) { HandleCHPromo(header, packet, from); }); 
+        //packetProcessor.RegisterHandler(HELLO, CH_PROMO, [this] (FANETHeader* header, Ptr<Packet> packet, Address from ) { HandleCHPromo(header, packet, from); }); 
+        packetProcessor.RegisterHandler(serviceHandlers, HELLO, CH_PROMO, [this] (FANETHeader* header, Ptr<Packet> packet, Address from) { HandleCHPromo(header, packet, from); });
+        
     }
 
     void GDTApp::EnableInfoLog()

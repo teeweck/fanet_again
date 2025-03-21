@@ -219,13 +219,13 @@ namespace ns3
         }
 
         // Starting PLR test on some nodes. Note: as of now if there is no mechanism to check what if the response packet from the query was not received.
-        Ptr<Node> node = this->fanet->GDTNode.Get(0);
-        Ptr<FANETApplication> gdtapp = DynamicCast<FANETApplication>(node->GetApplication(0));
-        if (gdtapp) gdtapp->m_plrManager->StartTest(gdtapp, 3, 0, NETWORK_BROADCAST, 20, 0.5);
+        // Ptr<Node> node = this->fanet->GDTNode.Get(0);
+        // Ptr<FANETApplication> gdtapp = DynamicCast<FANETApplication>(node->GetApplication(0));
+        // if (gdtapp) gdtapp->m_plrManager->StartTest(gdtapp, 3, 0, NETWORK_BROADCAST, 20, 0.5);
 
-        // node = this->fanet->clusters[2].Get(0);
-        // Ptr<FANETApplication> app = DynamicCast<FANETApplication>(node->GetApplication(0));
-        // if (app) app->m_plrManager->StartTest(app, 10, this->fanet->clusters[2].Get(0)->GetId(), NETWORK_BROADCAST, 20, 0.5);
+        Ptr<Node> node = this->fanet->clusters[2].Get(0);
+        Ptr<ClusterNodeApp> app = DynamicCast<ClusterNodeApp>(node->GetApplication(0));
+        if (app) app->m_plrManager->StartTest(app, 10, this->fanet->clusters[2].Get(0)->GetId(), this->ipv4->clustersInterfaces[0].GetAddress(1), 20, 0.5);
 
         // node = this->fanet->clusters[1].Get(2);
         // Ptr<ClusterNodeApp> app = DynamicCast<ClusterNodeApp>

@@ -47,9 +47,6 @@ namespace ns3
         // handling for correct sequence of plr packets
         if (seqNum >= m_expectedSeqPLR[nodeId])
         {
-            NS_LOG_UNCOND("Node " << nodeId << " - Lost packets count updated: " << m_lostPacketsPLR[nodeId]);
-            NS_LOG_UNCOND("Node " << nodeId << " - Received packets count updated: " << m_receivedPacketsPLR[nodeId]);
-            NS_LOG_UNCOND("Node " << nodeId << " - Expected sequence number updated to: " << m_expectedSeqPLR[nodeId]);
 
             m_lostPacketsPLR[nodeId] += (seqNum - m_expectedSeqPLR[nodeId]);
             m_receivedPacketsPLR[nodeId]++;
@@ -63,11 +60,7 @@ namespace ns3
             m_lostPacketsPLR[nodeId] = seqNum == 0 ? 0 : seqNum;  //reset and account for the packets that could have been lost at the start of new test
             m_receivedPacketsPLR[nodeId] = 1;  // Start counting received packets
         }
-            
         
-            NS_LOG_UNCOND("Node " << nodeId << " - Lost packets count updated: " << m_lostPacketsPLR[nodeId]);
-            NS_LOG_UNCOND("Node " << nodeId << " - Received packets count updated: " << m_receivedPacketsPLR[nodeId]);
-            NS_LOG_UNCOND("Node " << nodeId << " - Expected sequence number updated to: " << m_expectedSeqPLR[nodeId]);
 
         NS_LOG_INFO("At time " << Simulator::Now().GetSeconds() << "s, Node " 
             << app->GetNode()->GetId() << " received PLR packet from Node " << header->GetNodeId() << " (Seq no. = " << seqNum << ") . Current PLR: " << GetPLR(nodeId) * 100 << "%");

@@ -43,9 +43,9 @@ namespace ns3
 
     void FANETApplication::RegisterHandlers()
     {
-        packetProcessor.RegisterHandler(DATA, PLR, [this] (FANETHeader* header, Ptr<Packet> packet, Address from) { m_plrManager->HandleData(this, header, packet, from); });
-        packetProcessor.RegisterHandler(REQUEST, PLR, [this] (FANETHeader* header, Ptr<Packet> packet, Address from) { m_plrManager->HandleRequest(this, header, packet, from ); });
-        packetProcessor.RegisterHandler(DATA, PLR, [this] (FANETHeader* header, Ptr<Packet> packet, Address from) { m_plrManager->HandleResponse(this, header, packet, from ); });
+        packetProcessor.RegisterHandler(serviceHandlers, DATA, PLR, [this] (FANETHeader* header, Ptr<Packet> packet, Address from) { m_plrManager->HandleData(this, header, packet, from); });
+        packetProcessor.RegisterHandler(serviceHandlers, REQUEST, PLR, [this] (FANETHeader* header, Ptr<Packet> packet, Address from) { m_plrManager->HandleRequest(this, header, packet, from ); });
+        packetProcessor.RegisterHandler(serviceHandlers, RESPONSE, PLR, [this] (FANETHeader* header, Ptr<Packet> packet, Address from) { m_plrManager->HandleResponse(this, header, packet, from ); });
     }
 
     void FANETApplication::HandleRead(Ptr<Socket> socket)
