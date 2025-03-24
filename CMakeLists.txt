@@ -8,6 +8,7 @@ build_lib(
     helper/FANETRoutingHelper.cc
     helper/FANETTopologyHelper.cc
     applications/fanet-application.cc
+    applications/fanet-ch-promo.cc
     applications/fanet-communication.cc
     applications/fanet-plr.cc
     applications/fanet-packet-processor.cc
@@ -28,6 +29,7 @@ build_lib(
     helper/FANETTopologyHelper.h
     helper/FANETAppHelper.h
     applications/fanet-application.h
+    applications/fanet-ch-promo.h
     applications/fanet-communication.h
     applications/fanet-plr.h
     applications/fanet-packet-processor.h

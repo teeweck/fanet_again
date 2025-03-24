@@ -24,6 +24,8 @@ namespace ns3
             /// @brief Destructor for ClusterNodeApp
             virtual ~ClusterNodeApp();
 
+            
+
             /**
              * @brief Configures the application with GDT IP, port and cluster Index
              * @param gdtIp The IP address of the GDT
