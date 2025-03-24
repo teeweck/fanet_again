@@ -6,6 +6,11 @@
 #include "ns3/node.h"
 #include "ns3/application.h"
 
+#include "ns3/FANETTopologyHelper.h"
+#include "ns3/FANETAddressHelper.h"
+#include "ns3/gdt-app.h"
+#include "ns3/cluster-node-app.h"
+
 namespace ns3
 {
     /**
@@ -35,13 +40,18 @@ namespace ns3
         app->SetStopTime(Seconds(endTime));
     }
 
-    class FANETAppHelper 
+    class FANETAppHelper : public Object
     {
         public:
+            static TypeId GetTypeId(); 
             FANETAppHelper();
             virtual ~FANETAppHelper();
-            void InstallBasicFanetApp();
+            void InstallBasicFanetApp(Ptr<FANETTopologyHelper> fanet, Ptr<FANETAddressHelper> ipv4);
             void InstallPLRTest(Ptr<Node> node, double startTime, Ipv4Address destAddr, uint32_t pktsToSend, double interval);
+
+        private:
+            uint16_t m_gdtPort;
+            uint16_t m_clusterPort;
     };
 }
 

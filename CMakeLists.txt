@@ -3,6 +3,7 @@ build_lib(
   SOURCE_FILES
     helper/FANETAddressHelper.cc
     helper/FANETAnimationHelper.cc
+    helper/FANETAppHelper.cc
     helper/FANETDeviceHelper.cc
     helper/FANETMobilityHelper.cc
     helper/FANETRoutingHelper.cc
