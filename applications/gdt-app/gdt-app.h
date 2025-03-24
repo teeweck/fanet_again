@@ -27,7 +27,7 @@ namespace ns3
 
             std::map<uint32_t, uint32_t> m_clusterHeads;
 
-            CHPromoManager chPromoManager;
+            //CHPromoManager chPromoManager;
 
             /**
              * @brief Configure the application with the port number to listen to

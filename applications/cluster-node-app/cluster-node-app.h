@@ -25,7 +25,7 @@ namespace ns3
             /// @brief Destructor for ClusterNodeApp
             virtual ~ClusterNodeApp();
 
-            CHPromoManager chPromoManager;
+            //CHPromoManager chPromoManager;
 
             /**
              * @brief Configures the application with GDT IP, port and cluster Index

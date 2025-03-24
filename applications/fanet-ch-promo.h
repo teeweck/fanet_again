@@ -4,11 +4,11 @@
 #include "ns3/FANETHeader.h"
 #include "ns3/packet.h"
 #include "ns3/address.h"
-#include "ns3/fanet-application.h"
 #include "ns3/ipv4-address.h"
 
 namespace ns3
 {
+    class FANETApplication;
     class ClusterNodeApp;
     class GDTApp;
     class CHPromoManager

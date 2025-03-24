@@ -23,11 +23,6 @@ namespace ns3
              */
             NodeContainer CreateCluster(uint32_t nClusterMems);
 
-            /**
-             * @brief Storing the cluster nodes in a manner that will allow for better
-             */
-            void StoreClusterMembers();
-
             void CreateClusters(uint32_t nClusters, std::vector<uint32_t> nClusterNodes);
 
         public:
@@ -45,11 +40,6 @@ namespace ns3
             std::vector<Ptr<Node>> CHNodes;
             /// @brief Vector of vectors, where each inner vector contains pointers to nodes forming links.
             std::vector<std::vector<Ptr<Node>>> links;
-
-            // Variables that might not be used
-            std::vector<NodeContainer> clustersCMNodes;
-            NodeContainer clusterHeadNodes;
-            std::vector<NodeContainer> GDTtoCHLinkNodes;
 
             /// @brief Default constructor
             FANETTopologyHelper();

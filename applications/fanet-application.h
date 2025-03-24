@@ -11,6 +11,8 @@
 #include <functional>
 #include "ns3/fanet-plr.h"
 #include "ns3/fanet-packet-processor.h"
+#include "ns3/fanet-ch-promo.h"  
+
 
 namespace ns3
 {
@@ -27,6 +29,8 @@ namespace ns3
             /// @brief Handles packet processing logic for the application, including queuing, 
             ///        and dispatching packets to appropriate handlers.
             FANETPacketProcessor packetProcessor;
+
+            CHPromoManager chPromoManager;
 
             /// @brief Manages the Packet Loss Ratio (PLR) service provided by the application.
             /// @details Responsible for handling PLR-related tasks, such as packet loss ratio

@@ -60,7 +60,7 @@ namespace ns3
                 ServiceType service, 
                 std::function<void(FANETHeader*, Ptr<Packet>, Address)> handler);
 
-        protected:
+        private:
             /// @brief Queue to store received packets for processing
             std::queue<Ptr<Packet>> m_packetQueue;
             /// @brief  Queue to store sender addresses associated with received packets
