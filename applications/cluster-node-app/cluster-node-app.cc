@@ -70,6 +70,7 @@ namespace ns3
         FANETApplication::EnableInfoLog();
         LogComponentEnable("ClusterNodeApp", LOG_LEVEL_INFO);
         LogComponentEnable("ClusterNodeCHPromo", LOG_LEVEL_INFO);
+        LogComponentEnable("CHPromoManager", LOG_LEVEL_INFO);
     }
 
     void ClusterNodeApp::EnableDebugLog()
@@ -77,6 +78,7 @@ namespace ns3
         FANETApplication::EnableDebugLog();
         LogComponentEnable("ClusterNodeApp", LOG_LEVEL_DEBUG);
         LogComponentEnable("ClusterNodeCHPromo", LOG_LEVEL_DEBUG);
+        LogComponentEnable("CHPromoManager", LOG_LEVEL_DEBUG);
     }
 
     uint32_t ClusterNodeApp::GetClusterIndex() { return m_clusterIndex; }

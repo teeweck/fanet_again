@@ -9,6 +9,7 @@
 
 namespace ns3
 {
+    class ClusterNodeApp;
     class CHPromoManager
     {
         private:
@@ -34,7 +35,7 @@ namespace ns3
              * 
              * @param isCH True if the node is becoming a cluster head, false if it is being demoted.
              */
-            void NotifyGDT(Ptr<FANETApplication> app, bool isCH);
+            void NotifyGDT(Ptr<ClusterNodeApp> app, bool isCH);
 
             /**
              * @brief Sends a notification message to the GDT about the node's promotion to a cluster head.
@@ -43,7 +44,7 @@ namespace ns3
              * and sends it using FANETCommunication::SendPacket(). If the transmission is successful, a log entry 
              * is created with the current simulation time.
              */
-            void SendNotifyGdtMessage(Ptr<FANETApplication> app);
+            void SendNotifyGdtMessage(Ptr<ClusterNodeApp>);
 
             /**
              * @brief Handles a received cluster head promotion (CH_PROMO) message.

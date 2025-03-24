@@ -28,27 +28,21 @@ namespace ns3
         return m_isCH;
     }
 
-    void CHPromoManager::NotifyGDT(Ptr<FANETApplication> app, bool isCH)
+    void CHPromoManager::NotifyGDT(Ptr<ClusterNodeApp> app, bool isCH)
     {
-        if (Ptr<ClusterNodeApp> clusterNodeApp = DynamicCast<ClusterNodeApp>(clusterNodeApp))
-        {
-            m_isCH = isCH;
+        m_isCH = isCH;
 
-            if (isCH) Simulator::ScheduleNow(&CHPromoManager::SendNotifyGdtMessage, this, app);
-            else NS_LOG_DEBUG("Node " << app->GetNode()->GetId() << " demoted back to CH");
-        }
+        if (isCH) Simulator::ScheduleNow(&CHPromoManager::SendNotifyGdtMessage, this, app);
+        else NS_LOG_DEBUG("Node " << app->GetNode()->GetId() << " demoted back to CH");
     }
 
-    void CHPromoManager::SendNotifyGdtMessage(Ptr<FANETApplication> app)
+    void CHPromoManager::SendNotifyGdtMessage(Ptr<ClusterNodeApp> app)
     {
-        Ptr<ClusterNodeApp> clusterApp = DynamicCast<ClusterNodeApp>(app);
-
-        if (!clusterApp) return;
 
         FANETHeader header;
         header.SetType(HELLO);
-        header.SetClusterId(clusterApp->GetClusterIndex());
-        header.SetNodeId(clusterApp->GetNode()->GetId());
+        header.SetClusterId(app->GetClusterIndex());
+        header.SetNodeId(app->GetNode()->GetId());
         header.SetService(CH_PROMO);
 
         std::ostringstream message;
@@ -59,39 +53,44 @@ namespace ns3
 
         packet->AddHeader(header);
 
-        if (FANETCommunication::SendPacket(clusterApp, packet, m_gdtIp) > 0)
+        if (FANETCommunication::SendPacket(app, packet, m_gdtIp) > 0)
         {
             NS_LOG_INFO("At time " << Simulator::Now().GetSeconds() 
-                << " Cluster " << clusterApp->GetClusterIndex()
-                << " Node " << clusterApp->GetNode()->GetId() 
+                << " Cluster " << app->GetClusterIndex()
+                << " Node " << app->GetNode()->GetId() 
                 << " scheduled to notify GDT of its promotion to CH");        
         }
         else
         {
             NS_LOG_INFO("At time " << Simulator::Now().GetSeconds() 
-                << " Cluster " << clusterApp->GetClusterIndex() 
-                << " Node " << clusterApp->GetNode()->GetId()
+                << " Cluster " << app->GetClusterIndex() 
+                << " Node " << app->GetNode()->GetId()
                 << " failed to notify GDT of its promotion to CH");     
         }
     }
 
     void CHPromoManager::HandleCHPromo(Ptr<FANETApplication> app, FANETHeader* header, Ptr<Packet> packet, Address from)
     {
+        
         uint8_t buffer[128] = {0};
         packet->CopyData(buffer, packet->GetSize());
         std::string msg((char*)buffer);
 
-        NS_LOG_DEBUG("Node " << app->GetNode()->GetId() << " application received CH status notification: " << msg);
+        if (Ptr<ClusterNodeApp> clusterNodeApp = DynamicCast<ClusterNodeApp>(app))
+        {
+            NS_LOG_DEBUG("Node " << clusterNodeApp->GetNode()->GetId() << " application received CH status notification: " << msg);
 
-        if (msg == "BECOME_CH")
-        {
-            NotifyGDT(app, true);
-            m_isCH = true;
+            if (msg == "BECOME_CH")
+            {
+                NotifyGDT(clusterNodeApp, true);
+                m_isCH = true;
+            }
+            else if (msg == "STOP_CH")
+            {
+                NotifyGDT(clusterNodeApp, false);
+                m_isCH = false;
+            }   
         }
-        else if (msg == "STOP_CH")
-        {
-            NotifyGDT(app, false);
-            m_isCH = false;
-        }        
+     
     }
 }
