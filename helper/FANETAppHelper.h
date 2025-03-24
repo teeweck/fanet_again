@@ -46,7 +46,7 @@ namespace ns3
             static TypeId GetTypeId(); 
             FANETAppHelper();
             virtual ~FANETAppHelper();
-            void InstallBasicFanetApp(Ptr<FANETTopologyHelper> fanet, Ptr<FANETAddressHelper> ipv4);
+            void InstallBasicFanetApp(double simDuration, Ptr<FANETTopologyHelper> fanet, Ptr<FANETAddressHelper> ipv4);
             void InstallPLRTest(Ptr<Node> node, double startTime, Ipv4Address destAddr, uint32_t pktsToSend, double interval);
 
         private:

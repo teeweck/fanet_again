@@ -171,7 +171,7 @@ namespace ns3
 
     void FANETSimulator::InstallApplications()
     {
-        this->appHelper->InstallBasicFanetApp(this->fanet, this->ipv4);
+        this->appHelper->InstallBasicFanetApp(simDuration ,this->fanet, this->ipv4);
     }
 
 
@@ -199,32 +199,6 @@ namespace ns3
 
         this->InstallApplications();
 
-        // Setup application on all the nodes
-        InstallApplication<GDTApp>(
-            this->fanet->GDTNode.Get(0), 0.0, simDuration,
-            [this](Ptr<GDTApp> app) {
-                app->SetPort(8080);
-                app->EnableInfoLog();
-                app->m_plrManager->Setup(this->fanet->allNodes.GetN());
-                
-            }          
-        );
-        
-        for (size_t i = 0; i < this->fanet->clusters.size(); i++)
-        {
-            for (uint32_t j = 0; j < this->fanet->clusters[i].GetN(); j++)
-            {
-                InstallApplication<ClusterNodeApp>(
-                    this->fanet->clusters[i].Get(j), 0.0, simDuration,
-                    [this, i](Ptr<ClusterNodeApp> app) {
-                        app->SetUp(this->ipv4->GDTInterface.GetAddress(0), 8080, i, this->ipv4->GetClusterBaseIP(i));
-                        app->m_plrManager->Setup(this->fanet->allNodes.GetN());   
-                        app->EnableInfoLog();
-                    }
-                ); 
-            }
-        }
-
         // Starting PLR test on some nodes. Note: as of now if there is no mechanism to check what if the response packet from the query was not received.
         // Ptr<Node> node = this->fanet->GDTNode.Get(0);
         // Ptr<FANETApplication> gdtapp = DynamicCast<FANETApplication>(node->GetApplication(0));
@@ -232,7 +206,7 @@ namespace ns3
 
         Ptr<Node> node = this->fanet->clusters[2].Get(0);
         Ptr<ClusterNodeApp> app = DynamicCast<ClusterNodeApp>(node->GetApplication(0));
-        if (app) app->m_plrManager->StartTest(app, 10, this->fanet->clusters[2].Get(0)->GetId(), this->ipv4->clustersInterfaces[0].GetAddress(1), 20, 0.5);
+        if (app) app->m_plrManager->StartTest(app, 10, this->fanet->clusters[2].Get(0)->GetId(), NETWORK_BROADCAST, 20, 0.5);
 
         this->SetUpNetAnim();
 
@@ -325,5 +299,8 @@ namespace ns3
         
         ipv4->SetAttribute("baseNetworkAddress", Ipv4AddressValue(Ipv4Address(config["ipv4"]["baseNetworkAddress"].get<std::string>().c_str())));
         ipv4->SetAttribute("baseSubnetMask", Ipv4MaskValue(Ipv4Mask(config["ipv4"]["baseSubnetMask"].get<std::string>().c_str())));
+
+        appHelper->SetAttribute("clusterPort", UintegerValue(config["appData"]["clusterPort"]));
+        appHelper->SetAttribute("gdtPort", UintegerValue(config["appData"]["gdtPort"]));
     }
 }

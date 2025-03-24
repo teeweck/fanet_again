@@ -33,10 +33,31 @@ namespace ns3
 
     }
 
-    void FANETAppHelper::InstallBasicFanetApp(Ptr<FANETTopologyHelper> fanet, Ptr<FANETAddressHelper> ipv4)
+    void FANETAppHelper::InstallBasicFanetApp(double simDuration, Ptr<FANETTopologyHelper> fanet, Ptr<FANETAddressHelper> ipv4)
     {
-        NS_LOG_UNCOND(m_gdtPort);
-        NS_LOG_UNCOND(m_clusterPort);
+        InstallApplication<GDTApp>(
+            fanet->GDTNode.Get(0), 0.0, simDuration,
+            [this, fanet](Ptr<GDTApp> app) {
+                app->SetPort(m_gdtPort);
+                app->EnableInfoLog();
+                app->m_plrManager->Setup(fanet->allNodes.GetN());
+            }     
+        );
+
+        for (size_t i = 0; i < fanet->clusters.size(); i++)
+        {
+            for (uint32_t j = 0; j < fanet->clusters[i].GetN(); j++)
+            {
+                InstallApplication<ClusterNodeApp>(
+                    fanet->clusters[i].Get(j), 0.0, simDuration,
+                    [this, i, fanet, ipv4](Ptr<ClusterNodeApp> app) {
+                        app->SetUp(ipv4->GDTInterface.GetAddress(0), m_clusterPort, i, ipv4->GetClusterBaseIP(i));
+                        app->m_plrManager->Setup(fanet->allNodes.GetN());   
+                        app->EnableInfoLog();
+                    }
+                ); 
+            }
+        }
     }
 
     void FANETAppHelper::InstallPLRTest(Ptr<Node> node, double startTime, Ipv4Address destAddr, uint32_t pktsToSend, double interval)
