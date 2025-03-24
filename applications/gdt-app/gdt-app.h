@@ -9,6 +9,7 @@
 
 #include "ns3/fanet-application.h"
 #include "ns3/FANETHeader.h"
+#include "ns3/fanet-ch-promo.h"
 
 namespace ns3
 {
@@ -24,13 +25,15 @@ namespace ns3
             /// @brief Destructor of GDTApp
             ~GDTApp();
 
+            std::map<uint32_t, uint32_t> m_clusterHeads;
+
+            CHPromoManager chPromoManager;
+
             /**
              * @brief Configure the application with the port number to listen to
              * @param the port number used for communication
              */
             void SetPort(uint16_t port);
-
-            void PrintCHTable();
 
             /// @brief Enable NS_LOG_INFO for this component
             void EnableInfoLog() override;
@@ -41,7 +44,7 @@ namespace ns3
 
         private:
 
-            std::map<uint32_t, uint32_t> m_clusterHeads;
+            
 
             /// @brief Starts the application
             virtual void StartApplication() override;
@@ -57,8 +60,6 @@ namespace ns3
             virtual void DoInitialize() override;
 
             void RegisterHandlers() override;
-
-            void HandleCHPromo(FANETHeader* header, Ptr<Packet> packet, Address from);
     };
 }
 

@@ -53,7 +53,7 @@ namespace ns3
         FANETApplication::RegisterHandlers();
 
         //packetProcessor.RegisterHandler(HELLO, CH_PROMO, [this] (FANETHeader* header, Ptr<Packet> packet, Address from ) { HandleCHPromo(header, packet, from); }); 
-        packetProcessor.RegisterHandler(serviceHandlers, HELLO, CH_PROMO, [this] (FANETHeader* header, Ptr<Packet> packet, Address from) { HandleCHPromo(header, packet, from); });
+        packetProcessor.RegisterHandler(serviceHandlers, HELLO, CH_PROMO, [this] (FANETHeader* header, Ptr<Packet> packet, Address from) { chPromoManager.HandleCHPromo(this, header, packet, from); });
         
     }
 
@@ -61,12 +61,14 @@ namespace ns3
     {
         LogComponentEnable("GDTApp", LOG_LEVEL_INFO);
         LogComponentDisable("GDTApp", LOG_LEVEL_DEBUG);
-        LogComponentEnable("GdtChPromo", LOG_LEVEL_INFO);
+        //LogComponentEnable("GdtChPromo", LOG_LEVEL_INFO);
+        LogComponentEnable("CHPromoManager", LOG_LEVEL_INFO);
     }
 
     void GDTApp::EnableDebugLog()
     {
         LogComponentEnable("GDTApp", LOG_LEVEL_DEBUG);
-        LogComponentEnable("GdtChPromo", LOG_LEVEL_DEBUG);
+        //LogComponentEnable("GdtChPromo", LOG_LEVEL_DEBUG);
+        LogComponentEnable("CHPromoManager", LOG_LEVEL_DEBUG);
     }
 }
