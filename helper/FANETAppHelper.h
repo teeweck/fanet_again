@@ -35,11 +35,11 @@ namespace ns3
         app->SetStopTime(Seconds(endTime));
     }
 
-    class FANETApplicationHelper 
+    class FANETAppHelper 
     {
         public:
-            FANETApplicationHelper();
-            virtual ~FANETApplicationHelper();
+            FANETAppHelper();
+            virtual ~FANETAppHelper();
             void InstallBasicFanetApp();
             void InstallPLRTest(Ptr<Node> node, double startTime, Ipv4Address destAddr, uint32_t pktsToSend, double interval);
     };
