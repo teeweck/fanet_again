@@ -10,6 +10,7 @@
 namespace ns3
 {
     class ClusterNodeApp;
+    class GDTApp;
     class CHPromoManager
     {
         private:
@@ -57,6 +58,8 @@ namespace ns3
              * @param from   Address of the sender.
              */
             void HandleCHPromo(Ptr<FANETApplication> app, FANETHeader* header, Ptr<Packet> packet, Address from);
+
+            void PrintCHTable(Ptr<GDTApp>);
     };
 }
 
