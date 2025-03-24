@@ -75,6 +75,7 @@ namespace ns3
             void SetRoutingProtocol();
             void AssignAddress();
             void SetUpNetAnim();
+            void InstallApplications();
 
         public:
             static TypeId GetTypeId();
@@ -100,6 +101,8 @@ namespace ns3
 
             /// @brief Pointer to the FANET animation helper for visualization.
             FANETAnimationHelper *anim;
+
+            Ptr<FANETAppHelper> appHelper;
 
             void ParseClusterNodesString();
 

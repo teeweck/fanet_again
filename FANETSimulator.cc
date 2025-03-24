@@ -66,6 +66,7 @@ namespace ns3
         this->fanetDevices = CreateObject<FANETDeviceHelper>();
         this->router = CreateObject<FANETRoutingHelper>();
         this->ipv4 = CreateObject<FANETAddressHelper>();
+        this->appHelper = CreateObject<FANETAppHelper>();
     }
 
     void FANETSimulator::GetNClusters()
@@ -168,6 +169,11 @@ namespace ns3
 
     }
 
+    void FANETSimulator::InstallApplications()
+    {
+        this->appHelper->InstallBasicFanetApp(this->fanet, this->ipv4);
+    }
+
 
     void FANETSimulator::RunSimulation()
     {
@@ -190,6 +196,8 @@ namespace ns3
         this->SetRoutingProtocol();
 
         this->AssignAddress();
+
+        this->InstallApplications();
 
         // Setup application on all the nodes
         InstallApplication<GDTApp>(
