@@ -210,7 +210,6 @@ namespace ns3
                     this->fanet->clusters[i].Get(j), 0.0, simDuration,
                     [this, i](Ptr<ClusterNodeApp> app) {
                         app->SetUp(this->ipv4->GDTInterface.GetAddress(0), 8080, i, this->ipv4->GetClusterBaseIP(i));
-                        //app->SetupPLR(this->fanet->allNodes.GetN());
                         app->m_plrManager->Setup(this->fanet->allNodes.GetN());   
                         app->EnableInfoLog();
                     }
@@ -226,11 +225,6 @@ namespace ns3
         Ptr<Node> node = this->fanet->clusters[2].Get(0);
         Ptr<ClusterNodeApp> app = DynamicCast<ClusterNodeApp>(node->GetApplication(0));
         if (app) app->m_plrManager->StartTest(app, 10, this->fanet->clusters[2].Get(0)->GetId(), this->ipv4->clustersInterfaces[0].GetAddress(1), 20, 0.5);
-
-        // node = this->fanet->clusters[1].Get(2);
-        // Ptr<ClusterNodeApp> app = DynamicCast<ClusterNodeApp>
-
-        LogComponentDisable("ClusterNodeCHPromo", LOG_LEVEL_DEBUG);
 
         this->SetUpNetAnim();
 
