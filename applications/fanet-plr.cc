@@ -219,7 +219,7 @@ namespace ns3
         // if GDTApp, it forward the broadcast to all the cluster heads by broadcasting
         // if ClusterNodeApp and the node is a cluster head, execute the broadcast in its cluster
         if (Ptr<ClusterNodeApp> clusterNodeApp = DynamicCast<ClusterNodeApp>(app)){
-            if (!clusterNodeApp->GetCHStatus()) return;
+            if (!clusterNodeApp->chPromoManager.GetCHStatus()) return;
             else 
             {
                 if (!header->GetIsBroadcastForwarding())

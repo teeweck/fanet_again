@@ -28,6 +28,8 @@ namespace ns3
         m_port = port;
         m_clusterIndex = clusterIndex;
         m_clusterBaseIP = clusterBaseIP;
+
+        chPromoManager.Setup(gdtIp);
     }
 
     void ClusterNodeApp::StartApplication()
@@ -60,7 +62,7 @@ namespace ns3
         FANETApplication::RegisterHandlers();
 
         // packetProcessor.RegisterHandler(HELLO, CH_PROMO, [this] (FANETHeader* header, Ptr<Packet> packet, Address from ) { HandleCHPromo(header, packet, from); }); 
-        packetProcessor.RegisterHandler(serviceHandlers, HELLO, CH_PROMO, [this] (FANETHeader* header, Ptr<Packet> packet, Address from) { HandleCHPromo(header, packet, from); });
+        packetProcessor.RegisterHandler(serviceHandlers, HELLO, CH_PROMO, [this] (FANETHeader* header, Ptr<Packet> packet, Address from) { chPromoManager.HandleCHPromo(this, header, packet, from); });
     }
 
     void ClusterNodeApp::EnableInfoLog()

@@ -7,6 +7,7 @@
 #include "ns3/applications-module.h"
 #include "ns3/FANETHeader.h"
 #include "ns3/fanet-application.h"
+#include "ns3/fanet-ch-promo.h"
 
 namespace ns3
 {
@@ -24,7 +25,7 @@ namespace ns3
             /// @brief Destructor for ClusterNodeApp
             virtual ~ClusterNodeApp();
 
-            
+            CHPromoManager chPromoManager;
 
             /**
              * @brief Configures the application with GDT IP, port and cluster Index
@@ -33,16 +34,6 @@ namespace ns3
              * @param clusterIndex The index of the cluster
              */
             void SetUp(Ipv4Address gdtIp, uint16_t port, uint32_t clusterIndex, Ipv4Address clusterBaseIP);
-
-            /**
-             * @brief Notifies the GDT (Global Decision Table) about the node's cluster head (CH) status change.
-             * 
-             * If the node is promoted to a cluster head, it schedules a message to notify the GDT.
-             * Otherwise, it logs a message indicating that the node has been demoted.
-             * 
-             * @param isCH True if the node is becoming a cluster head, false if it is being demoted.
-             */
-            void NotifyGDT(bool isCH);
 
             /// @brief Enable NS_LOG_INFO for this component
             void EnableInfoLog() override;
@@ -61,9 +52,6 @@ namespace ns3
 
             /// @brief Getter method to get the common GDT interface IP
             Ipv4Address GetGdtIp();
-
-            /// @brief Getter method to obtain the cluster head status of the node
-            bool GetCHStatus();
 
         private:
 
@@ -98,14 +86,6 @@ namespace ns3
              */
             virtual void DoInitialize() override;
 
-            /**
-             * @brief Sends a notification message to the GDT about the node's promotion to a cluster head.
-             * 
-             * This function constructs a FANET header with cluster and node information, creates a message packet, 
-             * and sends it using FANETCommunication::SendPacket(). If the transmission is successful, a log entry 
-             * is created with the current simulation time.
-             */
-            void SendNotifyGdtMessage();
 
             /**
              * @brief Registers packet handlers for different FANET services.
@@ -115,19 +95,6 @@ namespace ns3
              */
             virtual void RegisterHandlers() override;
             
-            /**
-             * @brief Handles a received cluster head promotion (CH_PROMO) message.
-             * 
-             * This function extracts the message content from the packet and determines whether the node should 
-             * promote itself to a cluster head or step down. It updates the node's cluster head status accordingly.
-             * 
-             * @param header Pointer to the FANET packet header.
-             * @param packet Pointer to the received packet.
-             * @param from   Address of the sender.
-             */
-            void HandleCHPromo(FANETHeader* header, Ptr<Packet> packet, Address from);
-
-
 
     };
 }
