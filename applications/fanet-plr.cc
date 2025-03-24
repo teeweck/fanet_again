@@ -37,7 +37,9 @@ namespace ns3
 
     void PLRManager::HandleData(Ptr<FANETApplication> app, FANETHeader* header, Ptr<Packet> packet, Address from)
     {
-        if (HasReceivedNetworkBroadcast(app, header)) return;
+
+        if (FANETCommunication::HasReceivedNetworkBroadcast(app, header)) return;
+        //if (HasReceivedNetworkBroadcast(app, header)) return;
 
         uint32_t seqNum;
         packet->CopyData((uint8_t*) &seqNum, sizeof(uint32_t));
@@ -65,12 +67,14 @@ namespace ns3
         NS_LOG_INFO("At time " << Simulator::Now().GetSeconds() << "s, Node " 
             << app->GetNode()->GetId() << " received PLR packet from Node " << header->GetNodeId() << " (Seq no. = " << seqNum << ") . Current PLR: " << GetPLR(nodeId) * 100 << "%");
 
-        HandleNetworkBroadcast(app, header, packet, from);
+        //HandleNetworkBroadcast(app, header, packet, from);
+        FANETCommunication::HandleNetworkBroadcast(app, header, packet, from);
     }
 
     void PLRManager::HandleRequest(Ptr<FANETApplication> app, FANETHeader* header, Ptr<Packet> packet, Address from)
     {
-        if (HasReceivedNetworkBroadcast(app, header)) return;
+        if (FANETCommunication::HasReceivedNetworkBroadcast(app, header)) return;
+        //if (HasReceivedNetworkBroadcast(app, header)) return;
 
         Ipv4Address senderIp;
         if (header->GetIsBroadcast())
@@ -88,7 +92,8 @@ namespace ns3
         
         SendResponse(app, header->GetNodeId(), senderIp);
 
-        HandleNetworkBroadcast(app, header, packet, from);
+        //HandleNetworkBroadcast(app, header, packet, from);
+        FANETCommunication::HandleNetworkBroadcast(app, header, packet, from);
     }
 
     void PLRManager::HandleResponse(Ptr<FANETApplication> app, FANETHeader* header, Ptr<Packet> packet, Address from)
@@ -184,55 +189,5 @@ namespace ns3
     
         m_expectedSeqPLR[nodeId] = 0;
         m_lostPacketsPLR[nodeId] = 0;
-    }
-
-    bool PLRManager::HasReceivedNetworkBroadcast(Ptr<FANETApplication> app, FANETHeader* header)
-    {
-        // if the application is GDTApp, check if the packet have past through the gdt before
-        // if the packet have past through before perform no further actions
-        if (Ptr<GDTApp> gdtApp = DynamicCast<GDTApp>(app))
-            if (header->GetIsBroadcastForwarding()) return true;
-        // if the application is ClusterNodeApp,
-        if (Ptr<ClusterNodeApp> clusterNodeApp = DynamicCast<ClusterNodeApp>(app))
-        {
-            // check if this packet is forwarding a broadcast and if the sender of the broadcast came from a node in the same cluster
-            // if both conditions holds, it means that this cluster have already received the broadcast locally and do not need to receive it again
-            if (header->GetIsBroadcastForwarding() && header->GetClusterId() == clusterNodeApp->GetClusterIndex()) return true;
-        }
-
-
-        return false;
-    }
-
-    void PLRManager::HandleNetworkBroadcast(Ptr<FANETApplication> app, FANETHeader* header, Ptr<Packet> packet, Address from)
-    {
-        // if not a network broadcast no further action is required
-        if (!header->GetIsBroadcast()) return;
-        // if app is an GDTApp set the BroadcastFowarding flag to true
-        if (Ptr<GDTApp> gdtApp = DynamicCast<GDTApp>(app))
-        {
-            header->SetIsBroadcastForwarding(true); 
-            //header->SetBroadcastFrom(InetSocketAddress::ConvertFrom(from).GetIpv4());
-            //NS_LOG_UNCOND("Broacasting...");
-        }
-            
-        // if GDTApp, it forward the broadcast to all the cluster heads by broadcasting
-        // if ClusterNodeApp and the node is a cluster head, execute the broadcast in its cluster
-        if (Ptr<ClusterNodeApp> clusterNodeApp = DynamicCast<ClusterNodeApp>(app)){
-            if (!clusterNodeApp->chPromoManager.GetCHStatus()) return;
-            else 
-            {
-                if (!header->GetIsBroadcastForwarding())
-                {
-                    //header->SetIsBroadcastForwarding(true);
-                    //header->SetBroadcastFrom(InetSocketAddress::ConvertFrom(from).GetIpv4());
-                    packet->AddHeader(*header);
-                    FANETCommunication::SendPacket(app, packet, clusterNodeApp->GetGdtIp());
-                    return;
-                }
-            }
-        }
-        packet->AddHeader(*header);
-        FANETCommunication::SendPacket(app, packet, Ipv4Address("255.255.255.255"));
     }
 }
