@@ -59,7 +59,7 @@ namespace ns3
              */
             void HandleCHPromo(Ptr<FANETApplication> app, FANETHeader* header, Ptr<Packet> packet, Address from);
 
-            void PrintCHTable(Ptr<GDTApp>);
+            void PrintCHTable(Ptr<GDTApp> app);
     };
 }
 
