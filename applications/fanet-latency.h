@@ -26,6 +26,8 @@ namespace ns3
 
             double GetLatency(uint32_t nodeId);
 
+            double CalculateLatency(double sentTime, double rcvTime);
+
         private:
             std::vector<double> m_receiveLatency;
             std::vector<double> m_sendLatency;
