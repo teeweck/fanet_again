@@ -200,15 +200,6 @@ namespace ns3
 
         this->InstallApplications();
 
-        // Starting PLR test on some nodes. Note: as of now if there is no mechanism to check what if the response packet from the query was not received.
-        // Ptr<Node> node = this->fanet->GDTNode.Get(0);
-        // Ptr<FANETApplication> gdtapp = DynamicCast<FANETApplication>(node->GetApplication(0));
-        // if (gdtapp) gdtapp->m_plrManager->StartTest(gdtapp, 3, 0, NETWORK_BROADCAST, 20, 0.5);
-
-        // Ptr<Node> node = this->fanet->clusters[2].Get(1);
-        // Ptr<FANETApplication> app = DynamicCast<FANETApplication>(node->GetApplication(0));
-        // if (app) app->m_plrManager->StartTest(app, 3, this->fanet->clusters[0].Get(2)->GetId(), this->ipv4->clustersInterfaces[0].GetAddress(2), 20, 0.5);
-
         this->appHelper->InstallPLRTestNetworkBroadcast(3.0, 20, 0.5, 0, 0);
         //this->appHelper->InstallPLRTestClusterBroadcast(3.0, 20, 0.5, 1, 2);
         //this->appHelper->InstallPLRTestP2P(3.0, 20, 0.5, 2, 1, 0, 2);
@@ -216,58 +207,6 @@ namespace ns3
         this->SetUpNetAnim();
 
         this->fanetDevices->AssignClusterHeads(this->fanet, this->ipv4, this->anim);
-
-        // Install UDP Echo Server on a cluster 1 node
-        // UdpEchoServerHelper echoServer(9);
-        // ApplicationContainer serverApp = echoServer.Install(this->fanet->GDTNode.Get(0));
-        // serverApp.Start(Seconds(2.0));
-        // serverApp.Stop(Seconds(20.0));
-
-        // Install UDP Echo Client on last node
-        
-        // UdpEchoClientHelper echoClient1(this->ipv4->GDTInterface.GetAddress(0), 9);
-        // echoClient1.SetAttribute("MaxPackets", UintegerValue(5));
-        // echoClient1.SetAttribute("Interval", TimeValue(Seconds(5)));
-        // echoClient1.SetAttribute("PacketSize", UintegerValue(512));
-
-        // ApplicationContainer clientApp1 = echoClient1.Install(this->fanet->clusters[0].Get(1));
-        // clientApp1.Start(Seconds(3.0));
-        // clientApp1.Stop(Seconds(20.0));
-
-        // UdpEchoClientHelper echoClient2(this->ipv4->GDTInterface.GetAddress(0), 9);
-        // echoClient2.SetAttribute("MaxPackets", UintegerValue(1));
-        // echoClient2.SetAttribute("Interval", TimeValue(Seconds(5)));
-        // echoClient2.SetAttribute("PacketSize", UintegerValue(512));
-
-        // ApplicationContainer clientApp2 = echoClient2.Install(this->fanet->clusters[2].Get(2));
-        // clientApp2.Start(Seconds(3.0));
-        // clientApp2.Stop(Seconds(20.0));
-
-        // Ptr<AddServer> serverApp = CreateObject<AddServer>();
-        // this->fanet->GDTNode.Get(0)->AddApplication(serverApp);
-        // serverApp->SetStartTime(Seconds(0.0));
-        // serverApp->SetStopTime(Seconds(20.0));
-
-        // Ptr<AddClient> clientApp1 = CreateObject<AddClient>();
-        // clientApp1->Setup(this->ipv4->GDTInterface.GetAddress(0), 8080);
-        // this->fanet->clusters[1].Get(2)->AddApplication(clientApp1);
-        // clientApp1->SetStartTime(Seconds(3.0));
-        // clientApp1->SetStopTime(Seconds(20.0));
-
-        // Ptr<AddClient> clientApp2 = CreateObject<AddClient>();
-        // clientApp2->Setup(this->ipv4->GDTInterface.GetAddress(0), 8080);
-        // this->fanet->clusters[2].Get(2)->AddApplication(clientApp2);
-        // clientApp2->SetStartTime(Seconds(3.0));
-        // clientApp2->SetStopTime(Seconds(20.0));
-
-
-        // for (uint32_t i = 1; i < fanet->allNodes.GetN(); ++i) {
-        //     Ptr<AddClient> senderApp = CreateObject<AddClient>();
-        //     senderApp->Setup(, 8080);
-        //     nodes.Get(i)->AddApplication(senderApp);
-        //     senderApp->SetStartTime(Seconds(2.0));
-        //     senderApp->SetStopTime(Seconds(20.0));
-        // }
 
 
         this->anim->AnimateFANET(this->fanet);
