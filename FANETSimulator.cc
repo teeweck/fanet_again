@@ -171,7 +171,8 @@ namespace ns3
 
     void FANETSimulator::InstallApplications()
     {
-        this->appHelper->InstallBasicFanetApp(simDuration ,this->fanet, this->ipv4);
+        this->appHelper->Setup(this->fanet, this->ipv4);
+        this->appHelper->InstallBasicFanetApp(simDuration);
     }
 
 
@@ -204,9 +205,13 @@ namespace ns3
         // Ptr<FANETApplication> gdtapp = DynamicCast<FANETApplication>(node->GetApplication(0));
         // if (gdtapp) gdtapp->m_plrManager->StartTest(gdtapp, 3, 0, NETWORK_BROADCAST, 20, 0.5);
 
-        Ptr<Node> node = this->fanet->clusters[2].Get(0);
-        Ptr<ClusterNodeApp> app = DynamicCast<ClusterNodeApp>(node->GetApplication(0));
-        if (app) app->m_plrManager->StartTest(app, 10, this->fanet->clusters[2].Get(0)->GetId(), NETWORK_BROADCAST, 20, 0.5);
+        // Ptr<Node> node = this->fanet->clusters[2].Get(1);
+        // Ptr<FANETApplication> app = DynamicCast<FANETApplication>(node->GetApplication(0));
+        // if (app) app->m_plrManager->StartTest(app, 3, this->fanet->clusters[0].Get(2)->GetId(), this->ipv4->clustersInterfaces[0].GetAddress(2), 20, 0.5);
+
+        this->appHelper->InstallPLRTestNetworkBroadcast(3.0, 20, 0.5, 0, 0);
+        //this->appHelper->InstallPLRTestClusterBroadcast(3.0, 20, 0.5, 1, 2);
+        //this->appHelper->InstallPLRTestP2P(3.0, 20, 0.5, 2, 1, 0, 2);
 
         this->SetUpNetAnim();
 

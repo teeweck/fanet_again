@@ -33,26 +33,32 @@ namespace ns3
 
     }
 
-    void FANETAppHelper::InstallBasicFanetApp(double simDuration, Ptr<FANETTopologyHelper> fanet, Ptr<FANETAddressHelper> ipv4)
+    void FANETAppHelper::Setup(Ptr<FANETTopologyHelper> fanet, Ptr<FANETAddressHelper> ipv4)
+    {
+        m_fanet = fanet;
+        m_ipv4 = ipv4;
+    }
+
+    void FANETAppHelper::InstallBasicFanetApp(double simDuration)
     {
         InstallApplication<GDTApp>(
-            fanet->GDTNode.Get(0), 0.0, simDuration,
-            [this, fanet](Ptr<GDTApp> app) {
+            m_fanet->GDTNode.Get(0), 0.0, simDuration,
+            [this](Ptr<GDTApp> app) {
                 app->SetPort(m_gdtPort);
                 app->EnableInfoLog();
-                app->m_plrManager->Setup(fanet->allNodes.GetN());
+                app->m_plrManager->Setup(m_fanet->allNodes.GetN());
             }     
         );
 
-        for (size_t i = 0; i < fanet->clusters.size(); i++)
+        for (size_t i = 0; i < m_fanet->clusters.size(); i++)
         {
-            for (uint32_t j = 0; j < fanet->clusters[i].GetN(); j++)
+            for (uint32_t j = 0; j < m_fanet->clusters[i].GetN(); j++)
             {
                 InstallApplication<ClusterNodeApp>(
-                    fanet->clusters[i].Get(j), 0.0, simDuration,
-                    [this, i, fanet, ipv4](Ptr<ClusterNodeApp> app) {
-                        app->SetUp(ipv4->GDTInterface.GetAddress(0), m_clusterPort, i, ipv4->GetClusterBaseIP(i));
-                        app->m_plrManager->Setup(fanet->allNodes.GetN());   
+                    m_fanet->clusters[i].Get(j), 0.0, simDuration,
+                    [this, i](Ptr<ClusterNodeApp> app) {
+                        app->SetUp(m_ipv4->GDTInterface.GetAddress(0), m_clusterPort, i, m_ipv4->GetClusterBaseIP(i));
+                        app->m_plrManager->Setup(m_fanet->allNodes.GetN());   
                         app->EnableInfoLog();
                     }
                 ); 
@@ -60,8 +66,48 @@ namespace ns3
         }
     }
 
-    void FANETAppHelper::InstallPLRTest(Ptr<Node> node, double startTime, Ipv4Address destAddr, uint32_t pktsToSend, double interval)
+    void FANETAppHelper::InstallPLRTestP2P(double startTime, uint32_t pktsToSend, double interval, 
+                                    uint32_t srcClus, uint32_t srcClusNodeId, uint32_t destClus, uint32_t destClusNodeId)
     {
+        Ptr<Node> srcNode = srcClus == GDT_CLUSTER ? srcNode = m_fanet->GDTNode.Get(0) 
+                                : m_fanet->clusters[srcClus].Get(srcClusNodeId);
 
+        Ptr<Node> destNode = destClus == GDT_CLUSTER ? m_fanet->GDTNode.Get(0) 
+                                : m_fanet->clusters[destClus].Get(destClusNodeId);
+
+        uint32_t destNodeId = destNode->GetId();
+
+        Ipv4Address destAddr = destClus == GDT_CLUSTER ? m_ipv4->GDTInterface.GetAddress(0) 
+                                : m_ipv4->clustersInterfaces[destClus].GetAddress(destClusNodeId); 
+
+        RunPLRTest(srcNode, startTime, destNodeId, destAddr, pktsToSend, interval);
+    }
+
+    void FANETAppHelper::InstallPLRTestClusterBroadcast(double startTime, uint32_t pktsToSend, double interval, uint32_t srcClus, uint32_t srcClusNodeId)
+    {
+        Ptr<Node> srcNode = srcClus == GDT_CLUSTER ? m_fanet->GDTNode.Get(0) 
+                                : m_fanet->clusters[srcClus].Get(srcClusNodeId);
+
+        uint32_t destNodeId = srcNode->GetId();
+
+        Ipv4Address clustBroadcastAddr = Ipv4Address(m_ipv4->clustersInterfaces[srcClus].GetAddress(srcClusNodeId).Get() | 0x000000FF);
+
+        RunPLRTest(srcNode, startTime, destNodeId, clustBroadcastAddr, pktsToSend, interval);
+    }
+
+    void FANETAppHelper::InstallPLRTestNetworkBroadcast(double startTime, uint32_t pktsToSend, double interval, uint32_t srcClus, uint32_t srcClusNodeId)
+    {
+        Ptr<Node> srcNode = srcClus == GDT_CLUSTER ? m_fanet->GDTNode.Get(0) 
+                        : m_fanet->clusters[srcClus].Get(srcClusNodeId);
+        
+        uint32_t destNodeId = srcNode->GetId();
+
+        RunPLRTest(srcNode, startTime, destNodeId, NETWORK_BROADCAST, pktsToSend, interval);
+    }
+
+    void FANETAppHelper::RunPLRTest(Ptr<Node> node, double startTime, uint32_t destNodeId, Ipv4Address destAddr, uint32_t pktsToSend, double interval)
+    {
+        Ptr<FANETApplication> app = DynamicCast<FANETApplication>(node->GetApplication(0));
+        if (app) app->m_plrManager->StartTest(app, startTime, destNodeId, destAddr, pktsToSend, interval);
     }
 }

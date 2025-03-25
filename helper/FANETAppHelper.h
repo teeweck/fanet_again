@@ -11,6 +11,8 @@
 #include "ns3/gdt-app.h"
 #include "ns3/cluster-node-app.h"
 
+#define GDT_CLUSTER 9999
+
 namespace ns3
 {
     /**
@@ -46,12 +48,19 @@ namespace ns3
             static TypeId GetTypeId(); 
             FANETAppHelper();
             virtual ~FANETAppHelper();
-            void InstallBasicFanetApp(double simDuration, Ptr<FANETTopologyHelper> fanet, Ptr<FANETAddressHelper> ipv4);
-            void InstallPLRTest(Ptr<Node> node, double startTime, Ipv4Address destAddr, uint32_t pktsToSend, double interval);
+            void Setup(Ptr<FANETTopologyHelper> app, Ptr<FANETAddressHelper> ipv4);
+            void InstallBasicFanetApp(double simDuration);
+            void InstallPLRTestP2P(double startTime, uint32_t pktsToSend, double interval, 
+                                    uint32_t srcClus, uint32_t srcClusNodeId, uint32_t destClus, uint32_t destClusNodeId);
+            void InstallPLRTestClusterBroadcast(double startTime, uint32_t pktsToSend, double interval, uint32_t srcClus, uint32_t srcClusNodeId);
+            void InstallPLRTestNetworkBroadcast(double startTime, uint32_t pktsToSend, double interval, uint32_t srcClus, uint32_t srcClusNodeId);
 
         private:
             uint16_t m_gdtPort;
             uint16_t m_clusterPort;
+            Ptr<FANETTopologyHelper> m_fanet;
+            Ptr<FANETAddressHelper> m_ipv4;
+            void RunPLRTest(Ptr<Node> node, double startTime, uint32_t destNodeId, Ipv4Address destAddr, uint32_t pktsToSend, double interval);
     };
 }
 
