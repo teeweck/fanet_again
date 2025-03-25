@@ -304,7 +304,7 @@ namespace ns3
                     NS_LOG_INFO("At time " << Simulator::Now().GetSeconds() << "s, Node " 
                           << clusterNode->GetId() << " selected as cluster head");
 
-                    NotifyCHStatusChange(clusterNode, "BECOME_CH");
+                    Simulator::ScheduleNow(&FANETDeviceHelper::NotifyCHStatusChange, this, clusterNode, "BECOME_CH");
 
                     break;
                 }
@@ -336,7 +336,7 @@ namespace ns3
                 curGdtIpv4Ptr->SetDown(gdtInterfaceIndex);
                 curCHIpv4Ptr->SetDown(clusterNodeInterfaceIndex);
 
-                NotifyCHStatusChange(clusterHeadNode, "STOP_CH");
+                Simulator::ScheduleNow(&FANETDeviceHelper::NotifyCHStatusChange, this, clusterHeadNode, "STOP_CH");
 
                 for (size_t j = 0; j < ipv4->clustersLinkInterfaces[i].size(); j++)
                 {
@@ -378,7 +378,8 @@ namespace ns3
                           << clusterNode->GetId() << " reassigned as cluster head");
 
                         // Notify application layer of change in CH status
-                        NotifyCHStatusChange(clusterNode, "BECOME_CH");
+                        Simulator::ScheduleNow(&FANETDeviceHelper::NotifyCHStatusChange, this, clusterNode, "BECOME_CH");
+
                         break;
                     }
                 }
