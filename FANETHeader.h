@@ -20,6 +20,7 @@ namespace ns3
         GENERAL,
         PLR,
         CH_PROMO,
+        LATENCY,
         OTHER_SERVICE
     };
 
