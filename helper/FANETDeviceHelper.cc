@@ -80,7 +80,12 @@ namespace ns3
                                 StringValue("ns3::TdmaWifiMac"),
                                 MakeStringAccessor(&FANETDeviceHelper::linkMacType),
                                 MakeStringChecker()
-                                );               
+                                )
+                .AddAttribute(  "chUpdateInterval",
+                                "Seconds before checking if there is a need to change the cluster head",
+                                DoubleValue(5.0),
+                                MakeDoubleAccessor(&FANETDeviceHelper::m_CHUpdateInterval),
+                                MakeDoubleChecker<double>());              
         return tid;
     }
 
@@ -311,7 +316,7 @@ namespace ns3
             }
         }
 
-        Simulator::Schedule(Seconds(5.0), &FANETDeviceHelper::ReassignClusterHeads, this, fanet, ipv4, anim);
+        Simulator::Schedule(Seconds(m_CHUpdateInterval), &FANETDeviceHelper::ReassignClusterHeads, this, fanet, ipv4, anim);
     }
 
     void FANETDeviceHelper::ReassignClusterHeads(Ptr<FANETTopologyHelper> fanet, Ptr<FANETAddressHelper> ipv4, FANETAnimationHelper* anim)
@@ -389,7 +394,7 @@ namespace ns3
 
         anim->UpdateCHAnim(fanet->CHNodes);
 
-        Simulator::Schedule(Seconds(5.0), &FANETDeviceHelper::ReassignClusterHeads, this, fanet, ipv4, anim);      
+        Simulator::Schedule(Seconds(m_CHUpdateInterval), &FANETDeviceHelper::ReassignClusterHeads, this, fanet, ipv4, anim);      
     }
 
     void FANETDeviceHelper::NotifyCHStatusChange(Ptr<Node> node, std::string status)

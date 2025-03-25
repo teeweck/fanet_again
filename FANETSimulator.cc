@@ -230,6 +230,7 @@ namespace ns3
         SetAttribute("filename", StringValue(config["filename"].get<std::string>()));
         SetAttribute("simulationDuration", DoubleValue(config["simulationDuration"]));
  
+        fanetDevices->SetAttribute("chUpdateInterval", DoubleValue(config["fanetDevices"]["chUpdateInterval"]));
         fanetDevices->SetAttribute("clusterWifiStandard", EnumValue(wifiStandardMap[config["fanetDevices"]["clusterWifiStandard"].get<std::string>()]));
         fanetDevices->SetAttribute("clusterWifiChannelPropagationDelay", StringValue(config["fanetDevices"]["clusterWifiChannelPropagationDelay"].get<std::string>()));
         fanetDevices->SetAttribute("clusterPropagationLossModel", StringValue(config["fanetDevices"]["clusterPropagationLossModel"].get<std::string>()));

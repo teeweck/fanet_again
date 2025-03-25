@@ -20,6 +20,9 @@ namespace ns3
      */
     class FANETDeviceHelper : public Object {
     private:
+
+        double m_CHUpdateInterval;
+
         WifiStandard clusterWifiStandard = WIFI_STANDARD_80211b; /**< WiFi standard used for clusters. */
         std::string clusterWifiChannelPropagationDelay; /**< Propagation delay model for cluster WiFi channels. */
         std::string clusterPropagationLossModel; /**< Propagation loss model for clusters. */
