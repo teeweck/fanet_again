@@ -61,6 +61,8 @@ namespace ns3
         packet->CopyData((uint8_t*) &sentTime, sizeof(double));
 
         SendResponse(app, header->GetNodeId(), senderIp, sentTime);
+
+        FANETCommunication::HandleNetworkBroadcast(app, header, packet, from);
     }
 
     void LatencyManager::HandleResponse(Ptr<FANETApplication> app, FANETHeader* header, Ptr<Packet> packet, Address from)
