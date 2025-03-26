@@ -8,6 +8,12 @@
 
 namespace ns3
 {
+    typedef struct _RTTData 
+    {
+        double RTT;
+        double lastUpdated;
+    } RTTData;
+
     class LatencyManager : public Object
     {
         public:
@@ -16,9 +22,9 @@ namespace ns3
             LatencyManager();
             virtual ~LatencyManager();
 
-            void Setup(uint32_t nNodes);
+            void Setup(uint32_t nNodes, double timeout, uint32_t maxRetries);
 
-            void StartTest(Ptr<FANETApplication> app, double startTime, uint32_t nodeId, Ipv4Address destAddress, uint32_t pktsToSend, double interval);
+            void StartTest(Ptr<FANETApplication> app, double startTime, uint32_t nodeId, Ipv4Address destAddress);
             
             void HandleRequest(Ptr<FANETApplication> app, FANETHeader* header, Ptr<Packet> packet, Address from);
             void HandleResponse(Ptr<FANETApplication> app, FANETHeader* header, Ptr<Packet> packet, Address from);
@@ -26,12 +32,12 @@ namespace ns3
             void SendRequest(Ptr<FANETApplication> app, uint32_t nodeId, Ipv4Address destAddress);
             void SendResponse(Ptr<FANETApplication> app, uint32_t nodeId, Ipv4Address destAddress, double sentTime);
 
-            double GetLatency(uint32_t nodeId);
+            RTTData GetLatency(uint32_t nodeId);
 
             double CalculateLatency(double sentTime, double rcvTime);
  
         private:
-            std::vector<double> m_RTT;
+            std::vector<RTTData> m_RTT;
     };
 }
 

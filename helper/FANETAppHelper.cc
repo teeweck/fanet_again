@@ -46,9 +46,9 @@ namespace ns3
             m_fanet->GDTNode.Get(0), 0.0, simDuration,
             [this](Ptr<GDTApp> app) {
                 app->SetPort(m_gdtPort);
-                app->EnableInfoLog();
+                //app->EnableInfoLog();
                 app->m_plrManager->Setup(m_fanet->allNodes.GetN());
-                app->m_latencyManager->Setup(m_fanet->allNodes.GetN());
+                app->m_latencyManager->Setup(m_fanet->allNodes.GetN(), 2.0, 3);
             }     
         );
 
@@ -61,8 +61,8 @@ namespace ns3
                     [this, i](Ptr<ClusterNodeApp> app) {
                         app->SetUp(m_ipv4->GDTInterface.GetAddress(0), m_clusterPort, i, m_ipv4->GetClusterBaseIP(i));
                         app->m_plrManager->Setup(m_fanet->allNodes.GetN());  
-                        app->m_latencyManager->Setup(m_fanet->allNodes.GetN()); 
-                        app->EnableInfoLog();
+                        app->m_latencyManager->Setup(m_fanet->allNodes.GetN(), 2.0, 3); 
+                        //app->EnableInfoLog();
                     }
                 ); 
             }

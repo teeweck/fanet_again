@@ -200,7 +200,7 @@ namespace ns3
 
         this->InstallApplications();
 
-        //this->appHelper->InstallPLRTestNetworkBroadcast(3.0, 20, 0.5, GDT_CLUSTER, 0);
+        this->appHelper->InstallPLRTestNetworkBroadcast(3.0, 20, 0.5, 0, 0);
         //this->appHelper->InstallPLRTestClusterBroadcast(3.0, 20, 0.5, 1, 2);
         //this->appHelper->InstallPLRTestP2P(3.0, 20, 0.5, 2, 1, 0, 2);
 
@@ -208,11 +208,12 @@ namespace ns3
 
         this->fanetDevices->AssignClusterHeads(this->fanet, this->ipv4, this->anim);
 
-        Ptr<Node> node = this->fanet->GDTNode.Get(0);
+        Ptr<Node> node = this->fanet->clusters[2].Get(0);
         Ptr<FANETApplication> app = DynamicCast<FANETApplication>(node->GetApplication(0));
-        uint32_t nodeId = 0;
+        uint32_t nodeId = this->fanet->clusters[2].Get(0)->GetId();
         Ipv4Address destAddr = NETWORK_BROADCAST;
-        Simulator::Schedule(Seconds(3.0), &LatencyManager::SendRequest, app->m_latencyManager, app, nodeId, destAddr);
+        //Simulator::Schedule(Seconds(10.0), &LatencyManager::SendRequest, app->m_latencyManager, app, nodeId, destAddr);
+        app->m_latencyManager->StartTest(app, 10.0,nodeId, destAddr);
 
         this->anim->AnimateFANET(this->fanet);
 

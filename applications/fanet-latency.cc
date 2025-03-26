@@ -21,7 +21,6 @@ namespace ns3
 
     LatencyManager::LatencyManager() 
     {
-
     }
 
     LatencyManager::~LatencyManager()
@@ -29,14 +28,17 @@ namespace ns3
         
     }
 
-    void LatencyManager::Setup(uint32_t nNodes)
+    void LatencyManager::Setup(uint32_t nNodes, double timeout, uint32_t maxRetries)
     {
-        m_RTT.assign(nNodes, 0);
+        RTTData dummy;
+        dummy.lastUpdated = -9999;
+        dummy.RTT = -9999;
+        m_RTT.assign(nNodes, dummy);
     }
 
-    void LatencyManager::StartTest(Ptr<FANETApplication> app, double startTime, uint32_t nodeId, Ipv4Address destAddress, uint32_t pktsToSend, double interval)
+    void LatencyManager::StartTest(Ptr<FANETApplication> app, double startTime, uint32_t nodeId, Ipv4Address destAddress)
     {
-        
+        Simulator::Schedule(Seconds(startTime), &LatencyManager::SendRequest, this, app, nodeId, destAddress);
     }
 
     void LatencyManager::HandleRequest(Ptr<FANETApplication> app, FANETHeader* header, Ptr<Packet> packet, Address from)
@@ -60,7 +62,7 @@ namespace ns3
         double sentTime;
         packet->CopyData((uint8_t*) &sentTime, sizeof(double));
 
-        SendResponse(app, header->GetNodeId(), senderIp, sentTime);
+        Simulator::ScheduleNow(&LatencyManager::SendResponse, this, app, header->GetNodeId(), senderIp, sentTime);
 
         FANETCommunication::HandleNetworkBroadcast(app, header, packet, from);
     }
@@ -76,7 +78,8 @@ namespace ns3
 
         double RTT = CalculateLatency(sentTime, rcvTime);
         
-        m_RTT[header->GetNodeId()] = RTT;
+        m_RTT[header->GetNodeId()] = RTTData{ .RTT = RTT,
+                                              .lastUpdated = rcvTime};
 
         NS_LOG_INFO("At time " << rcvTime
             << "s, Node " << app->GetNode()->GetId() 
@@ -104,6 +107,7 @@ namespace ns3
         packet->AddHeader(header);
 
         int result = FANETCommunication::SendPacket(app, packet, destAddress);
+        //m_timeoutEvent[nodeId] = Simulator::Schedule(Seconds(simTime + m_timeout), &LatencyManager::HandleTimeout, this, app, nodeId, destAddress);
         NS_LOG_INFO("At time " << simTime << "s, Node " 
             << app->GetNode()->GetId() << " sent Latency request to Node " << nodeId);
     }
@@ -134,7 +138,7 @@ namespace ns3
             << " sent latency response to Node " << nodeId);
     }
 
-    double LatencyManager::GetLatency(uint32_t nodeId) { return m_RTT[nodeId]; }
+    RTTData LatencyManager::GetLatency(uint32_t nodeId) { return m_RTT[nodeId]; }
 
     double LatencyManager::CalculateLatency(double sentTime, double rcvTime) { return rcvTime - sentTime; }
 }
