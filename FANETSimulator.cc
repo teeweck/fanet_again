@@ -208,6 +208,11 @@ namespace ns3
 
         this->fanetDevices->AssignClusterHeads(this->fanet, this->ipv4, this->anim);
 
+        Ptr<Node> node = this->fanet->clusters[2].Get(0);
+        Ptr<FANETApplication> app = DynamicCast<FANETApplication>(node->GetApplication(0));
+        uint32_t nodeId = this->fanet->clusters[0].Get(1)->GetId();
+        Ipv4Address destAddr = this->ipv4->clustersInterfaces[0].GetAddress(1);
+        Simulator::Schedule(Seconds(10.0), &LatencyManager::SendRequest, app->m_latencyManager, app, nodeId, destAddr);
 
         this->anim->AnimateFANET(this->fanet);
 

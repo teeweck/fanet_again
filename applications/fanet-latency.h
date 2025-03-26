@@ -8,9 +8,11 @@
 
 namespace ns3
 {
-    class LatencyManager
+    class LatencyManager : public Object
     {
         public:
+
+            static TypeId GetTypeId();
             LatencyManager();
             virtual ~LatencyManager();
 

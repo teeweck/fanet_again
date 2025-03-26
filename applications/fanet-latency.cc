@@ -9,7 +9,17 @@ namespace ns3
 {
     NS_LOG_COMPONENT_DEFINE("LatencyManager");
 
-    LatencyManager::LatencyManager()
+    TypeId LatencyManager::GetTypeId()
+    {
+        static TypeId tid = 
+            TypeId("LatencyManger")
+            .SetParent<ns3::Object>()
+            .AddConstructor<LatencyManager>();
+
+        return tid;
+    }
+
+    LatencyManager::LatencyManager() 
     {
 
     }
@@ -91,7 +101,7 @@ namespace ns3
         Ptr<Packet> packet = Create<Packet>((uint8_t*) &simTime, sizeof(double));
         packet->AddHeader(header);
 
-        FANETCommunication::SendPacket(app, packet, destAddress);
+        int result = FANETCommunication::SendPacket(app, packet, destAddress);
         NS_LOG_INFO("At time " << simTime << "s, Node " 
             << app->GetNode()->GetId() << " sent Latency request to Node " << nodeId);
     }

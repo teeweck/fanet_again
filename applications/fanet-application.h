@@ -11,11 +11,13 @@
 #include <functional>
 #include "ns3/fanet-plr.h"
 #include "ns3/fanet-packet-processor.h"
-#include "ns3/fanet-ch-promo.h"  
+#include "ns3/fanet-ch-promo.h"
+#include "ns3/fanet-latency.h"
 
 
 namespace ns3
 {
+    class LatencyManager;
     class FANETApplication : public Application  
     {
         public:
@@ -31,6 +33,8 @@ namespace ns3
             FANETPacketProcessor packetProcessor;
 
             CHPromoManager chPromoManager;
+
+            Ptr<LatencyManager> m_latencyManager;
 
             /// @brief Manages the Packet Loss Ratio (PLR) service provided by the application.
             /// @details Responsible for handling PLR-related tasks, such as packet loss ratio

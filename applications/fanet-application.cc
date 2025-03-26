@@ -13,8 +13,9 @@ namespace ns3
         m_socket(nullptr), 
         m_destAddr(Ipv4Address("0.0.0.0")), 
         m_port(8080)
-        
-    {}
+    {
+        m_latencyManager = CreateObject<LatencyManager>();
+    }
 
 
     FANETApplication::~FANETApplication(){}
@@ -47,8 +48,9 @@ namespace ns3
         packetProcessor.RegisterHandler(serviceHandlers, DATA, PLR, [this] (FANETHeader* header, Ptr<Packet> packet, Address from) { m_plrManager->HandleData(this, header, packet, from); });
         packetProcessor.RegisterHandler(serviceHandlers, REQUEST, PLR, [this] (FANETHeader* header, Ptr<Packet> packet, Address from) { m_plrManager->HandleRequest(this, header, packet, from ); });
         packetProcessor.RegisterHandler(serviceHandlers, RESPONSE, PLR, [this] (FANETHeader* header, Ptr<Packet> packet, Address from) { m_plrManager->HandleResponse(this, header, packet, from ); });
+        packetProcessor.RegisterHandler(serviceHandlers, REQUEST, LATENCY, [this] (FANETHeader* header, Ptr<Packet> packet, Address from) { m_latencyManager->HandleRequest(this, header, packet, from ); });
+        packetProcessor.RegisterHandler(serviceHandlers, RESPONSE, LATENCY, [this] (FANETHeader* header, Ptr<Packet> packet, Address from) { m_latencyManager->HandleResponse(this, header, packet, from ); });
     }
-
 
     void FANETApplication::HandleRead(Ptr<Socket> socket)
     {
