@@ -1,5 +1,6 @@
 #include "fanet-latency.h"
-#include "cluster-node-app.h"
+#include "ns3/cluster-node-app.h"
+#include "ns3/gdt-app.h"
 #include "ns3/fanet-communication.h"
 #include "ns3/inet-socket-address.h"
 
@@ -47,6 +48,7 @@ namespace ns3
             << " received latency request from Node " << header->GetNodeId());
 
         double sentTime;
+        packet->CopyData((uint8_t*) &sentTime, sizeof(double));
 
         SendResponse(app, header->GetNodeId(), senderIp, sentTime);
     }
@@ -72,22 +74,22 @@ namespace ns3
 
     void LatencyManager::SendRequest(Ptr<FANETApplication> app, uint32_t nodeId, Ipv4Address destAddress)
     {
-        Ptr<FANETHeader> header = CreateObject<FANETHeader>();
-        header->SetType(REQUEST);
-        header->SetService(LATENCY);
-        if (Ptr<GDTApp> gdtapp = DynamicCast<GDTApp>(app)) header->SetClusterId(9999);
-        else if (Ptr<ClusterNodeApp> clusterNodeApp = DynamicCast<ClusterNodeApp>(app)) header->SetClusterId(clusterNodeApp->GetClusterIndex());
-        header->SetNodeId(app->GetNode()->GetId());
+        FANETHeader header;
+        header.SetType(REQUEST);
+        header.SetService(LATENCY);
+        if (Ptr<GDTApp> gdtapp = DynamicCast<GDTApp>(app)) header.SetClusterId(9999);
+        else if (Ptr<ClusterNodeApp> clusterNodeApp = DynamicCast<ClusterNodeApp>(app)) header.SetClusterId(clusterNodeApp->GetClusterIndex());
+        header.SetNodeId(app->GetNode()->GetId());
         if (destAddress.IsBroadcast()) {
-            header->SetIsBroadcast(true);
+            header.SetIsBroadcast(true);
             Ptr<Ipv4> ipv4 = app->GetNode()->GetObject<Ipv4>();
-            header->SetBroadcastFrom(ipv4->GetAddress(1, 0).GetLocal());
-            if (Ptr<GDTApp> gdtapp = DynamicCast<GDTApp>(app)) header->SetIsBroadcastForwarding(true);
+            header.SetBroadcastFrom(ipv4->GetAddress(1, 0).GetLocal());
+            if (Ptr<GDTApp> gdtapp = DynamicCast<GDTApp>(app)) header.SetIsBroadcastForwarding(true);
         }
 
         double simTime = Simulator::Now().GetSeconds();
         Ptr<Packet> packet = Create<Packet>((uint8_t*) &simTime, sizeof(double));
-        packet->AddHeader(*header);
+        packet->AddHeader(header);
 
         FANETCommunication::SendPacket(app, packet, destAddress);
         NS_LOG_INFO("At time " << simTime << "s, Node " 
@@ -97,21 +99,21 @@ namespace ns3
     void LatencyManager::SendResponse(Ptr<FANETApplication> app, uint32_t nodeId, Ipv4Address destAddress, double sentTime)
     {
         // Send back the response packet with the latency calculated and 
-        Ptr<FANETHeader> header = CreateObject<FANETHeader>();
-        header->SetType(RESPONSE);
-        header->SetService(LATENCY);
-        if (Ptr<GDTApp> gdtapp = DynamicCast<GDTApp>(app)) header->SetClusterId(9999);
-        else if (Ptr<ClusterNodeApp> clusterNodeApp = DynamicCast<ClusterNodeApp>(app)) header->SetClusterId(clusterNodeApp->GetClusterIndex());
-        header->SetNodeId(app->GetNode()->GetId());
+        FANETHeader header;
+        header.SetType(RESPONSE);
+        header.SetService(LATENCY);
+        if (Ptr<GDTApp> gdtapp = DynamicCast<GDTApp>(app)) header.SetClusterId(9999);
+        else if (Ptr<ClusterNodeApp> clusterNodeApp = DynamicCast<ClusterNodeApp>(app)) header.SetClusterId(clusterNodeApp->GetClusterIndex());
+        header.SetNodeId(app->GetNode()->GetId());
         if (destAddress.IsBroadcast()) {
-            header->SetIsBroadcast(true);
+            header.SetIsBroadcast(true);
             Ptr<Ipv4> ipv4 = app->GetNode()->GetObject<Ipv4>();
-            header->SetBroadcastFrom(ipv4->GetAddress(1, 0).GetLocal());
-            if (Ptr<GDTApp> gdtapp = DynamicCast<GDTApp>(app)) header->SetIsBroadcastForwarding(true);
+            header.SetBroadcastFrom(ipv4->GetAddress(1, 0).GetLocal());
+            if (Ptr<GDTApp> gdtapp = DynamicCast<GDTApp>(app)) header.SetIsBroadcastForwarding(true);
         }
 
         Ptr<Packet> packet = Create<Packet>((uint8_t*) &sentTime, sizeof(double));
-        packet->AddHeader(*header);
+        packet->AddHeader(header);
 
         FANETCommunication::SendPacket(app, packet, Ipv4Address::ConvertFrom(destAddress));
 
