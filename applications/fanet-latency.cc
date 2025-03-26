@@ -1,10 +1,13 @@
 #include "fanet-latency.h"
 #include "cluster-node-app.h"
 #include "ns3/fanet-communication.h"
+#include "ns3/inet-socket-address.h"
 
 
 namespace ns3
 {
+    NS_LOG_COMPONENT_DEFINE("LatencyManager");
+
     LatencyManager::LatencyManager()
     {
 
@@ -17,8 +20,7 @@ namespace ns3
 
     void LatencyManager::Setup(uint32_t nNodes)
     {
-        m_receiveLatency.assign(nNodes, 0);
-        m_sendLatency.assign(nNodes, 0);
+        m_RTT.assign(nNodes, 0);
     }
 
     void LatencyManager::StartTest(Ptr<FANETApplication> app, double startTime, uint32_t nodeId, Ipv4Address destAddress, uint32_t pktsToSend, double interval)
@@ -40,34 +42,32 @@ namespace ns3
         else
             senderIp = InetSocketAddress::ConvertFrom(from).GetIpv4();
 
-        double rcvSimTime = Simulator::Now().GetSeconds();
+        NS_LOG_INFO("At time " << Simulator::Now().GetSeconds()
+            << "s, Node " << app->GetNode()->GetId() 
+            << " received latency request from Node " << header->GetNodeId());
+
+        double sentTime;
+
+        SendResponse(app, header->GetNodeId(), senderIp, sentTime);
+    }
+
+    void LatencyManager::HandleResponse(Ptr<FANETApplication> app, FANETHeader* header, Ptr<Packet> packet, Address from)
+    {
+        if (FANETCommunication::HasReceivedNetworkBroadcast(app, header)) return;
+
+        double rcvTime = Simulator::Now().GetSeconds();
 
         double sentTime;
         packet->CopyData((uint8_t*) &sentTime, sizeof(double));
 
-        double latency = CalculateLatency(sentTime, rcvSimTime);
+        double RTT = CalculateLatency(sentTime, rcvTime);
+        
+        m_RTT[header->GetNodeId()] = RTT;
 
-        m_receiveLatency[header->GetNodeId()] = latency;
-
-        Ptr<FANETHeader> responseHeader = CreateObject<FANETHeader>();
-        responseHeader->SetType(RESPONSE);  
-        responseHeader->SetService(LATENCY);
-        responseHeader->SetNodeId(app->GetNode()->GetId());
-        responseHeader->SetClusterId(header->GetClusterId());
-        responseHeader->SetNodeId(app->GetNode()->GetId());
-
-        Ptr<Packet> responsePacket = Create<Packet>();
-        responsePacket->AddHeader(*responseHeader);
-
-        double sendTime = Simulator::Now().GetSeconds();
-        double responseData[2] = {latency, sendTime};
-
-        // continue from here
-        responsePacket->AddAtEnd((uint8_t*) responseData, sizeof(responseData));
-
-        NS_LOG_INFO("At time " << rcvSimTime
+        NS_LOG_INFO("At time " << rcvTime
             << "s, Node " << app->GetNode()->GetId() 
-            << " received PLR request from Node " << header->GetNodeId());
+            << " received latency response from Node " << header->GetNodeId()
+            << ". RTT = " << RTT);
     }
 
     void LatencyManager::SendRequest(Ptr<FANETApplication> app, uint32_t nodeId, Ipv4Address destAddress)
@@ -94,17 +94,33 @@ namespace ns3
             << app->GetNode()->GetId() << " sent Latency request to Node " << nodeId);
     }
 
-    void LatencyManager::SendResponse(Ptr<FANETApplication> app, uint32_t nodeId, Ipv4Address destAddress)
+    void LatencyManager::SendResponse(Ptr<FANETApplication> app, uint32_t nodeId, Ipv4Address destAddress, double sentTime)
     {
+        // Send back the response packet with the latency calculated and 
+        Ptr<FANETHeader> header = CreateObject<FANETHeader>();
+        header->SetType(RESPONSE);
+        header->SetService(LATENCY);
+        if (Ptr<GDTApp> gdtapp = DynamicCast<GDTApp>(app)) header->SetClusterId(9999);
+        else if (Ptr<ClusterNodeApp> clusterNodeApp = DynamicCast<ClusterNodeApp>(app)) header->SetClusterId(clusterNodeApp->GetClusterIndex());
+        header->SetNodeId(app->GetNode()->GetId());
+        if (destAddress.IsBroadcast()) {
+            header->SetIsBroadcast(true);
+            Ptr<Ipv4> ipv4 = app->GetNode()->GetObject<Ipv4>();
+            header->SetBroadcastFrom(ipv4->GetAddress(1, 0).GetLocal());
+            if (Ptr<GDTApp> gdtapp = DynamicCast<GDTApp>(app)) header->SetIsBroadcastForwarding(true);
+        }
 
+        Ptr<Packet> packet = Create<Packet>((uint8_t*) &sentTime, sizeof(double));
+        packet->AddHeader(*header);
+
+        FANETCommunication::SendPacket(app, packet, Ipv4Address::ConvertFrom(destAddress));
+
+        NS_LOG_INFO("At time " << Simulator::Now().GetSeconds()
+            << "s, Node " << app->GetNode()->GetId() 
+            << " sent latency response to Node " << nodeId);
     }
 
-    double LatencyManager::GetLatency(uint32_t nodeId)
-    {
-
-    }
+    double LatencyManager::GetLatency(uint32_t nodeId) { return m_RTT[nodeId]; }
 
     double LatencyManager::CalculateLatency(double sentTime, double rcvTime) { return rcvTime - sentTime; }
-
-
 }

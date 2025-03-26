@@ -20,17 +20,16 @@ namespace ns3
             
             void HandleRequest(Ptr<FANETApplication> app, FANETHeader* header, Ptr<Packet> packet, Address from);
             void HandleResponse(Ptr<FANETApplication> app, FANETHeader* header, Ptr<Packet> packet, Address from);
-
+ 
             void SendRequest(Ptr<FANETApplication> app, uint32_t nodeId, Ipv4Address destAddress);
-            void SendResponse(Ptr<FANETApplication> app, uint32_t nodeId, Ipv4Address destAddress);
+            void SendResponse(Ptr<FANETApplication> app, uint32_t nodeId, Ipv4Address destAddress, double sentTime);
 
             double GetLatency(uint32_t nodeId);
 
             double CalculateLatency(double sentTime, double rcvTime);
-
+ 
         private:
-            std::vector<double> m_receiveLatency;
-            std::vector<double> m_sendLatency;
+            std::vector<double> m_RTT;
     };
 }
 
