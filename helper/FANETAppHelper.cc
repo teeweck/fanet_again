@@ -108,9 +108,53 @@ namespace ns3
         RunPLRTest(srcNode, startTime, destNodeId, NETWORK_BROADCAST, pktsToSend, interval);
     }
 
+    void FANETAppHelper::InstallLatencyTestP2P(double startTime, uint32_t srcClus, uint32_t srcClusNodeId, uint32_t destClus, uint32_t destClusNodeId)
+    {
+        Ptr<Node> srcNode = srcClus == GDT_CLUSTER ? srcNode = m_fanet->GDTNode.Get(0) 
+                                : m_fanet->clusters[srcClus].Get(srcClusNodeId);
+
+        Ptr<Node> destNode = destClus == GDT_CLUSTER ? m_fanet->GDTNode.Get(0) 
+                                : m_fanet->clusters[destClus].Get(destClusNodeId);
+
+        uint32_t destNodeId = destNode->GetId();
+
+        Ipv4Address destAddr = destClus == GDT_CLUSTER ? m_ipv4->GDTInterface.GetAddress(0) 
+                                : m_ipv4->clustersInterfaces[destClus].GetAddress(destClusNodeId); 
+
+        RunLatencyTest(srcNode, startTime, destNodeId, destAddr);
+    }
+
+    void FANETAppHelper::InstallLatencyTestClusterBroadcast(double startTime, uint32_t srcClus, uint32_t srcClusNodeId)
+    {
+        Ptr<Node> srcNode = srcClus == GDT_CLUSTER ? m_fanet->GDTNode.Get(0) 
+                                : m_fanet->clusters[srcClus].Get(srcClusNodeId);
+
+        uint32_t destNodeId = srcNode->GetId();
+
+        Ipv4Address clustBroadcastAddr = Ipv4Address(m_ipv4->clustersInterfaces[srcClus].GetAddress(srcClusNodeId).Get() | 0x000000FF);
+
+        RunLatencyTest(srcNode, startTime, destNodeId, clustBroadcastAddr);
+    }
+
+    void FANETAppHelper::InstallLatencyTestNetworkBroadcast(double startTime, uint32_t srcClus, uint32_t srcClusNodeId)
+    {
+        Ptr<Node> srcNode = srcClus == GDT_CLUSTER ? m_fanet->GDTNode.Get(0) 
+                        : m_fanet->clusters[srcClus].Get(srcClusNodeId);
+        
+        uint32_t destNodeId = srcNode->GetId();
+
+        RunLatencyTest(srcNode, startTime, destNodeId, NETWORK_BROADCAST);
+    }
+
     void FANETAppHelper::RunPLRTest(Ptr<Node> node, double startTime, uint32_t destNodeId, Ipv4Address destAddr, uint32_t pktsToSend, double interval)
     {
         Ptr<FANETApplication> app = DynamicCast<FANETApplication>(node->GetApplication(0));
         if (app) app->m_plrManager->StartTest(app, startTime, destNodeId, destAddr, pktsToSend, interval);
     }
+
+    void FANETAppHelper::RunLatencyTest(Ptr<Node> node, double startTime, uint32_t destNodeId, Ipv4Address destAddr)
+    {
+        Ptr<FANETApplication> app = DynamicCast<FANETApplication>(node->GetApplication(0));
+        if (app) app->m_latencyManager->StartTest(app, startTime, destNodeId, destAddr);
+    }    
 }
