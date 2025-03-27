@@ -49,6 +49,7 @@ namespace ns3
                 //app->EnableInfoLog();
                 app->m_plrManager->Setup(m_fanet->allNodes.GetN());
                 app->m_latencyManager->Setup(m_fanet->allNodes.GetN(), 2.0, 3);
+                app->m_rssiManager->Setup(20.0, m_fanet->allNodes.GetN());
             }     
         );
 
@@ -62,6 +63,7 @@ namespace ns3
                         app->SetUp(m_ipv4->GDTInterface.GetAddress(0), m_clusterPort, i, m_ipv4->GetClusterBaseIP(i));
                         app->m_plrManager->Setup(m_fanet->allNodes.GetN());  
                         app->m_latencyManager->Setup(m_fanet->allNodes.GetN(), 2.0, 3); 
+                        app->m_rssiManager->Setup(20.0, m_fanet->allNodes.GetN());
                         //app->EnableInfoLog();
                     }
                 ); 

@@ -4,15 +4,19 @@
 #include "ns3/node.h"
 #include "ns3/node-container.h"
 #include "ns3/FANETHeader.h"
+#include "ns3/fanet-application.h"
+#include "ns3/propagation-loss-model.h"
+
 
 namespace ns3
 {
-    class RSSIManager
+    class RSSIManager : public Object
     {
         public:
+            static TypeId GetTypeId();
             RSSIManager();
             virtual ~RSSIManager();
-            void Setup(double txPower);
+            void Setup(double txPower, uint32_t nNodes);
 
             double GetRSSI(uint32_t nodeId);
             std::vector<double> GetAllRSSI();
@@ -27,7 +31,7 @@ namespace ns3
         private:
             double m_txPower;
             std::vector<double> m_RSSI;
-            Ptr<PropagationLossModel> propModel;
+            Ptr<PropagationLossModel> m_propModel;
 
             double CalculateRSSI(Ptr<Node> srcNode, Ptr<Node> targetNode);
     };

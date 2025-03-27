@@ -15,6 +15,7 @@ namespace ns3
         m_port(8080)
     {
         m_latencyManager = CreateObject<LatencyManager>();
+        m_rssiManager = CreateObject<RSSIManager>();
     }
 
 
@@ -50,6 +51,8 @@ namespace ns3
         packetProcessor.RegisterHandler(serviceHandlers, RESPONSE, PLR, [this] (FANETHeader* header, Ptr<Packet> packet, Address from) { m_plrManager->HandleResponse(this, header, packet, from ); });
         packetProcessor.RegisterHandler(serviceHandlers, REQUEST, LATENCY, [this] (FANETHeader* header, Ptr<Packet> packet, Address from) { m_latencyManager->HandleRequest(this, header, packet, from ); });
         packetProcessor.RegisterHandler(serviceHandlers, RESPONSE, LATENCY, [this] (FANETHeader* header, Ptr<Packet> packet, Address from) { m_latencyManager->HandleResponse(this, header, packet, from ); });
+        packetProcessor.RegisterHandler(serviceHandlers, REQUEST, RSSI, [this] (FANETHeader* header, Ptr<Packet> packet, Address from) { m_rssiManager->HandleRequest(this, header, packet, from ); });
+        packetProcessor.RegisterHandler(serviceHandlers, RESPONSE, RSSI, [this] (FANETHeader* header, Ptr<Packet> packet, Address from) { m_rssiManager->HandleResponse(this, header, packet, from ); });
     }
 
     void FANETApplication::HandleRead(Ptr<Socket> socket)

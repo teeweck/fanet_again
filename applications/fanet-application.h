@@ -13,11 +13,13 @@
 #include "ns3/fanet-packet-processor.h"
 #include "ns3/fanet-ch-promo.h"
 #include "ns3/fanet-latency.h"
+#include "ns3/fanet-rssi.h"
 
 
 namespace ns3
 {
     class LatencyManager;
+    class RSSIManager;
     class FANETApplication : public Application  
     {
         public:
@@ -33,6 +35,8 @@ namespace ns3
             FANETPacketProcessor packetProcessor;
 
             CHPromoManager chPromoManager;
+
+            Ptr<RSSIManager> m_rssiManager;
 
             Ptr<LatencyManager> m_latencyManager;
 

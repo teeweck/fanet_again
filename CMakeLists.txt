@@ -13,6 +13,7 @@ build_lib(
     applications/fanet-communication.cc
     applications/fanet-plr.cc
     applications/fanet-latency.cc
+    applications/fanet-rssi.cc
     applications/fanet-packet-processor.cc
     applications/add-client-server/add-server.cc
     applications/add-client-server/add-client.cc
@@ -33,6 +34,7 @@ build_lib(
     applications/fanet-communication.h
     applications/fanet-plr.h
     applications/fanet-latency.h
+    applications/fanet-rssi.h
     applications/fanet-packet-processor.h
     applications/add-client-server/add-server.h
     applications/add-client-server/add-client.h

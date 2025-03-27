@@ -12,6 +12,16 @@ namespace ns3
 {
     NS_LOG_COMPONENT_DEFINE("RSSIManager");
 
+    TypeId RSSIManager::GetTypeId()
+    {
+        static TypeId tid = 
+            TypeId("RSSIManager")
+            .SetParent<ns3::Object>()
+            .AddConstructor<RSSIManager>();
+
+        return tid;
+    }
+
     RSSIManager::RSSIManager()
         : m_txPower(20.0)
     {
@@ -23,9 +33,11 @@ namespace ns3
 
     }
 
-    void RSSIManager::Setup(double txPower)
+    void RSSIManager::Setup(double txPower, uint32_t nNodes)
     {
         m_txPower = txPower;
+        m_RSSI.assign(nNodes, -1000);
+        m_propModel = CreateObject<FriisPropagationLossModel>();
     }
 
     double RSSIManager::GetRSSI(uint32_t nodeId)
@@ -40,9 +52,10 @@ namespace ns3
 
     void RSSIManager::UpdateRSSI(NodeContainer nodes, Ptr<Node> thisNode)
     {
+        uint32_t myId = thisNode->GetId();
         for (uint32_t i = 0; i < nodes.GetN(); i++)
         {
-            m_RSSI[i] = thisNode == nodes.Get(i) ? 0.0 : CalculateRSSI(thisNode, nodes.Get(i));
+            m_RSSI[i] = thisNode->GetId() == nodes.Get(i)->GetId() ? 0.0 : CalculateRSSI(thisNode, nodes.Get(i));
         }
     }
 
@@ -118,10 +131,11 @@ namespace ns3
         Ptr<Packet> packet = Create<Packet>();
         packet->AddHeader(header);
 
-        FANETCommunication::SendPacket(app, packet, destAddress);
+        int sentBytes = FANETCommunication::SendPacket(app, packet, destAddress);
         NS_LOG_INFO("At time " << Simulator::Now().GetSeconds() 
             << "s, Node " << app->GetNode()->GetId() 
             << " sent RSSI request to " << nodeId);
+        return sentBytes;
     }
 
     int RSSIManager::SendResponse(Ptr<FANETApplication> app, uint32_t nodeId, Ipv4Address destAddress)
@@ -132,10 +146,6 @@ namespace ns3
         if (Ptr<GDTApp> gdtapp = DynamicCast<GDTApp>(app)) header.SetClusterId(9999);
         else if (Ptr<ClusterNodeApp> clusterNodeApp = DynamicCast<ClusterNodeApp>(app)) header.SetClusterId(clusterNodeApp->GetClusterIndex());
         header.SetNodeId(app->GetNode()->GetId());
-
-        std::vector<double> m_RSSI = GetAllRSSI();
-        Ptr<Packet> packet = Create<Packet>((uint8_t*) &m_RSSI, sizeof(m_RSSI));
-        packet->AddHeader(header);
 
         // Get RSSI data and convert to a space-separated string with 3 decimal places
         std::ostringstream oss;
@@ -154,19 +164,19 @@ namespace ns3
         packet->AddHeader(header);
 
         // Send the packet using FANETCommunication
-        FANETCommunication::SendPacket(app, packet, destAddress);
-            FANETCommunication::SendPacket(app, packet, destAddress);
-            NS_LOG_INFO("At time " << Simulator::Now().GetSeconds() 
-                << "s, Node " << app->GetNode()->GetId() 
-                << " sent PLR response to Node " << nodeId);
-        }
+        int sentBytes = FANETCommunication::SendPacket(app, packet, destAddress);
+        NS_LOG_INFO("At time " << Simulator::Now().GetSeconds() 
+            << "s, Node " << app->GetNode()->GetId() 
+            << " sent PLR response to Node " << nodeId);
+        
+        return sentBytes;
+    }
 
     double RSSIManager::CalculateRSSI(Ptr<Node> srcNode, Ptr<Node> targetNode)
     {
         Ptr<MobilityModel> srcMob = srcNode->GetObject<MobilityModel>();
         Ptr<MobilityModel> targetMob = targetNode->GetObject<MobilityModel>();
-        
-        return propModel->CalcRxPower(m_txPower, srcMob, targetMob);
+        return m_propModel->CalcRxPower(m_txPower, srcMob, targetMob);
     }
 
 }

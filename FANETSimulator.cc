@@ -212,12 +212,13 @@ namespace ns3
 
         this->fanetDevices->AssignClusterHeads(this->fanet, this->ipv4, this->anim);
 
-        // Ptr<Node> node = this->fanet->clusters[2].Get(0);
-        // Ptr<FANETApplication> app = DynamicCast<FANETApplication>(node->GetApplication(0));
-        // uint32_t nodeId = this->fanet->clusters[2].Get(0)->GetId();
-        // Ipv4Address destAddr = NETWORK_BROADCAST;
-        // //Simulator::Schedule(Seconds(10.0), &LatencyManager::SendRequest, app->m_latencyManager, app, nodeId, destAddr);
-        // app->m_latencyManager->StartTest(app, 10.0,nodeId, destAddr);
+        Ptr<Node> node = this->fanet->GDTNode.Get(0);
+        Ptr<FANETApplication> app = DynamicCast<FANETApplication>(node->GetApplication(0));
+        uint32_t nodeId = this->fanet->clusters[1].Get(0)->GetId();
+        Ipv4Address destAddr = this->ipv4->clustersInterfaces[1].GetAddress(0);
+        Simulator::Schedule(Seconds(3.0), &RSSIManager::UpdateRSSI, app->m_rssiManager, this->fanet->allNodes, this->fanet->clusters[1].Get(0));
+        Simulator::Schedule(Seconds(5.0), &RSSIManager::SendRequest, app->m_rssiManager, app, nodeId, destAddr);
+        //app->m_latencyManager->StartTest(app, 10.0,nodeId, destAddr);
 
         this->anim->AnimateFANET(this->fanet);
 
