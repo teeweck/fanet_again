@@ -21,6 +21,7 @@ namespace ns3
         PLR,
         CH_PROMO,
         LATENCY,
+        RSSI,
         OTHER_SERVICE
     };
 
