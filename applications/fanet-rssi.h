@@ -1,6 +1,36 @@
 #ifndef FANET_RSSI_H
 #define FANET_RSSI_H
 
+#include "ns3/node.h"
+#include "ns3/node-container.h"
+#include "ns3/FANETHeader.h"
 
+namespace ns3
+{
+    class RSSIManager
+    {
+        public:
+            RSSIManager();
+            virtual ~RSSIManager();
+            void Setup(double txPower);
+
+            double GetRSSI(uint32_t nodeId);
+            std::vector<double> GetAllRSSI();
+            void UpdateRSSI(NodeContainer nodes, Ptr<Node> tarNode);
+
+            void HandleRequest(Ptr<Node> thisNode, FANETHeader* header, Ptr<Packet> packet, Address from);
+            void HandleResponse(Ptr<Node> thisNode, FANETHeader* header, Ptr<Packet> packet, Address from);
+
+            int SendRequest(Ptr<Node> thisNode, uint32_t nodeId, Ipv4Address destAddress);
+            int SendResponse(Ptr<Node> thisNode, uint32_t nodeId, Ipv4Address destAddress);
+
+        private:
+            double m_txPower;
+            std::vector<double> m_RSSI;
+            Ptr<PropagationLossModel> propModel;
+
+            double CalculateRSSI(Ptr<Node> srcNode, Ptr<Node> targetNode);
+    };
+}
 
 #endif
