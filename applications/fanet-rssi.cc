@@ -1,6 +1,12 @@
 #include "fanet-rssi.h"
 #include "ns3/mobility-module.h"
 #include "ns3/wifi-module.h"
+#include "ns3/gdt-app.h"
+#include "ns3/cluster-node-app.h"
+#include "ns3/fanet-communication.h"
+
+#include <sstream>   
+#include <iomanip>   
 
 namespace ns3
 {
@@ -40,25 +46,120 @@ namespace ns3
         }
     }
 
-    void RSSIManager::HandleRequest(Ptr<Node> thisNode, FANETHeader* header, Ptr<Packet> packet, Address from)
+    void RSSIManager::HandleRequest(Ptr<FANETApplication> app, FANETHeader* header, Ptr<Packet> packet, Address from)
     {
+        if (FANETCommunication::HasReceivedNetworkBroadcast(app, header)) return;
+        //if (HasReceivedNetworkBroadcast(app, header)) return;
 
-    }
-
-    void RSSIManager::HandleResponse(Ptr<Node> thisNode, FANETHeader* header, Ptr<Packet> packet, Address from)
-    {
+        Ipv4Address senderIp;
+        if (header->GetIsBroadcast())
+        {
+            if (!header->GetIsBroadcastForwarding())
+                senderIp = InetSocketAddress::ConvertFrom(from).GetIpv4();
+            else senderIp = header->GetBroadCastFrom();
+        }
+        else
+            senderIp = InetSocketAddress::ConvertFrom(from).GetIpv4();
         
+        NS_LOG_INFO("At time " << Simulator::Now().GetSeconds() 
+            << "s, Node " << app->GetNode()->GetId() 
+            << " received PLR request from Node " << header->GetNodeId());
+        
+        SendResponse(app, header->GetNodeId(), senderIp);
+
+        //HandleNetworkBroadcast(app, header, packet, from);
+        FANETCommunication::HandleNetworkBroadcast(app, header, packet, from);
     }
 
-    int RSSIManager::SendRequest(Ptr<Node> thisNode, uint32_t nodeId, Ipv4Address destAddress)
+    void RSSIManager::HandleResponse(Ptr<FANETApplication> app, FANETHeader* header, Ptr<Packet> packet, Address from)
     {
+        // Extract the string from the packet
+        std::string rssiString;
+        packet->CopyData(reinterpret_cast<uint8_t*>(&rssiString[0]), rssiString.size());
 
+        // Parse the string into individual RSSI values
+        std::vector<double> rssiList;
+        std::istringstream ss(rssiString);
+        std::string rssiValue;
+        while (std::getline(ss, rssiValue, ' ')) {
+            try {
+                // Convert each space-separated value to double
+                rssiList.push_back(std::stod(rssiValue));
+            } catch (const std::invalid_argument& e) {
+                NS_LOG_WARN("Invalid RSSI value received: " << rssiValue);
+            }
+        }
+
+        // Log the received RSSI values
+        NS_LOG_INFO("At time " << Simulator::Now().GetSeconds() 
+            << "s, Node " << app->GetNode()->GetId() 
+            << " received RSSI: ");
+        
+        for (const auto& rssi : rssiList) {
+            NS_LOG_INFO("RSSI: " << rssi);
+        }     
     }
 
-    int RSSIManager::SendResponse(Ptr<Node> thisNode, uint32_t nodeId, Ipv4Address destAddress)
+    int RSSIManager::SendRequest(Ptr<FANETApplication> app, uint32_t nodeId, Ipv4Address destAddress)
     {
+        FANETHeader header;
+        header.SetType(REQUEST);
+        header.SetService(RSSI);
+        if (Ptr<GDTApp> gdtapp = DynamicCast<GDTApp>(app)) header.SetClusterId(9999);
+        else if (Ptr<ClusterNodeApp> clusterNodeApp = DynamicCast<ClusterNodeApp>(app)) header.SetClusterId(clusterNodeApp->GetClusterIndex());
+        header.SetNodeId(app->GetNode()->GetId());
+        if (destAddress.IsBroadcast()) {
+            header.SetIsBroadcast(true);
+            Ptr<Ipv4> ipv4 = app->GetNode()->GetObject<Ipv4>();
+            header.SetBroadcastFrom(ipv4->GetAddress(1, 0).GetLocal());
+            if (Ptr<GDTApp> gdtapp = DynamicCast<GDTApp>(app)) header.SetIsBroadcastForwarding(true);
+        }
 
+        Ptr<Packet> packet = Create<Packet>();
+        packet->AddHeader(header);
+
+        FANETCommunication::SendPacket(app, packet, destAddress);
+        NS_LOG_INFO("At time " << Simulator::Now().GetSeconds() 
+            << "s, Node " << app->GetNode()->GetId() 
+            << " sent RSSI request to " << nodeId);
     }
+
+    int RSSIManager::SendResponse(Ptr<FANETApplication> app, uint32_t nodeId, Ipv4Address destAddress)
+    {
+        FANETHeader header;
+        header.SetType(RESPONSE);
+        header.SetService(PLR);
+        if (Ptr<GDTApp> gdtapp = DynamicCast<GDTApp>(app)) header.SetClusterId(9999);
+        else if (Ptr<ClusterNodeApp> clusterNodeApp = DynamicCast<ClusterNodeApp>(app)) header.SetClusterId(clusterNodeApp->GetClusterIndex());
+        header.SetNodeId(app->GetNode()->GetId());
+
+        std::vector<double> m_RSSI = GetAllRSSI();
+        Ptr<Packet> packet = Create<Packet>((uint8_t*) &m_RSSI, sizeof(m_RSSI));
+        packet->AddHeader(header);
+
+        // Get RSSI data and convert to a space-separated string with 3 decimal places
+        std::ostringstream oss;
+        oss << std::fixed << std::setprecision(3); // Ensure 3 decimal places
+
+        for (size_t i = 0; i < m_RSSI.size(); ++i) {
+            oss << m_RSSI[i];
+            if (i != m_RSSI.size() - 1) {
+                oss << " ";  // Add space between values
+            }
+        }
+        std::string rssiString = oss.str();
+
+        // Create a packet from the RSSI string
+        Ptr<Packet> packet = Create<Packet>((uint8_t*)rssiString.c_str(), rssiString.size());
+        packet->AddHeader(header);
+
+        // Send the packet using FANETCommunication
+        FANETCommunication::SendPacket(app, packet, destAddress);
+            FANETCommunication::SendPacket(app, packet, destAddress);
+            NS_LOG_INFO("At time " << Simulator::Now().GetSeconds() 
+                << "s, Node " << app->GetNode()->GetId() 
+                << " sent PLR response to Node " << nodeId);
+        }
 
     double RSSIManager::CalculateRSSI(Ptr<Node> srcNode, Ptr<Node> targetNode)
     {

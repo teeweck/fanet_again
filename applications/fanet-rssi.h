@@ -18,11 +18,11 @@ namespace ns3
             std::vector<double> GetAllRSSI();
             void UpdateRSSI(NodeContainer nodes, Ptr<Node> tarNode);
 
-            void HandleRequest(Ptr<Node> thisNode, FANETHeader* header, Ptr<Packet> packet, Address from);
-            void HandleResponse(Ptr<Node> thisNode, FANETHeader* header, Ptr<Packet> packet, Address from);
+            void HandleRequest(Ptr<FANETApplication> app, FANETHeader* header, Ptr<Packet> packet, Address from);
+            void HandleResponse(Ptr<FANETApplication> app, FANETHeader* header, Ptr<Packet> packet, Address from);
 
-            int SendRequest(Ptr<Node> thisNode, uint32_t nodeId, Ipv4Address destAddress);
-            int SendResponse(Ptr<Node> thisNode, uint32_t nodeId, Ipv4Address destAddress);
+            int SendRequest(Ptr<FANETApplication> app, uint32_t nodeId, Ipv4Address destAddress);
+            int SendResponse(Ptr<FANETApplication> app, uint32_t nodeId, Ipv4Address destAddress);
 
         private:
             double m_txPower;
