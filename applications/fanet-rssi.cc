@@ -50,19 +50,20 @@ namespace ns3
         return m_RSSI;
     }
 
-    void RSSIManager::UpdateRSSI(NodeContainer nodes, Ptr<Node> thisNode)
+    void RSSIManager::UpdateRSSI(Ptr<Node> targetNode, NodeContainer nodes)
     {
-        uint32_t myId = thisNode->GetId();
+        Ptr<FANETApplication> targetApp = DynamicCast<FANETApplication>(targetNode->GetApplication(0));
         for (uint32_t i = 0; i < nodes.GetN(); i++)
         {
-            m_RSSI[i] = thisNode->GetId() == nodes.Get(i)->GetId() ? 0.0 : CalculateRSSI(thisNode, nodes.Get(i));
+            targetApp->m_rssiManager->m_RSSI[i] = targetApp->GetNode()->GetId() == nodes.Get(i)->GetId() ? 0.0 : CalculateRSSI(targetApp->GetNode(), nodes.Get(i));
         }
+        
     }
 
     void RSSIManager::HandleRequest(Ptr<FANETApplication> app, FANETHeader* header, Ptr<Packet> packet, Address from)
     {
+        
         if (FANETCommunication::HasReceivedNetworkBroadcast(app, header)) return;
-        //if (HasReceivedNetworkBroadcast(app, header)) return;
 
         Ipv4Address senderIp;
         if (header->GetIsBroadcast())
@@ -76,7 +77,7 @@ namespace ns3
         
         NS_LOG_INFO("At time " << Simulator::Now().GetSeconds() 
             << "s, Node " << app->GetNode()->GetId() 
-            << " received PLR request from Node " << header->GetNodeId());
+            << " received RSSI request from Node " << header->GetNodeId());
         
         SendResponse(app, header->GetNodeId(), senderIp);
 
@@ -167,7 +168,7 @@ namespace ns3
         int sentBytes = FANETCommunication::SendPacket(app, packet, destAddress);
         NS_LOG_INFO("At time " << Simulator::Now().GetSeconds() 
             << "s, Node " << app->GetNode()->GetId() 
-            << " sent PLR response to Node " << nodeId);
+            << " sent RSSI response to Node " << nodeId);
         
         return sentBytes;
     }
