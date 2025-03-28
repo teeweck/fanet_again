@@ -20,13 +20,16 @@ namespace ns3
 
             double GetRSSI(uint32_t nodeId);
             std::vector<double> GetAllRSSI();
-            void UpdateRSSI(Ptr<Node> targetNode, NodeContainer nodes);
+            void UpdateRSSI(Ptr<Node> targetNode, NodeContainer nodes, double interval = 0, bool isRecursive = false);
 
             void HandleRequest(Ptr<FANETApplication> app, FANETHeader* header, Ptr<Packet> packet, Address from);
             void HandleResponse(Ptr<FANETApplication> app, FANETHeader* header, Ptr<Packet> packet, Address from);
 
             int SendRequest(Ptr<FANETApplication> app, uint32_t nodeId, Ipv4Address destAddress);
             int SendResponse(Ptr<FANETApplication> app, uint32_t nodeId, Ipv4Address destAddress);
+
+            void ScheduleRSSIUpdate(Ptr<FANETApplication> app, NodeContainer nodes, double startTime, double interval = 0, bool isRecursive = false);
+            void StartTest(Ptr<FANETApplication> app, double startTime, uint32_t nodeId, Ipv4Address destAddress);
 
         private:
             double m_txPower;

@@ -50,14 +50,34 @@ namespace ns3
         return m_RSSI;
     }
 
-    void RSSIManager::UpdateRSSI(Ptr<Node> targetNode, NodeContainer nodes)
+    void RSSIManager::UpdateRSSI(Ptr<Node> targetNode, NodeContainer nodes, double interval, bool isRecursive)
     {
+        NS_LOG_UNCOND("At time "<< Simulator::Now().GetSeconds()<<" Updating");
         Ptr<FANETApplication> targetApp = DynamicCast<FANETApplication>(targetNode->GetApplication(0));
         for (uint32_t i = 0; i < nodes.GetN(); i++)
         {
-            targetApp->m_rssiManager->m_RSSI[i] = targetApp->GetNode()->GetId() == nodes.Get(i)->GetId() ? 0.0 : CalculateRSSI(targetApp->GetNode(), nodes.Get(i));
+            targetApp->m_rssiManager->m_RSSI[i] = targetNode->GetId() == nodes.Get(i)->GetId() ? 0.0 : CalculateRSSI(targetNode, nodes.Get(i));
         }
-        
+
+        // Convert RSSI vector to a single string
+        std::ostringstream rssiStream;
+        rssiStream << "RSSI Values: [";
+        for (size_t i = 0; i < targetApp->m_rssiManager->m_RSSI.size(); i++)
+        {
+            rssiStream << targetApp->m_rssiManager->m_RSSI[i];
+            if (i < targetApp->m_rssiManager->m_RSSI.size() - 1)
+            {
+                rssiStream << ", ";
+            }
+        }
+        rssiStream << "]";
+
+        NS_LOG_UNCOND(rssiStream.str());
+
+        if (isRecursive)
+        {
+            Simulator::Schedule(Seconds(interval), &RSSIManager::UpdateRSSI, this, targetNode, nodes, interval, isRecursive);
+        }
     }
 
     void RSSIManager::HandleRequest(Ptr<FANETApplication> app, FANETHeader* header, Ptr<Packet> packet, Address from)
@@ -171,6 +191,17 @@ namespace ns3
             << " sent RSSI response to Node " << nodeId);
         
         return sentBytes;
+    }
+
+    void RSSIManager::ScheduleRSSIUpdate(Ptr<FANETApplication> app, NodeContainer nodes, double startTime, double interval, bool isRecursive)
+    {
+        Ptr<Node> targetNode = app->GetNode();
+        Simulator::Schedule(Seconds(startTime), &RSSIManager::UpdateRSSI, this, targetNode, nodes, interval, isRecursive);
+    }
+    
+    void RSSIManager::StartTest(Ptr<FANETApplication> app, double startTime, uint32_t nodeId, Ipv4Address destAddress)
+    {
+
     }
 
     double RSSIManager::CalculateRSSI(Ptr<Node> srcNode, Ptr<Node> targetNode)
