@@ -200,9 +200,9 @@ namespace ns3
 
         this->InstallApplications();
 
-        this->appHelper->InstallPLRTestNetworkBroadcast(3.0, 20, 0.5, 0, 0);
+        //this->appHelper->InstallPLRTestNetworkBroadcast(3.0, 20, 0.5, 0, 0);
         //this->appHelper->InstallPLRTestClusterBroadcast(3.0, 20, 0.5, 1, 2);
-        //this->appHelper->InstallPLRTestP2P(3.0, 20, 0.5, 2, 1, 0, 2);
+        this->appHelper->InstallPLRTestP2P(3.0, 20, 0.5, 2, 1, 0, 2);
 
         //this->appHelper->InstallLatencyTestNetworkBroadcast(3.0, 2, 0);
         //this->appHelper->InstallLatencyTestClusterBroadcast(3.0, 0, 0);
@@ -211,8 +211,8 @@ namespace ns3
         this->appHelper->InstallRSSIUpdate(0.0, 5.0);
 
         //this->appHelper->InstallRSSITestP2P(5.0, GDT_CLUSTER, 0, 1, 0);
-        //this->appHelper->InstallRSSITestClusterBroadcast(5.0, 1, 0);
-        this->appHelper->InstallRSSITestNetworkBroadcast(5.0, GDT_CLUSTER, 0);
+        this->appHelper->InstallRSSITestClusterBroadcast(5.0, 1, 0);
+        //this->appHelper->InstallRSSITestNetworkBroadcast(5.0, GDT_CLUSTER, 0);
 
         this->SetUpNetAnim();
 
