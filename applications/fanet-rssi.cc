@@ -52,27 +52,26 @@ namespace ns3
 
     void RSSIManager::UpdateRSSI(Ptr<Node> targetNode, NodeContainer nodes, double interval, bool isRecursive)
     {
-        NS_LOG_UNCOND("At time "<< Simulator::Now().GetSeconds()<<" Updating");
         Ptr<FANETApplication> targetApp = DynamicCast<FANETApplication>(targetNode->GetApplication(0));
         for (uint32_t i = 0; i < nodes.GetN(); i++)
         {
             targetApp->m_rssiManager->m_RSSI[i] = targetNode->GetId() == nodes.Get(i)->GetId() ? 0.0 : CalculateRSSI(targetNode, nodes.Get(i));
         }
 
-        // Convert RSSI vector to a single string
-        std::ostringstream rssiStream;
-        rssiStream << "RSSI Values: [";
-        for (size_t i = 0; i < targetApp->m_rssiManager->m_RSSI.size(); i++)
-        {
-            rssiStream << targetApp->m_rssiManager->m_RSSI[i];
-            if (i < targetApp->m_rssiManager->m_RSSI.size() - 1)
-            {
-                rssiStream << ", ";
-            }
-        }
-        rssiStream << "]";
+        // // Convert RSSI vector to a single string
+        // std::ostringstream rssiStream;
+        // rssiStream << "RSSI Values: [";
+        // for (size_t i = 0; i < targetApp->m_rssiManager->m_RSSI.size(); i++)
+        // {
+        //     rssiStream << targetApp->m_rssiManager->m_RSSI[i];
+        //     if (i < targetApp->m_rssiManager->m_RSSI.size() - 1)
+        //     {
+        //         rssiStream << ", ";
+        //     }
+        // }
+        // rssiStream << "]";
 
-        NS_LOG_UNCOND(rssiStream.str());
+        // NS_LOG_UNCOND(rssiStream.str());
 
         if (isRecursive)
         {
@@ -109,7 +108,10 @@ namespace ns3
     {
         // Extract the string from the packet
         std::string rssiString;
-        packet->CopyData(reinterpret_cast<uint8_t*>(&rssiString[0]), rssiString.size());
+        uint32_t packetSize = packet->GetSize();
+        rssiString.resize(packetSize);  // Resize string to match the packet size
+        packet->CopyData(reinterpret_cast<uint8_t*>(&rssiString[0]), packetSize);
+
 
         // Parse the string into individual RSSI values
         std::vector<double> rssiList;
@@ -127,11 +129,8 @@ namespace ns3
         // Log the received RSSI values
         NS_LOG_INFO("At time " << Simulator::Now().GetSeconds() 
             << "s, Node " << app->GetNode()->GetId() 
-            << " received RSSI: ");
-        
-        for (const auto& rssi : rssiList) {
-            NS_LOG_INFO("RSSI: " << rssi);
-        }     
+            << " received RSSI from Node " << header->GetNodeId()
+            << " : " << rssiString);   
     }
 
     int RSSIManager::SendRequest(Ptr<FANETApplication> app, uint32_t nodeId, Ipv4Address destAddress)
@@ -163,7 +162,7 @@ namespace ns3
     {
         FANETHeader header;
         header.SetType(RESPONSE);
-        header.SetService(PLR);
+        header.SetService(RSSI);
         if (Ptr<GDTApp> gdtapp = DynamicCast<GDTApp>(app)) header.SetClusterId(9999);
         else if (Ptr<ClusterNodeApp> clusterNodeApp = DynamicCast<ClusterNodeApp>(app)) header.SetClusterId(clusterNodeApp->GetClusterIndex());
         header.SetNodeId(app->GetNode()->GetId());
@@ -186,9 +185,13 @@ namespace ns3
 
         // Send the packet using FANETCommunication
         int sentBytes = FANETCommunication::SendPacket(app, packet, destAddress);
-        NS_LOG_INFO("At time " << Simulator::Now().GetSeconds() 
-            << "s, Node " << app->GetNode()->GetId() 
-            << " sent RSSI response to Node " << nodeId);
+
+        if (sentBytes > 0)
+        {
+            NS_LOG_INFO("At time " << Simulator::Now().GetSeconds() 
+                << "s, Node " << app->GetNode()->GetId() 
+                << " sent RSSI response to Node " << nodeId);
+        }
         
         return sentBytes;
     }
@@ -201,7 +204,7 @@ namespace ns3
     
     void RSSIManager::StartTest(Ptr<FANETApplication> app, double startTime, uint32_t nodeId, Ipv4Address destAddress)
     {
-
+        Simulator::Schedule(Seconds(startTime), &RSSIManager::SendRequest, this, app, nodeId, destAddress);
     }
 
     double RSSIManager::CalculateRSSI(Ptr<Node> srcNode, Ptr<Node> targetNode)

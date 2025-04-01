@@ -60,7 +60,7 @@ namespace ns3
             void InstallLatencyTestClusterBroadcast(double startTime, uint32_t srcClus, uint32_t srcClusNodeId);
             void InstallLatencyTestNetworkBroadcast(double startTime, uint32_t srcClus, uint32_t srcClusNodeId);
 
-            void InstallRSSIUpdate(double startTime, uint32_t srcClus, uint32_t srcClusNodeId);
+            void InstallRSSIUpdate(double startTime, double interval);
             void InstallRSSITestP2P(double startTime, uint32_t srcClus, uint32_t srcClusNodeId, uint32_t destClus, uint32_t destClusNodeId);
             void InstallRSSITestClusterBroadcast(double startTime, uint32_t srcClus, uint32_t srcClusNodeId);
             void InstallRSSITestNetworkBroadcast(double startTime, uint32_t srcClus, uint32_t srcClusNodeId);

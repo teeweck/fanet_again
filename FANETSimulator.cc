@@ -206,21 +206,27 @@ namespace ns3
 
         //this->appHelper->InstallLatencyTestNetworkBroadcast(3.0, 2, 0);
         //this->appHelper->InstallLatencyTestClusterBroadcast(3.0, 0, 0);
-        this->appHelper->InstallLatencyTestP2P(3.0, 0, 0, 1, 2);
+        this->appHelper->InstallLatencyTestP2P(3.0, GDT_CLUSTER, 0, 1, 2);
+
+        this->appHelper->InstallRSSIUpdate(0.0, 5.0);
+
+        //this->appHelper->InstallRSSITestP2P(5.0, GDT_CLUSTER, 0, 1, 0);
+        //this->appHelper->InstallRSSITestClusterBroadcast(5.0, 1, 0);
+        this->appHelper->InstallRSSITestNetworkBroadcast(5.0, GDT_CLUSTER, 0);
 
         this->SetUpNetAnim();
 
         this->fanetDevices->AssignClusterHeads(this->fanet, this->ipv4, this->anim);
 
-        Ptr<Node> node = this->fanet->GDTNode.Get(0);
-        Ptr<FANETApplication> app = DynamicCast<FANETApplication>(node->GetApplication(0));
-        uint32_t nodeId = this->fanet->clusters[1].Get(0)->GetId();
-        Ipv4Address destAddr = this->ipv4->clustersInterfaces[1].GetAddress(0);
-        Ptr<FANETApplication> tarApp = DynamicCast<FANETApplication>(this->fanet->clusters[1].Get(0)->GetApplication(0));
-        app->m_rssiManager->ScheduleRSSIUpdate(tarApp, this->fanet->allNodes, 3.0, 5.0, true);
-        //Simulator::Schedule(Seconds(3.0), &RSSIManager::UpdateRSSI, app->m_rssiManager, this->fanet->clusters[1].Get(0), this->fanet->allNodes);
-        Simulator::Schedule(Seconds(5.0), &RSSIManager::SendRequest, app->m_rssiManager, app, nodeId, destAddr);
-        //app->m_latencyManager->StartTest(app, 10.0,nodeId, destAddr);
+        // Ptr<Node> node = this->fanet->GDTNode.Get(0);
+        // Ptr<FANETApplication> app = DynamicCast<FANETApplication>(node->GetApplication(0));
+        // uint32_t nodeId = this->fanet->clusters[1].Get(0)->GetId();
+        // Ipv4Address destAddr = this->ipv4->clustersInterfaces[1].GetAddress(0);
+        // Ptr<FANETApplication> tarApp = DynamicCast<FANETApplication>(this->fanet->clusters[1].Get(0)->GetApplication(0));
+        // app->m_rssiManager->ScheduleRSSIUpdate(tarApp, this->fanet->allNodes, 3.0, 5.0, true);
+        // //Simulator::Schedule(Seconds(3.0), &RSSIManager::UpdateRSSI, app->m_rssiManager, this->fanet->clusters[1].Get(0), this->fanet->allNodes);
+        // Simulator::Schedule(Seconds(5.0), &RSSIManager::SendRequest, app->m_rssiManager, app, nodeId, destAddr);
+        // //app->m_latencyManager->StartTest(app, 10.0,nodeId, destAddr);
 
         this->anim->AnimateFANET(this->fanet);
 
