@@ -22,6 +22,7 @@ namespace ns3
         CH_PROMO,
         LATENCY,
         RSSI,
+        CONGESTION,
         OTHER_SERVICE
     };
 
