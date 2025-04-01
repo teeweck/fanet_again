@@ -30,7 +30,25 @@ namespace ns3
 
     void CongestionManager::HandleRequest(Ptr<FANETApplication> app, FANETHeader* header, Ptr<Packet> packet, Address from)
     {
+        if (FANETCommunication::HasReceivedNetworkBroadcast(app, header)) return;
 
+        Ipv4Address senderIp;
+        if (header->GetIsBroadcast())
+        {
+            if (!header->GetIsBroadcastForwarding())
+                senderIp = InetSocketAddress::ConvertFrom(from).GetIpv4();
+            else senderIp = header->GetBroadCastFrom();
+        }
+        else
+            senderIp = InetSocketAddress::ConvertFrom(from).GetIpv4();
+
+        NS_LOG_INFO("At time " << Simulator::Now().GetSeconds()
+            << "s, Node " << app->GetNode()->GetId() 
+            << " received congestion request from Node " << header->GetNodeId());
+
+        Simulator::ScheduleNow(&CongestionManager::SendResponse, this, app, header->GetNodeId(), senderIp);
+
+        FANETCommunication::HandleNetworkBroadcast(app, header, packet, from);
     }
 
     void CongestionManager::HandleResponse(Ptr<FANETApplication> app, FANETHeader* header, Ptr<Packet> packet, Address from)
@@ -40,29 +58,33 @@ namespace ns3
 
     void CongestionManager::SendRequest(Ptr<FANETApplication> app, uint32_t nodeId, Ipv4Address destAddress)
     {
-        FANETHeader header;
-        header.SetType(REQUEST);
-        header.SetService(CONGESTION);
-        if (Ptr<GDTApp> gdtapp = DynamicCast<GDTApp>(app)) header.SetClusterId(9999);
-        else if (Ptr<ClusterNodeApp> clusterNodeApp = DynamicCast<ClusterNodeApp>(app)) header.SetClusterId(clusterNodeApp->GetClusterIndex());
-        header.SetNodeId(app->GetNode()->GetId());
-        if (destAddress.IsBroadcast()) {
-            header.SetIsBroadcast(true);
-            Ptr<Ipv4> ipv4 = app->GetNode()->GetObject<Ipv4>();
-            header.SetBroadcastFrom(ipv4->GetAddress(1, 0).GetLocal());
-            if (Ptr<GDTApp> gdtapp = DynamicCast<GDTApp>(app)) header.SetIsBroadcastForwarding(true);
-        }
+        FANETHeader header = app->CreateHeader(REQUEST, CONGESTION, destAddress);
 
         Ptr<Packet> packet = Create<Packet>();
         packet->AddHeader(header);
 
         int sentBytes = FANETCommunication::SendPacket(app, packet, destAddress);
         
+        if (sentBytes > 0)
+        {
+            NS_LOG_INFO("At time " << Simulator::Now().GetSeconds() << "s, Node " 
+                << app->GetNode()->GetId() << " sent Congestion request to Node " << nodeId);
+        }
+
+        FANETCommunication::SendPacket(app, packet, Ipv4Address::ConvertFrom(destAddress));
+
+        NS_LOG_INFO("At time " << Simulator::Now().GetSeconds()
+            << "s, Node " << app->GetNode()->GetId() 
+            << " sent congestion response to Node " << nodeId);
     }
 
     void CongestionManager::SendResponse(Ptr<FANETApplication> app, uint32_t nodeId, Ipv4Address destAddress)
     {
+        FANETHeader header = app->CreateHeader(RESPONSE, CONGESTION, destAddress);
 
+        bool results = isCongested();
+        Ptr<Packet> packet = Create<Packet>((uint8_t*) results, sizeof(results));
+        packet->AddHeader(header);
     }
 
     bool CongestionManager::isCongested()
