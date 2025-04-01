@@ -50,13 +50,20 @@ namespace ns3
             virtual ~FANETAppHelper();
             void Setup(Ptr<FANETTopologyHelper> app, Ptr<FANETAddressHelper> ipv4);
             void InstallBasicFanetApp(double simDuration);
+
             void InstallPLRTestP2P(double startTime, uint32_t pktsToSend, double interval, 
                                     uint32_t srcClus, uint32_t srcClusNodeId, uint32_t destClus, uint32_t destClusNodeId);
             void InstallPLRTestClusterBroadcast(double startTime, uint32_t pktsToSend, double interval, uint32_t srcClus, uint32_t srcClusNodeId);
             void InstallPLRTestNetworkBroadcast(double startTime, uint32_t pktsToSend, double interval, uint32_t srcClus, uint32_t srcClusNodeId);
+
             void InstallLatencyTestP2P(double startTime, uint32_t srcClus, uint32_t srcClusNodeId, uint32_t destClus, uint32_t destClusNodeId);
             void InstallLatencyTestClusterBroadcast(double startTime, uint32_t srcClus, uint32_t srcClusNodeId);
             void InstallLatencyTestNetworkBroadcast(double startTime, uint32_t srcClus, uint32_t srcClusNodeId);
+
+            void InstallRSSIUpdate(double startTime, uint32_t srcClus, uint32_t srcClusNodeId);
+            void InstallRSSITestP2P(double startTime, uint32_t srcClus, uint32_t srcClusNodeId, uint32_t destClus, uint32_t destClusNodeId);
+            void InstallRSSITestClusterBroadcast(double startTime, uint32_t srcClus, uint32_t srcClusNodeId);
+            void InstallRSSITestNetworkBroadcast(double startTime, uint32_t srcClus, uint32_t srcClusNodeId);
 
         private:
             uint16_t m_gdtPort;
@@ -65,6 +72,8 @@ namespace ns3
             Ptr<FANETAddressHelper> m_ipv4;
             void RunPLRTest(Ptr<Node> node, double startTime, uint32_t destNodeId, Ipv4Address destAddr, uint32_t pktsToSend, double interval);
             void RunLatencyTest(Ptr<Node> node, double startTime, uint32_t destNodeId, Ipv4Address destAddr);
+            void RunRSSIUpdate(Ptr<Node> node);
+            void RunRSSIRetrival(Ptr<Node> node, double startTime, uint32_t destNodeId, Ipv4Address destAddr);
     };
 }
 
