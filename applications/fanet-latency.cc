@@ -89,18 +89,20 @@ namespace ns3
 
     void LatencyManager::SendRequest(Ptr<FANETApplication> app, uint32_t nodeId, Ipv4Address destAddress)
     {
-        FANETHeader header;
-        header.SetType(REQUEST);
-        header.SetService(LATENCY);
-        if (Ptr<GDTApp> gdtapp = DynamicCast<GDTApp>(app)) header.SetClusterId(9999);
-        else if (Ptr<ClusterNodeApp> clusterNodeApp = DynamicCast<ClusterNodeApp>(app)) header.SetClusterId(clusterNodeApp->GetClusterIndex());
-        header.SetNodeId(app->GetNode()->GetId());
-        if (destAddress.IsBroadcast()) {
-            header.SetIsBroadcast(true);
-            Ptr<Ipv4> ipv4 = app->GetNode()->GetObject<Ipv4>();
-            header.SetBroadcastFrom(ipv4->GetAddress(1, 0).GetLocal());
-            if (Ptr<GDTApp> gdtapp = DynamicCast<GDTApp>(app)) header.SetIsBroadcastForwarding(true);
-        }
+
+        FANETHeader header = app->CreateHeader(REQUEST, LATENCY, destAddress);
+        // FANETHeader header;
+        // header.SetType(REQUEST);
+        // header.SetService(LATENCY);
+        // if (Ptr<GDTApp> gdtapp = DynamicCast<GDTApp>(app)) header.SetClusterId(9999);
+        // else if (Ptr<ClusterNodeApp> clusterNodeApp = DynamicCast<ClusterNodeApp>(app)) header.SetClusterId(clusterNodeApp->GetClusterIndex());
+        // header.SetNodeId(app->GetNode()->GetId());
+        // if (destAddress.IsBroadcast()) {
+        //     header.SetIsBroadcast(true);
+        //     Ptr<Ipv4> ipv4 = app->GetNode()->GetObject<Ipv4>();
+        //     header.SetBroadcastFrom(ipv4->GetAddress(1, 0).GetLocal());
+        //     if (Ptr<GDTApp> gdtapp = DynamicCast<GDTApp>(app)) header.SetIsBroadcastForwarding(true);
+        // }
 
         double simTime = Simulator::Now().GetSeconds();
         Ptr<Packet> packet = Create<Packet>((uint8_t*) &simTime, sizeof(double));
@@ -115,18 +117,19 @@ namespace ns3
     void LatencyManager::SendResponse(Ptr<FANETApplication> app, uint32_t nodeId, Ipv4Address destAddress, double sentTime)
     {
         // Send back the response packet with the latency calculated and 
-        FANETHeader header;
-        header.SetType(RESPONSE);
-        header.SetService(LATENCY);
-        if (Ptr<GDTApp> gdtapp = DynamicCast<GDTApp>(app)) header.SetClusterId(9999);
-        else if (Ptr<ClusterNodeApp> clusterNodeApp = DynamicCast<ClusterNodeApp>(app)) header.SetClusterId(clusterNodeApp->GetClusterIndex());
-        header.SetNodeId(app->GetNode()->GetId());
-        if (destAddress.IsBroadcast()) {
-            header.SetIsBroadcast(true);
-            Ptr<Ipv4> ipv4 = app->GetNode()->GetObject<Ipv4>();
-            header.SetBroadcastFrom(ipv4->GetAddress(1, 0).GetLocal());
-            if (Ptr<GDTApp> gdtapp = DynamicCast<GDTApp>(app)) header.SetIsBroadcastForwarding(true);
-        }
+        FANETHeader header = app->CreateHeader(RESPONSE, LATENCY, destAddress);
+        // FANETHeader header;
+        // header.SetType(RESPONSE);
+        // header.SetService(LATENCY);
+        // if (Ptr<GDTApp> gdtapp = DynamicCast<GDTApp>(app)) header.SetClusterId(9999);
+        // else if (Ptr<ClusterNodeApp> clusterNodeApp = DynamicCast<ClusterNodeApp>(app)) header.SetClusterId(clusterNodeApp->GetClusterIndex());
+        // header.SetNodeId(app->GetNode()->GetId());
+        // if (destAddress.IsBroadcast()) {
+        //     header.SetIsBroadcast(true);
+        //     Ptr<Ipv4> ipv4 = app->GetNode()->GetObject<Ipv4>();
+        //     header.SetBroadcastFrom(ipv4->GetAddress(1, 0).GetLocal());
+        //     if (Ptr<GDTApp> gdtapp = DynamicCast<GDTApp>(app)) header.SetIsBroadcastForwarding(true);
+        // }
 
         Ptr<Packet> packet = Create<Packet>((uint8_t*) &sentTime, sizeof(double));
         packet->AddHeader(header);

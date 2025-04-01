@@ -107,18 +107,19 @@ namespace ns3
 
     void PLRManager::SendRequest(Ptr<FANETApplication> app, uint32_t nodeId, Ipv4Address destAddress)
     {
-        FANETHeader header;
-        header.SetType(REQUEST);
-        header.SetService(PLR);
-        if (Ptr<GDTApp> gdtapp = DynamicCast<GDTApp>(app)) header.SetClusterId(9999);
-        else if (Ptr<ClusterNodeApp> clusterNodeApp = DynamicCast<ClusterNodeApp>(app)) header.SetClusterId(clusterNodeApp->GetClusterIndex());
-        header.SetNodeId(app->GetNode()->GetId());
-        if (destAddress.IsBroadcast()) {
-            header.SetIsBroadcast(true);
-            Ptr<Ipv4> ipv4 = app->GetNode()->GetObject<Ipv4>();
-            header.SetBroadcastFrom(ipv4->GetAddress(1, 0).GetLocal());
-            if (Ptr<GDTApp> gdtapp = DynamicCast<GDTApp>(app)) header.SetIsBroadcastForwarding(true);
-        }
+        FANETHeader header = app->CreateHeader(REQUEST, PLR, destAddress);
+        // FANETHeader header;
+        // header.SetType(REQUEST);
+        // header.SetService(PLR);
+        // if (Ptr<GDTApp> gdtapp = DynamicCast<GDTApp>(app)) header.SetClusterId(9999);
+        // else if (Ptr<ClusterNodeApp> clusterNodeApp = DynamicCast<ClusterNodeApp>(app)) header.SetClusterId(clusterNodeApp->GetClusterIndex());
+        // header.SetNodeId(app->GetNode()->GetId());
+        // if (destAddress.IsBroadcast()) {
+        //     header.SetIsBroadcast(true);
+        //     Ptr<Ipv4> ipv4 = app->GetNode()->GetObject<Ipv4>();
+        //     header.SetBroadcastFrom(ipv4->GetAddress(1, 0).GetLocal());
+        //     if (Ptr<GDTApp> gdtapp = DynamicCast<GDTApp>(app)) header.SetIsBroadcastForwarding(true);
+        // }
 
         Ptr<Packet> packet = Create<Packet>();
         packet->AddHeader(header);
@@ -135,18 +136,19 @@ namespace ns3
     {
         if (m_packetsSentPLR[nodeId] < pktsToSend)
         {
-            FANETHeader header;
-            header.SetType(DATA);
-            header.SetService(PLR);
-            if (Ptr<GDTApp> gdtapp = DynamicCast<GDTApp>(app)) header.SetClusterId(9999);
-            else if (Ptr<ClusterNodeApp> clusterNodeApp = DynamicCast<ClusterNodeApp>(app)) header.SetClusterId(clusterNodeApp->GetClusterIndex());
-            header.SetNodeId(app->GetNode()->GetId());
-            if (destAddress.IsBroadcast()) {
-                header.SetIsBroadcast(true);
-                Ptr<Ipv4> ipv4 = app->GetNode()->GetObject<Ipv4>();
-                header.SetBroadcastFrom(ipv4->GetAddress(1, 0).GetLocal());
-                if (Ptr<GDTApp> gdtapp = DynamicCast<GDTApp>(app)) header.SetIsBroadcastForwarding(true);
-            }
+            FANETHeader header = app->CreateHeader(DATA, PLR, destAddress);
+            // FANETHeader header;
+            // header.SetType(DATA);
+            // header.SetService(PLR);
+            // if (Ptr<GDTApp> gdtapp = DynamicCast<GDTApp>(app)) header.SetClusterId(9999);
+            // else if (Ptr<ClusterNodeApp> clusterNodeApp = DynamicCast<ClusterNodeApp>(app)) header.SetClusterId(clusterNodeApp->GetClusterIndex());
+            // header.SetNodeId(app->GetNode()->GetId());
+            // if (destAddress.IsBroadcast()) {
+            //     header.SetIsBroadcast(true);
+            //     Ptr<Ipv4> ipv4 = app->GetNode()->GetObject<Ipv4>();
+            //     header.SetBroadcastFrom(ipv4->GetAddress(1, 0).GetLocal());
+            //     if (Ptr<GDTApp> gdtapp = DynamicCast<GDTApp>(app)) header.SetIsBroadcastForwarding(true);
+            // }
 
             Ptr<Packet> packet = Create<Packet>((uint8_t*) &m_sequenceNumberPLR[nodeId], sizeof(uint32_t));
             packet->AddHeader(header);
@@ -171,12 +173,13 @@ namespace ns3
 
     void PLRManager::SendResponse(Ptr<FANETApplication> app, uint32_t nodeId, Ipv4Address destAddress)
     {
-        FANETHeader header;
-        header.SetType(RESPONSE);
-        header.SetService(PLR);
-        if (Ptr<GDTApp> gdtapp = DynamicCast<GDTApp>(app)) header.SetClusterId(9999);
-        else if (Ptr<ClusterNodeApp> clusterNodeApp = DynamicCast<ClusterNodeApp>(app)) header.SetClusterId(clusterNodeApp->GetClusterIndex());
-        header.SetNodeId(app->GetNode()->GetId());
+        FANETHeader header = app->CreateHeader(RESPONSE, PLR, destAddress);
+        // FANETHeader header;
+        // header.SetType(RESPONSE);
+        // header.SetService(PLR);
+        // if (Ptr<GDTApp> gdtapp = DynamicCast<GDTApp>(app)) header.SetClusterId(9999);
+        // else if (Ptr<ClusterNodeApp> clusterNodeApp = DynamicCast<ClusterNodeApp>(app)) header.SetClusterId(clusterNodeApp->GetClusterIndex());
+        // header.SetNodeId(app->GetNode()->GetId());
 
         double plr = GetPLR(nodeId);
         Ptr<Packet> packet = Create<Packet>((uint8_t*) &plr, sizeof(double));

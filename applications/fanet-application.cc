@@ -3,6 +3,8 @@
 #include "ns3/log.h"
 #include "ns3/fanet-communication.h"
 #include "ns3/fanet-packet-processor.h"
+#include "ns3/cluster-node-app.h"
+#include "ns3/gdt-app.h"
 
 namespace ns3 
 {
@@ -73,5 +75,23 @@ namespace ns3
         }
 
         Application::DoInitialize();
+    }
+
+    FANETHeader FANETApplication::CreateHeader(PacketType type, ServiceType service, Ipv4Address destAddress)
+    {
+        Ptr<FANETApplication> app = this->GetObject<FANETApplication>();
+        FANETHeader header;
+        header.SetType(type);
+        header.SetService(service);
+        if (Ptr<GDTApp> gdtapp = DynamicCast<GDTApp>(app)) header.SetClusterId(9999);
+        else if (Ptr<ClusterNodeApp> clusterNodeApp = DynamicCast<ClusterNodeApp>(app)) header.SetClusterId(clusterNodeApp->GetClusterIndex());
+        header.SetNodeId(GetNode()->GetId());
+        if (destAddress.IsBroadcast()) {
+            header.SetIsBroadcast(true);
+            Ptr<Ipv4> ipv4 = GetNode()->GetObject<Ipv4>();
+            header.SetBroadcastFrom(ipv4->GetAddress(1, 0).GetLocal());
+            if (Ptr<GDTApp> gdtapp = DynamicCast<GDTApp>(app)) header.SetIsBroadcastForwarding(true);
+        }
+        return header;        
     }
 }

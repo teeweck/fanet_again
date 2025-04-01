@@ -98,6 +98,8 @@ namespace ns3
             virtual void EnableInfoLog();
             virtual void EnableDebugLog();
 
+            FANETHeader CreateHeader(PacketType type, ServiceType service, Ipv4Address destAddress);
+
         protected:
             /**
              * @brief Starts the application.
@@ -151,6 +153,7 @@ namespace ns3
              * DoInitialize() to ensure proper NS-3 application setup.
              */
             virtual void DoInitialize() override;
+            
             
     };
 }
