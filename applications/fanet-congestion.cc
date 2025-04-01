@@ -5,9 +5,15 @@
 
 namespace ns3
 {
+    NS_LOG_COMPONENT_DEFINE("CongestionManager");
+
     TypeId CongestionManager::GetTypeId()
     {
-
+        static TypeId tid = 
+            TypeId("CongestionManager")
+            .SetParent<ns3::Object>()
+            .AddConstructor<CongestionManager>();
+        return tid;
     }
 
     CongestionManager::CongestionManager()
