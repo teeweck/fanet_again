@@ -27,6 +27,7 @@ namespace ns3
             void StartTdma();
             void Enqueue(Ptr<Packet> packet, Mac48Address to) override;
             bool CanForwardPacketsTo(Mac48Address to) const override;
+            size_t GetQueueSize();
 
         private:
             void TdmaScheduleNextSlot();

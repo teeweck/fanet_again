@@ -183,6 +183,11 @@ namespace ns3
         return true;
     }
 
+    size_t TdmaWifiMac::GetQueueSize()
+    {
+        return m_tdmaBuffer.size();
+    }
+
     void TdmaWifiMac::TdmaScheduleNextSlot()
     {
         NS_LOG_FUNCTION(this);
