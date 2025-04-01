@@ -14,12 +14,14 @@
 #include "ns3/fanet-ch-promo.h"
 #include "ns3/fanet-latency.h"
 #include "ns3/fanet-rssi.h"
+#include "ns3/fanet-congestion.h"
 
 
 namespace ns3
 {
     class LatencyManager;
     class RSSIManager;
+    class CongestionManager;
     class FANETApplication : public Application  
     {
         public:
@@ -39,6 +41,8 @@ namespace ns3
             Ptr<RSSIManager> m_rssiManager;
 
             Ptr<LatencyManager> m_latencyManager;
+
+            Ptr<CongestionManager> m_congestionManager;
 
             /// @brief Manages the Packet Loss Ratio (PLR) service provided by the application.
             /// @details Responsible for handling PLR-related tasks, such as packet loss ratio

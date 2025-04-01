@@ -18,6 +18,7 @@ namespace ns3
     {
         m_latencyManager = CreateObject<LatencyManager>();
         m_rssiManager = CreateObject<RSSIManager>();
+        m_congestionManager = CreateObject<CongestionManager>();
     }
 
 

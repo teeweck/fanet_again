@@ -15,7 +15,6 @@ namespace ns3
             virtual ~CongestionManager();
             void Setup(Ptr<TdmaWifiMac> mac, size_t congestionThreshold);
 
-            void HandleHello(Ptr<FANETApplication> app, FANETHeader* header, Ptr<Packet> packet, Address from);
             void HandleRequest(Ptr<FANETApplication> app, FANETHeader* header, Ptr<Packet> packet, Address from);
             void HandleResponse(Ptr<FANETApplication> app, FANETHeader* header, Ptr<Packet> packet, Address from);
 
