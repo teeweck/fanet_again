@@ -1,5 +1,7 @@
 #include "FANETAppHelper.h"
 
+#include "ns3/wifi-net-device.h"
+
 namespace ns3
 {
     NS_LOG_COMPONENT_DEFINE("FANETAppHelper");
@@ -50,6 +52,10 @@ namespace ns3
                 app->m_plrManager->Setup(m_fanet->allNodes.GetN());
                 app->m_latencyManager->Setup(m_fanet->allNodes.GetN(), 2.0, 3);
                 app->m_rssiManager->Setup(20.0, m_fanet->allNodes.GetN());
+                Ptr<WifiNetDevice> netDevice = DynamicCast<WifiNetDevice>(app->GetNode()->GetDevice(0));
+                Ptr<TdmaWifiMac> mac;
+                if (netDevice) mac = DynamicCast<TdmaWifiMac>(netDevice->GetMac());
+                app->m_congestionManager->Setup(mac, 10);
             }     
         );
 
@@ -65,6 +71,10 @@ namespace ns3
                         app->m_latencyManager->Setup(m_fanet->allNodes.GetN(), 2.0, 3); 
                         app->m_rssiManager->Setup(20.0, m_fanet->allNodes.GetN());
                         //app->EnableInfoLog();
+                        Ptr<WifiNetDevice> netDevice = DynamicCast<WifiNetDevice>(app->GetNode()->GetDevice(0));
+                        Ptr<TdmaWifiMac> mac;
+                        if (netDevice) mac = DynamicCast<TdmaWifiMac>(netDevice->GetMac());
+                        app->m_congestionManager->Setup(mac, 10);
                     }
                 ); 
             }
