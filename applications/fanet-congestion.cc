@@ -2,6 +2,7 @@
 
 #include "ns3/cluster-node-app.h"
 #include "ns3/fanet-communication.h"
+#include "ns3/fanet-packet-processor.h"
 
 namespace ns3
 {
@@ -76,25 +77,23 @@ namespace ns3
             NS_LOG_INFO("At time " << Simulator::Now().GetSeconds() << "s, Node " 
                 << app->GetNode()->GetId() << " sent Congestion request to Node " << nodeId);
         }
-
-        FANETCommunication::SendPacket(app, packet, Ipv4Address::ConvertFrom(destAddress));
-
-        NS_LOG_INFO("At time " << Simulator::Now().GetSeconds()
-            << "s, Node " << app->GetNode()->GetId() 
-            << " sent congestion response to Node " << nodeId);
     }
 
     void CongestionManager::SendResponse(Ptr<FANETApplication> app, uint32_t nodeId, Ipv4Address destAddress)
     {
+        
         FANETHeader header = app->CreateHeader(RESPONSE, CONGESTION, destAddress);
 
-        bool results = isCongested();
-        Ptr<Packet> packet = Create<Packet>((uint8_t*) results, sizeof(results));
+        bool results = isCongested(app->packetProcessor);
+        NS_LOG_UNCOND(results);
+        Ptr<Packet> packet = Create<Packet>((uint8_t*) &results, sizeof(bool));
         packet->AddHeader(header);
+        
     }
 
-    bool CongestionManager::isCongested()
+    bool CongestionManager::isCongested(FANETPacketProcessor packetProcessor)
     {
-        return m_mac->GetQueueSize() > m_congestionTreshold;
+        NS_LOG_UNCOND(packetProcessor.GetAddressQueue().size());
+        return m_mac->GetQueueSize() > m_congestionTreshold || packetProcessor.GetAddressQueue().size() > m_congestionTreshold;
     }
 }

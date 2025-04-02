@@ -20,7 +20,7 @@ namespace ns3
 
             void SendRequest(Ptr<FANETApplication> app, uint32_t nodeId, Ipv4Address destAddress);
             void SendResponse(Ptr<FANETApplication> app, uint32_t nodeId, Ipv4Address destAddress);
-            bool isCongested();
+            bool isCongested(FANETPacketProcessor packetProcessor);
         
         private:
             Ptr<TdmaWifiMac> m_mac;
