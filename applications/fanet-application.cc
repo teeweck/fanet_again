@@ -56,6 +56,8 @@ namespace ns3
         packetProcessor.RegisterHandler(serviceHandlers, RESPONSE, LATENCY, [this] (FANETHeader* header, Ptr<Packet> packet, Address from) { m_latencyManager->HandleResponse(this, header, packet, from ); });
         packetProcessor.RegisterHandler(serviceHandlers, REQUEST, RSSI, [this] (FANETHeader* header, Ptr<Packet> packet, Address from) { m_rssiManager->HandleRequest(this, header, packet, from ); });
         packetProcessor.RegisterHandler(serviceHandlers, RESPONSE, RSSI, [this] (FANETHeader* header, Ptr<Packet> packet, Address from) { m_rssiManager->HandleResponse(this, header, packet, from ); });
+        packetProcessor.RegisterHandler(serviceHandlers, REQUEST, CONGESTION, [this] (FANETHeader* header, Ptr<Packet> packet, Address from) { m_congestionManager->HandleRequest(this, header, packet, from); });
+        packetProcessor.RegisterHandler(serviceHandlers, RESPONSE, CONGESTION, [this] (FANETHeader* header, Ptr<Packet> packet, Address from) { m_congestionManager->HandleResponse(this, header, packet, from); });
     }
 
     void FANETApplication::HandleRead(Ptr<Socket> socket)

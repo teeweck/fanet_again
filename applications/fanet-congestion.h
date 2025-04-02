@@ -26,7 +26,7 @@ namespace ns3
             Ptr<TdmaWifiMac> m_mac;
             bool m_isCongested;
             uint32_t m_congestionTreshold;
-    };
+    }; 
 }
 
 #endif
