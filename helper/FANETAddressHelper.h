@@ -20,6 +20,7 @@ namespace ns3
         private:
             /// @brief Base network address
             Ipv4Address network;
+            Ipv4Address linkNetwork;
             /// @brief Subnet mask
             Ipv4Mask mask;
             /// @brief NS-3 IPv4 Address Helper
@@ -28,7 +29,7 @@ namespace ns3
             /**
              * @brief Increments the network address for the next subnet
              */
-            void IncrementNetwork();                                           
+            void IncrementNetwork(Ipv4Address& network);                                           
             
         public:
             /// @brief Interface container for the GDT device
@@ -52,7 +53,7 @@ namespace ns3
              * @param network Base network address
              * @param mask Subnet mask 
             */                                     
-            FANETAddressHelper(Ipv4Address network, Ipv4Mask mask);  
+            FANETAddressHelper(Ipv4Address network, Ipv4Address linkNetwork, Ipv4Mask mask);  
             /**
              * @brief Destructor 
              * */          
@@ -65,7 +66,7 @@ namespace ns3
              * @param network Base network address
              * @param mask Subnet mask
              */
-            void SetUp(Ipv4Address network, Ipv4Mask mask);                    
+            void SetUp(Ipv4Address network, Ipv4Address linkNetwork, Ipv4Mask mask);                    
             
             /**
              * @brief Assigns IP addresses to the devices in the FANET network

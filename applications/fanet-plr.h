@@ -7,9 +7,10 @@
 namespace ns3
 {
     class FANETApplication;
-    class PLRManager
+    class PLRManager : public Object
     {
         public:
+            static TypeId GetTypeId();
             PLRManager();
             virtual ~PLRManager();
 

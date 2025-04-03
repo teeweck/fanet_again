@@ -11,6 +11,16 @@ namespace ns3
 {
     NS_LOG_COMPONENT_DEFINE("FANETPlr");
 
+    TypeId PLRManager::GetTypeId()
+    {
+        static TypeId tid = 
+            TypeId("PLRManager")
+            .SetParent<ns3::Object>()
+            .AddConstructor<PLRManager>();
+
+        return tid;
+    }
+
     PLRManager::PLRManager()
     {
 

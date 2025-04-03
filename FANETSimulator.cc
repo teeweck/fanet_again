@@ -201,18 +201,27 @@ namespace ns3
         this->InstallApplications();
 
         //this->appHelper->InstallPLRTestNetworkBroadcast(3.0, 20, 0.5, 0, 0);
-        //this->appHelper->InstallPLRTestClusterBroadcast(3.0, 20, 0.5, 1, 0);
+        //this->appHelper->InstallPLRTestClusterBroadcast(3.0, 20, 0.5, 1, 2);
         //this->appHelper->InstallPLRTestP2P(3.0, 20, 0.5, 2, 1, 0, 2);
+        //this->appHelper->InstallTestP2P(PLR, 5.0, GDT_CLUSTER, 0, 1, 0, 20, 0.5);
+        this->appHelper->InstallTestClusterBroadcast(PLR, 5.0, 0, 0, 20, 0.5);
+        //this->appHelper->InstallTestNetworkBroadcast(PLR, 5.0, GDT_CLUSTER, 0, 20, 0.5);
 
         //this->appHelper->InstallLatencyTestNetworkBroadcast(3.0, 2, 0);
         //this->appHelper->InstallLatencyTestClusterBroadcast(3.0, 0, 0);
         //this->appHelper->InstallLatencyTestP2P(3.0, GDT_CLUSTER, 0, 1, 2);
+        this->appHelper->InstallTestP2P(LATENCY, 5.0, GDT_CLUSTER, 0, 1, 0);
+        //this->appHelper->InstallTestClusterBroadcast(LATENCY, 5.0, 0, 0);
+        //this->appHelper->InstallTestNetworkBroadcast(LATENCY, 5.0, GDT_CLUSTER, 0);
 
         this->appHelper->InstallRSSIUpdate(0.0, 5.0);
 
         //this->appHelper->InstallRSSITestP2P(5.0, GDT_CLUSTER, 0, 1, 0);
-        //this->appHelper->InstallRSSITestClusterBroadcast(5.0, GDT_CLUSTER, 0);
-        this->appHelper->InstallRSSITestNetworkBroadcast(5.0, GDT_CLUSTER, 0);
+        //this->appHelper->InstallRSSITestClusterBroadcast(5.0, 1, 0);
+        //this->appHelper->InstallRSSITestNetworkBroadcast(5.0, GDT_CLUSTER, 0);
+        //this->appHelper->InstallTestP2P(RSSI, 5.0, GDT_CLUSTER, 0, 1, 0);
+        //this->appHelper->InstallTestClusterBroadcast(RSSI, 5.0, 0, 0);
+        //this->appHelper->InstallTestNetworkBroadcast(RSSI, 5.0, GDT_CLUSTER, 0);
 
         this->SetUpNetAnim();
 
@@ -269,6 +278,7 @@ namespace ns3
         router->SetAttribute("routingProtocol", EnumValue(routingProtocolMap[config["router"]["routingProtocol"].get<std::string>()]));
         
         ipv4->SetAttribute("baseNetworkAddress", Ipv4AddressValue(Ipv4Address(config["ipv4"]["baseNetworkAddress"].get<std::string>().c_str())));
+        ipv4->SetAttribute("baseLinkAddress", Ipv4AddressValue(Ipv4Address(config["ipv4"]["baseLinkAddress"].get<std::string>().c_str())));
         ipv4->SetAttribute("baseSubnetMask", Ipv4MaskValue(Ipv4Mask(config["ipv4"]["baseSubnetMask"].get<std::string>().c_str())));
 
         appHelper->SetAttribute("clusterPort", UintegerValue(config["appData"]["clusterPort"]));

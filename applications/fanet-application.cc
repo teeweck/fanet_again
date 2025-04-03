@@ -11,11 +11,12 @@ namespace ns3
     NS_LOG_COMPONENT_DEFINE("FANETApplication");
 
     FANETApplication::FANETApplication()
-        : m_plrManager(std::make_unique<PLRManager>()),
+        : 
         m_socket(nullptr), 
         m_destAddr(Ipv4Address("0.0.0.0")), 
         m_port(8080)
     {
+        m_plrManager = CreateObject<PLRManager>();
         m_latencyManager = CreateObject<LatencyManager>();
         m_rssiManager = CreateObject<RSSIManager>();
         m_congestionManager = CreateObject<CongestionManager>();

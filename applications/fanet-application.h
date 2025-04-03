@@ -47,7 +47,7 @@ namespace ns3
             /// @brief Manages the Packet Loss Ratio (PLR) service provided by the application.
             /// @details Responsible for handling PLR-related tasks, such as packet loss ratio
             ///          from device to device/cluster/network 
-            std::unique_ptr<PLRManager> m_plrManager;
+            Ptr<PLRManager> m_plrManager;
 
             /// @brief Stores dynamically registered service handlers for processing different types of FANET packets.
             /// @details The outer map key represents the service type, while the inner map key represents 
