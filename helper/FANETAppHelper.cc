@@ -46,7 +46,7 @@ namespace ns3
             m_fanet->GDTNode.Get(0), 0.0, simDuration,
             [this](Ptr<GDTApp> app) {
                 app->SetPort(m_gdtPort);
-                //app->EnableInfoLog();
+                app->EnableInfoLog();
                 app->m_plrManager->Setup(m_fanet->allNodes.GetN());
                 app->m_latencyManager->Setup(m_fanet->allNodes.GetN(), 2.0, 3);
                 app->m_rssiManager->Setup(20.0, m_fanet->allNodes.GetN());
@@ -64,53 +64,15 @@ namespace ns3
                         app->m_plrManager->Setup(m_fanet->allNodes.GetN());  
                         app->m_latencyManager->Setup(m_fanet->allNodes.GetN(), 2.0, 3); 
                         app->m_rssiManager->Setup(20.0, m_fanet->allNodes.GetN());
-                        //app->EnableInfoLog();
+                        app->EnableInfoLog();
                     }
                 ); 
             }
         }
     }
 
-    void FANETAppHelper::InstallPLRTestP2P(double startTime, uint32_t pktsToSend, double interval, 
-                                    uint32_t srcClus, uint32_t srcClusNodeId, uint32_t destClus, uint32_t destClusNodeId)
-    {
-        Ptr<Node> srcNode = srcClus == GDT_CLUSTER ? srcNode = m_fanet->GDTNode.Get(0) 
-                                : m_fanet->clusters[srcClus].Get(srcClusNodeId);
-
-        Ptr<Node> destNode = destClus == GDT_CLUSTER ? m_fanet->GDTNode.Get(0) 
-                                : m_fanet->clusters[destClus].Get(destClusNodeId);
-
-        uint32_t destNodeId = destNode->GetId();
-
-        Ipv4Address destAddr = destClus == GDT_CLUSTER ? m_ipv4->GDTInterface.GetAddress(0) 
-                                : m_ipv4->clustersInterfaces[destClus].GetAddress(destClusNodeId); 
-
-        RunPLRTest(srcNode, startTime, destNodeId, destAddr, pktsToSend, interval);
-    }
-
-    void FANETAppHelper::InstallPLRTestClusterBroadcast(double startTime, uint32_t pktsToSend, double interval, uint32_t srcClus, uint32_t srcClusNodeId)
-    {
-        Ptr<Node> srcNode = srcClus == GDT_CLUSTER ? m_fanet->GDTNode.Get(0) 
-                                : m_fanet->clusters[srcClus].Get(srcClusNodeId);
-
-        uint32_t destNodeId = srcNode->GetId();
-
-        Ipv4Address clustBroadcastAddr = Ipv4Address(m_ipv4->clustersInterfaces[srcClus].GetAddress(srcClusNodeId).Get() | 0x000000FF);
-
-        RunPLRTest(srcNode, startTime, destNodeId, clustBroadcastAddr, pktsToSend, interval);
-    }
-
-    void FANETAppHelper::InstallPLRTestNetworkBroadcast(double startTime, uint32_t pktsToSend, double interval, uint32_t srcClus, uint32_t srcClusNodeId)
-    {
-        Ptr<Node> srcNode = srcClus == GDT_CLUSTER ? m_fanet->GDTNode.Get(0) 
-                        : m_fanet->clusters[srcClus].Get(srcClusNodeId);
-        
-        uint32_t destNodeId = srcNode->GetId();
-
-        RunPLRTest(srcNode, startTime, destNodeId, NETWORK_BROADCAST, pktsToSend, interval);
-    }
-
-    void FANETAppHelper::InstallLatencyTestP2P(double startTime, uint32_t srcClus, uint32_t srcClusNodeId, uint32_t destClus, uint32_t destClusNodeId)
+    void FANETAppHelper::InstallTestP2P(ServiceType service, double startTime, uint32_t srcClus, uint32_t srcClusNodeId, uint32_t destClus, 
+                                    uint32_t destClusNodeId, uint32_t pktsToSend, double interval)
     {
         Ptr<Node> srcNode = srcClus == GDT_CLUSTER ? m_fanet->GDTNode.Get(0) 
                                 : m_fanet->clusters[srcClus].Get(srcClusNodeId);
@@ -123,10 +85,10 @@ namespace ns3
         Ipv4Address destAddr = destClus == GDT_CLUSTER ? m_ipv4->GDTInterface.GetAddress(0) 
                                 : m_ipv4->clustersInterfaces[destClus].GetAddress(destClusNodeId); 
 
-        RunLatencyTest(srcNode, startTime, destNodeId, destAddr);
+        RunTest(service, srcNode, startTime, destNodeId, destAddr, pktsToSend, interval);    
     }
 
-    void FANETAppHelper::InstallLatencyTestClusterBroadcast(double startTime, uint32_t srcClus, uint32_t srcClusNodeId)
+    void FANETAppHelper::InstallTestClusterBroadcast(ServiceType service, double startTime, uint32_t srcClus, uint32_t srcClusNodeId, uint32_t pktsToSend, double interval)
     {
         Ptr<Node> srcNode = srcClus == GDT_CLUSTER ? m_fanet->GDTNode.Get(0) 
                                 : m_fanet->clusters[srcClus].Get(srcClusNodeId);
@@ -135,18 +97,96 @@ namespace ns3
 
         Ipv4Address clustBroadcastAddr = Ipv4Address(m_ipv4->clustersInterfaces[srcClus].GetAddress(srcClusNodeId).Get() | 0x000000FF);
 
-        RunLatencyTest(srcNode, startTime, destNodeId, clustBroadcastAddr);
+        RunTest(service, srcNode, startTime, destNodeId, clustBroadcastAddr, pktsToSend, interval);
     }
 
-    void FANETAppHelper::InstallLatencyTestNetworkBroadcast(double startTime, uint32_t srcClus, uint32_t srcClusNodeId)
+    void FANETAppHelper::InstallTestNetworkBroadcast(ServiceType service, double startTime, uint32_t srcClus, uint32_t srcClusNodeId, uint32_t pktsToSend, double interval)
     {
         Ptr<Node> srcNode = srcClus == GDT_CLUSTER ? m_fanet->GDTNode.Get(0) 
                         : m_fanet->clusters[srcClus].Get(srcClusNodeId);
         
         uint32_t destNodeId = srcNode->GetId();
-
-        RunLatencyTest(srcNode, startTime, destNodeId, NETWORK_BROADCAST);
+       
+        RunTest(service, srcNode, startTime, destNodeId, NETWORK_BROADCAST, pktsToSend, interval);
     }
+    
+
+    // void FANETAppHelper::InstallPLRTestP2P(double startTime, uint32_t pktsToSend, double interval, 
+    //                                 uint32_t srcClus, uint32_t srcClusNodeId, uint32_t destClus, uint32_t destClusNodeId)
+    // {
+    //     Ptr<Node> srcNode = srcClus == GDT_CLUSTER ? srcNode = m_fanet->GDTNode.Get(0) 
+    //                             : m_fanet->clusters[srcClus].Get(srcClusNodeId);
+
+    //     Ptr<Node> destNode = destClus == GDT_CLUSTER ? m_fanet->GDTNode.Get(0) 
+    //                             : m_fanet->clusters[destClus].Get(destClusNodeId);
+
+    //     uint32_t destNodeId = destNode->GetId();
+
+    //     Ipv4Address destAddr = destClus == GDT_CLUSTER ? m_ipv4->GDTInterface.GetAddress(0) 
+    //                             : m_ipv4->clustersInterfaces[destClus].GetAddress(destClusNodeId); 
+
+    //     RunPLRTest(srcNode, startTime, destNodeId, destAddr, pktsToSend, interval);
+    // }
+
+    // void FANETAppHelper::InstallPLRTestClusterBroadcast(double startTime, uint32_t pktsToSend, double interval, uint32_t srcClus, uint32_t srcClusNodeId)
+    // {
+    //     Ptr<Node> srcNode = srcClus == GDT_CLUSTER ? m_fanet->GDTNode.Get(0) 
+    //                             : m_fanet->clusters[srcClus].Get(srcClusNodeId);
+
+    //     uint32_t destNodeId = srcNode->GetId();
+
+    //     Ipv4Address clustBroadcastAddr = Ipv4Address(m_ipv4->clustersInterfaces[srcClus].GetAddress(srcClusNodeId).Get() | 0x000000FF);
+
+    //     RunPLRTest(srcNode, startTime, destNodeId, clustBroadcastAddr, pktsToSend, interval);
+    // }
+
+    // void FANETAppHelper::InstallPLRTestNetworkBroadcast(double startTime, uint32_t pktsToSend, double interval, uint32_t srcClus, uint32_t srcClusNodeId)
+    // {
+    //     Ptr<Node> srcNode = srcClus == GDT_CLUSTER ? m_fanet->GDTNode.Get(0) 
+    //                     : m_fanet->clusters[srcClus].Get(srcClusNodeId);
+        
+    //     uint32_t destNodeId = srcNode->GetId();
+
+    //     RunPLRTest(srcNode, startTime, destNodeId, NETWORK_BROADCAST, pktsToSend, interval);
+    // }
+
+    // void FANETAppHelper::InstallLatencyTestP2P(double startTime, uint32_t srcClus, uint32_t srcClusNodeId, uint32_t destClus, uint32_t destClusNodeId)
+    // {
+    //     Ptr<Node> srcNode = srcClus == GDT_CLUSTER ? m_fanet->GDTNode.Get(0) 
+    //                             : m_fanet->clusters[srcClus].Get(srcClusNodeId);
+
+    //     Ptr<Node> destNode = destClus == GDT_CLUSTER ? m_fanet->GDTNode.Get(0) 
+    //                             : m_fanet->clusters[destClus].Get(destClusNodeId);
+
+    //     uint32_t destNodeId = destNode->GetId();
+
+    //     Ipv4Address destAddr = destClus == GDT_CLUSTER ? m_ipv4->GDTInterface.GetAddress(0) 
+    //                             : m_ipv4->clustersInterfaces[destClus].GetAddress(destClusNodeId); 
+
+    //     RunLatencyTest(srcNode, startTime, destNodeId, destAddr);
+    // }
+
+    // void FANETAppHelper::InstallLatencyTestClusterBroadcast(double startTime, uint32_t srcClus, uint32_t srcClusNodeId)
+    // {
+    //     Ptr<Node> srcNode = srcClus == GDT_CLUSTER ? m_fanet->GDTNode.Get(0) 
+    //                             : m_fanet->clusters[srcClus].Get(srcClusNodeId);
+
+    //     uint32_t destNodeId = srcNode->GetId();
+
+    //     Ipv4Address clustBroadcastAddr = Ipv4Address(m_ipv4->clustersInterfaces[srcClus].GetAddress(srcClusNodeId).Get() | 0x000000FF);
+
+    //     RunLatencyTest(srcNode, startTime, destNodeId, clustBroadcastAddr);
+    // }
+
+    // void FANETAppHelper::InstallLatencyTestNetworkBroadcast(double startTime, uint32_t srcClus, uint32_t srcClusNodeId)
+    // {
+    //     Ptr<Node> srcNode = srcClus == GDT_CLUSTER ? m_fanet->GDTNode.Get(0) 
+    //                     : m_fanet->clusters[srcClus].Get(srcClusNodeId);
+        
+    //     uint32_t destNodeId = srcNode->GetId();
+
+    //     RunLatencyTest(srcNode, startTime, destNodeId, NETWORK_BROADCAST);
+    // }
 
     void FANETAppHelper::InstallRSSIUpdate(double startTime, double interval)
     {
@@ -157,44 +197,58 @@ namespace ns3
         }
     }
 
-    void FANETAppHelper::InstallRSSITestP2P(double startTime, uint32_t srcClus, uint32_t srcClusNodeId, uint32_t destClus, uint32_t destClusNodeId)
-    {
-        Ptr<Node> srcNode = srcClus == GDT_CLUSTER ? m_fanet->GDTNode.Get(0) 
-                                : m_fanet->clusters[srcClus].Get(srcClusNodeId);
+    // void FANETAppHelper::InstallRSSITestP2P(double startTime, uint32_t srcClus, uint32_t srcClusNodeId, uint32_t destClus, uint32_t destClusNodeId)
+    // {
+    //     Ptr<Node> srcNode = srcClus == GDT_CLUSTER ? m_fanet->GDTNode.Get(0) 
+    //                             : m_fanet->clusters[srcClus].Get(srcClusNodeId);
 
         
-        Ptr<Node> destNode = destClus == GDT_CLUSTER ? m_fanet->GDTNode.Get(0) 
-                                : m_fanet->clusters[destClus].Get(destClusNodeId);
+    //     Ptr<Node> destNode = destClus == GDT_CLUSTER ? m_fanet->GDTNode.Get(0) 
+    //                             : m_fanet->clusters[destClus].Get(destClusNodeId);
 
-        uint32_t destNodeId = destNode->GetId();
+    //     uint32_t destNodeId = destNode->GetId();
 
-        Ipv4Address destAddr = destClus == GDT_CLUSTER ? m_ipv4->GDTInterface.GetAddress(0) 
-                                : m_ipv4->clustersInterfaces[destClus].GetAddress(destClusNodeId); 
+    //     Ipv4Address destAddr = destClus == GDT_CLUSTER ? m_ipv4->GDTInterface.GetAddress(0) 
+    //                             : m_ipv4->clustersInterfaces[destClus].GetAddress(destClusNodeId); 
 
-        RunRSSIRetrival(srcNode, startTime, destNodeId, destAddr);     
-    }
+    //     RunRSSIRetrival(srcNode, startTime, destNodeId, destAddr);     
+    // }
 
-    void FANETAppHelper::InstallRSSITestClusterBroadcast(double startTime, uint32_t srcClus, uint32_t srcClusNodeId)
-    {
-        Ptr<Node> srcNode = srcClus == GDT_CLUSTER ? m_fanet->GDTNode.Get(0) 
-                                : m_fanet->clusters[srcClus].Get(srcClusNodeId);
+    // void FANETAppHelper::InstallRSSITestClusterBroadcast(double startTime, uint32_t srcClus, uint32_t srcClusNodeId)
+    // {
+    //     Ptr<Node> srcNode = srcClus == GDT_CLUSTER ? m_fanet->GDTNode.Get(0) 
+    //                             : m_fanet->clusters[srcClus].Get(srcClusNodeId);
 
-        uint32_t destNodeId = srcNode->GetId();
+    //     uint32_t destNodeId = srcNode->GetId();
 
-        Ipv4Address clustBroadcastAddr = Ipv4Address(m_ipv4->clustersInterfaces[srcClus].GetAddress(srcClusNodeId).Get() | 0x000000FF);
+    //     if (srcClus == GDT_CLUSTER)
+    //     {
+    //         for (size_t i = 0; i < m_ipv4->clustersLinkInterfaces.size(); i++)
+    //         {
+    //             for (size_t j = 0; j < m_ipv4->clustersLinkInterfaces[i].size(); j++)
+    //             {
+    //                 if (!m_ipv4->clustersLinkInterfaces[i][j].Get(1).first->IsUp(1)) continue;
+    //                 Ipv4Address addr = m_ipv4->clustersLinkInterfaces[i][j].GetAddress(1);
+    //                 RunRSSIRetrival(srcNode, startTime, destNodeId, addr);
+    //             }
+    //         }
+    //     }
+    //     else {
+    //         // If not GDT_CLUSTER, handle as before
+    //         Ipv4Address clustBroadcastAddr = Ipv4Address(m_ipv4->clustersInterfaces[srcClus].GetAddress(srcClusNodeId).Get() | 0x000000FF);
+    //         RunRSSIRetrival(srcNode, startTime, destNodeId, clustBroadcastAddr);
+    //     }
+    // }    
 
-        RunRSSIRetrival(srcNode, startTime, destNodeId, clustBroadcastAddr);
-    }    
-
-    void FANETAppHelper::InstallRSSITestNetworkBroadcast(double startTime, uint32_t srcClus, uint32_t srcClusNodeId)
-    {
-        Ptr<Node> srcNode = srcClus == GDT_CLUSTER ? m_fanet->GDTNode.Get(0) 
-                        : m_fanet->clusters[srcClus].Get(srcClusNodeId);
+    // void FANETAppHelper::InstallRSSITestNetworkBroadcast(double startTime, uint32_t srcClus, uint32_t srcClusNodeId)
+    // {
+    //     Ptr<Node> srcNode = srcClus == GDT_CLUSTER ? m_fanet->GDTNode.Get(0) 
+    //                     : m_fanet->clusters[srcClus].Get(srcClusNodeId);
         
-        uint32_t destNodeId = srcNode->GetId();
+    //     uint32_t destNodeId = srcNode->GetId();
 
-        RunRSSIRetrival(srcNode, startTime, destNodeId, NETWORK_BROADCAST);
-    }
+    //     RunRSSIRetrival(srcNode, startTime, destNodeId, NETWORK_BROADCAST);
+    // }
 
     void FANETAppHelper::RunPLRTest(Ptr<Node> node, double startTime, uint32_t destNodeId, Ipv4Address destAddr, uint32_t pktsToSend, double interval)
     {
@@ -210,8 +264,33 @@ namespace ns3
 
     void FANETAppHelper::RunRSSIRetrival(Ptr<Node> node, double startTime, uint32_t destNodeId, Ipv4Address destAddr)
     {
-
         Ptr<FANETApplication> app = DynamicCast<FANETApplication>(node->GetApplication(0));
         if (app) app->m_rssiManager->StartTest(app, startTime, node->GetId(), destAddr);
+    }
+
+    void FANETAppHelper::RunTest(ServiceType service, Ptr<Node> node, double startTime, uint32_t destNodeId, Ipv4Address destAddr, 
+                                    uint32_t pktsToSend, double interval)
+    {
+        switch (service)
+        {
+            case PLR: {
+                RunPLRTest(node, startTime, destNodeId, destAddr, pktsToSend, interval);
+                break;
+            }
+            
+            case LATENCY: {
+                RunLatencyTest(node, startTime, destNodeId, destAddr);
+                break;
+            }
+
+            case RSSI: {
+                RunRSSIRetrival(node, startTime, destNodeId, destAddr);
+                break;
+            }
+
+            default: {
+                NS_LOG_WARN("No such service");
+            }
+        }
     }
 }
