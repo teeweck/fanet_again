@@ -8,14 +8,15 @@ namespace ns3
 
     }
 
-    FANETAddressHelper::FANETAddressHelper(Ipv4Address network, Ipv4Mask mask)
-        : network(network), mask(mask)
+    FANETAddressHelper::FANETAddressHelper(Ipv4Address network, Ipv4Address linkNetwork, Ipv4Mask mask)
+        : network(network), linkNetwork(linkNetwork), mask(mask)
     {
 
     }
 
-    void FANETAddressHelper::SetUp(Ipv4Address network, Ipv4Mask mask){
+    void FANETAddressHelper::SetUp(Ipv4Address network, Ipv4Address linkNetwork, Ipv4Mask mask){
         this->network = network;
+        this->linkNetwork = linkNetwork;
         this->mask = mask;
     }
 
@@ -34,6 +35,11 @@ namespace ns3
                                 Ipv4AddressValue(Ipv4Address("0.0.0.0")),
                                 MakeIpv4AddressAccessor(&FANETAddressHelper::network),
                                 MakeIpv4AddressChecker())
+                .AddAttribute(  "baseLinkAddress",
+                                "Base link Address for the simulator to set the IP for the links",
+                                Ipv4AddressValue(Ipv4Address("0.0.0.0")),
+                                MakeIpv4AddressAccessor(&FANETAddressHelper::linkNetwork),
+                                MakeIpv4AddressChecker())
                 .AddAttribute(  "baseSubnetMask",
                                 "Subnet mask to be used for the network",
                                 Ipv4MaskValue(Ipv4Mask("255.255.255.255")),
@@ -43,7 +49,7 @@ namespace ns3
         return tid;
     }
 
-    void FANETAddressHelper::IncrementNetwork(){
+    void FANETAddressHelper::IncrementNetwork( Ipv4Address& network ){
         uint32_t address = network.Get();
 
         // Extract the octets
@@ -84,7 +90,7 @@ namespace ns3
 
         // Setup the common interface on GDT that all cluster nodes can use to communicate with the GDT
         ipv4.SetBase(network, mask);
-        IncrementNetwork();
+        IncrementNetwork(network);
         this->GDTInterface = ipv4.Assign(GDTDevice);
         
         for (size_t i = 0; i < clustersDevices.size(); i++){
@@ -93,15 +99,15 @@ namespace ns3
             Ipv4InterfaceContainer clusterInterface = ipv4.Assign(clustersDevices[i]);
             clustersInterfaces.push_back(clusterInterface);
             StoreClusterBaseIP(network);
-            IncrementNetwork();
+            IncrementNetwork(network);
             
             // For each nodes in the cluster create the interface between the GDT and cluster node devices and disable them
             std::vector<Ipv4InterfaceContainer> clusterLinkInterfaces;
             for (size_t j = 0; j < clustersLinkDevices[i].size(); j++)
             {
                 //ipv4.SetBase(linkNetwork, Ipv4Mask("255.255.255.252"));
-                ipv4.SetBase(network, mask);
-                IncrementNetwork();
+                ipv4.SetBase(linkNetwork, mask);
+                IncrementNetwork(linkNetwork);
                 Ipv4InterfaceContainer linkInterface = ipv4.Assign(clustersLinkDevices[i][j]);
                 
                 Ptr<Ipv4> gdtIpv4Ptr = linkInterface.Get(0).first;
