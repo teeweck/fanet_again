@@ -70,7 +70,7 @@ namespace ns3
                         app->m_plrManager->Setup(m_fanet->allNodes.GetN());  
                         app->m_latencyManager->Setup(m_fanet->allNodes.GetN(), 2.0, 3); 
                         app->m_rssiManager->Setup(20.0, m_fanet->allNodes.GetN());
-                        //app->EnableInfoLog();
+                        app->EnableInfoLog();
                         Ptr<WifiNetDevice> netDevice = DynamicCast<WifiNetDevice>(app->GetNode()->GetDevice(0));
                         Ptr<TdmaWifiMac> mac;
                         if (netDevice) mac = DynamicCast<TdmaWifiMac>(netDevice->GetMac());

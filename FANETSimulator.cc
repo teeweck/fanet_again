@@ -203,22 +203,23 @@ namespace ns3
         //this->appHelper->InstallPLRTestNetworkBroadcast(3.0, 20, 0.5, 0, 0);
         //this->appHelper->InstallPLRTestClusterBroadcast(3.0, 20, 0.5, 1, 2);
         //this->appHelper->InstallPLRTestP2P(3.0, 20, 0.5, 2, 1, 0, 2);
-        //this->appHelper->InstallTestP2P(PLR, 5.0, GDT_CLUSTER, 0, 1, 0, 20, 0.5);
-        this->appHelper->InstallTestClusterBroadcast(PLR, 5.0, 0, 0, 20, 0.5);
-        //this->appHelper->InstallTestNetworkBroadcast(PLR, 5.0, GDT_CLUSTER, 0, 20, 0.5);
 
         //this->appHelper->InstallLatencyTestNetworkBroadcast(3.0, 2, 0);
         //this->appHelper->InstallLatencyTestClusterBroadcast(3.0, 0, 0);
         //this->appHelper->InstallLatencyTestP2P(3.0, GDT_CLUSTER, 0, 1, 2);
-        this->appHelper->InstallTestP2P(LATENCY, 5.0, GDT_CLUSTER, 0, 1, 0);
-        //this->appHelper->InstallTestClusterBroadcast(LATENCY, 5.0, 0, 0);
-        //this->appHelper->InstallTestNetworkBroadcast(LATENCY, 5.0, GDT_CLUSTER, 0);
-
-        this->appHelper->InstallRSSIUpdate(0.0, 5.0);
 
         //this->appHelper->InstallRSSITestP2P(5.0, GDT_CLUSTER, 0, 1, 0);
         //this->appHelper->InstallRSSITestClusterBroadcast(5.0, 1, 0);
         //this->appHelper->InstallRSSITestNetworkBroadcast(5.0, GDT_CLUSTER, 0);
+
+        this->appHelper->InstallRSSIUpdate(0.0, 5.0);
+
+        //this->appHelper->InstallTestP2P(PLR, 5.0, GDT_CLUSTER, 0, 1, 0, 20, 0.5);
+        //this->appHelper->InstallTestClusterBroadcast(PLR, 5.0, 0, 0, 20, 0.5);
+        //this->appHelper->InstallTestNetworkBroadcast(PLR, 5.0, GDT_CLUSTER, 0, 20, 0.5);
+        //this->appHelper->InstallTestP2P(LATENCY, 5.0, GDT_CLUSTER, 0, 1, 0);
+        //this->appHelper->InstallTestClusterBroadcast(LATENCY, 5.0, 0, 0);
+        //this->appHelper->InstallTestNetworkBroadcast(LATENCY, 5.0, GDT_CLUSTER, 0);
         //this->appHelper->InstallTestP2P(RSSI, 5.0, GDT_CLUSTER, 0, 1, 0);
         //this->appHelper->InstallTestClusterBroadcast(RSSI, 5.0, 0, 0);
         //this->appHelper->InstallTestNetworkBroadcast(RSSI, 5.0, GDT_CLUSTER, 0);
@@ -237,11 +238,11 @@ namespace ns3
         // Simulator::Schedule(Seconds(5.0), &RSSIManager::SendRequest, app->m_rssiManager, app, nodeId, destAddr);
         // //app->m_latencyManager->StartTest(app, 10.0,nodeId, destAddr);
 
-        // Ptr<Node> node = this->fanet->GDTNode.Get(0);
-        // Ptr<FANETApplication> app = DynamicCast<FANETApplication>(node->GetApplication(0));
-        // uint32_t nodeId = this->fanet->clusters[1].Get(0)->GetId();
-        // Ipv4Address destAddress = this->ipv4->clustersInterfaces[1].GetAddress(0);
-        // Simulator::Schedule(Seconds(5), &CongestionManager::SendRequest, app->m_congestionManager, app, nodeId, destAddress);
+        Ptr<Node> node = this->fanet->GDTNode.Get(0);
+        Ptr<FANETApplication> app = DynamicCast<FANETApplication>(node->GetApplication(0));
+        uint32_t nodeId = this->fanet->clusters[1].Get(0)->GetId();
+        Ipv4Address destAddress = this->ipv4->clustersInterfaces[1].GetAddress(0);
+        Simulator::Schedule(Seconds(5), &CongestionManager::SendRequest, app->m_congestionManager, app, nodeId, destAddress);
         //pp->m_congestionManager->SendRequest(app, nodeId, destAddress);
 
         this->anim->AnimateFANET(this->fanet);
