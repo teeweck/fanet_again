@@ -80,6 +80,7 @@ namespace ns3
             void RunPLRTest(Ptr<Node> node, double startTime, uint32_t destNodeId, Ipv4Address destAddr, uint32_t pktsToSend, double interval);
             void RunLatencyTest(Ptr<Node> node, double startTime, uint32_t destNodeId, Ipv4Address destAddr);
             void RunRSSIRetrival(Ptr<Node> node, double startTime, uint32_t destNodeId, Ipv4Address destAddr);
+            void RunCongestionStatusRetrival(Ptr<Node> node, double startTime, uint32_t destNodeId, Ipv4Address destAddr);
 
             void RunTest(ServiceType service, Ptr<Node> node, double startTime, uint32_t destNodeId, Ipv4Address destAddr, 
                             uint32_t pktsToSend, double interval);

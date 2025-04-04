@@ -28,11 +28,17 @@ namespace ns3
 
     }
 
-    void CongestionManager::Setup(Ptr<TdmaWifiMac> mac, size_t congestionThreshold)
+    void CongestionManager::Setup(uint32_t nNodes, Ptr<TdmaWifiMac> mac, size_t congestionThreshold)
     {
         m_mac = mac;
         m_isCongested = false;
         m_congestionTreshold = congestionThreshold;
+        m_congestionStatus.assign(nNodes, false);
+    }
+
+    void CongestionManager::StartTest(Ptr<FANETApplication> app, double startTime, uint32_t nodeId, Ipv4Address destAddress)
+    {
+        Simulator::Schedule(Seconds(startTime), &CongestionManager::SendRequest, this, app, nodeId, destAddress);
     }
 
     void CongestionManager::HandleRequest(Ptr<FANETApplication> app, FANETHeader* header, Ptr<Packet> packet, Address from)
@@ -60,9 +66,15 @@ namespace ns3
 
     void CongestionManager::HandleResponse(Ptr<FANETApplication> app, FANETHeader* header, Ptr<Packet> packet, Address from)
     {
-        if (FANETCommunication::HasReceivedNetworkBroadcast(app, header)) return;
+        bool congestionStatus;
+        packet->CopyData((uint8_t*) &congestionStatus, sizeof(bool));
 
-        
+        m_congestionStatus[header->GetNodeId()] = congestionStatus;     
+
+        NS_LOG_INFO("At time " << Simulator::Now().GetSeconds()
+            << "s, Node " << app->GetNode()->GetId() 
+            << " received congestion response from Node " << header->GetNodeId()
+            << " with congestion status: " << (congestionStatus ? "Congested" : "Not Congested"));
     }
 
     void CongestionManager::SendRequest(Ptr<FANETApplication> app, uint32_t nodeId, Ipv4Address destAddress)
@@ -109,10 +121,8 @@ namespace ns3
         }
     }
 
-    bool CongestionManager::isCongested(FANETPacketProcessor packetProcessor)
+    bool CongestionManager::isCongested(Ptr<FANETPacketProcessor> packetProcessor)
     {
-        NS_LOG_UNCOND(packetProcessor.GetAddressQueue().size());
-        NS_LOG_UNCOND(m_mac->GetQueueSize());
-        return m_mac->GetQueueSize() > m_congestionTreshold || packetProcessor.GetAddressQueue().size() > m_congestionTreshold;
+        return m_mac->GetQueueSize() > m_congestionTreshold || packetProcessor->GetAddressQueue().size() > m_congestionTreshold;
     }
 }

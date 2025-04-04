@@ -68,7 +68,7 @@ namespace ns3
                 Ptr<WifiNetDevice> netDevice = DynamicCast<WifiNetDevice>(app->GetNode()->GetDevice(0));
                 Ptr<TdmaWifiMac> mac;
                 if (netDevice) mac = DynamicCast<TdmaWifiMac>(netDevice->GetMac());
-                app->m_congestionManager->Setup(mac, 10);
+                app->m_congestionManager->Setup(m_fanet->allNodes.GetN(), mac, 10);
             }     
         );
 
@@ -89,7 +89,7 @@ namespace ns3
                         Ptr<WifiNetDevice> netDevice = DynamicCast<WifiNetDevice>(app->GetNode()->GetDevice(0));
                         Ptr<TdmaWifiMac> mac;
                         if (netDevice) mac = DynamicCast<TdmaWifiMac>(netDevice->GetMac());
-                        app->m_congestionManager->Setup(mac, 10);
+                        app->m_congestionManager->Setup(m_fanet->allNodes.GetN(), mac, 10);
                     }
                 ); 
             }
@@ -293,6 +293,12 @@ namespace ns3
         if (app) app->m_rssiManager->StartTest(app, startTime, node->GetId(), destAddr);
     }
 
+    void FANETAppHelper::RunCongestionStatusRetrival(Ptr<Node> node, double startTime, uint32_t destNodeId, Ipv4Address destAddr)
+    {
+        Ptr<FANETApplication> app = DynamicCast<FANETApplication>(node->GetApplication(0));
+        if (app) app->m_congestionManager->StartTest(app, startTime, node->GetId(), destAddr);
+    }
+
     void FANETAppHelper::RunTest(ServiceType service, Ptr<Node> node, double startTime, uint32_t destNodeId, Ipv4Address destAddr, 
                                     uint32_t pktsToSend, double interval)
     {
@@ -311,6 +317,10 @@ namespace ns3
             case RSSI: {
                 RunRSSIRetrival(node, startTime, destNodeId, destAddr);
                 break;
+            }
+
+            case CONGESTION: {
+                RunCongestionStatusRetrival(node, startTime, destNodeId, destAddr);
             }
 
             default: {
