@@ -216,16 +216,16 @@ namespace ns3
 
         //this->appHelper->InstallTestP2P(PLR, 5.0, GDT_CLUSTER, 0, 1, 0, 20, 0.5);
         //this->appHelper->InstallTestClusterBroadcast(PLR, 5.0, 0, 0, 20, 0.5);
-        //this->appHelper->InstallTestNetworkBroadcast(PLR, 5.0, GDT_CLUSTER, 0, 20, 0.5);
+        this->appHelper->InstallTestNetworkBroadcast(PLR, 5.0, 0, 0, 20, 0.5);
         //this->appHelper->InstallTestP2P(LATENCY, 5.0, GDT_CLUSTER, 0, 1, 0);
         //this->appHelper->InstallTestClusterBroadcast(LATENCY, 5.0, 0, 0);
         //this->appHelper->InstallTestNetworkBroadcast(LATENCY, 5.0, GDT_CLUSTER, 0);
         //this->appHelper->InstallTestP2P(RSSI, 5.0, GDT_CLUSTER, 0, 1, 0);
         //this->appHelper->InstallTestClusterBroadcast(RSSI, 5.0, 0, 0);
-        this->appHelper->InstallTestNetworkBroadcast(RSSI, 5.0, 0, 0);
+        //this->appHelper->InstallTestNetworkBroadcast(RSSI, 5.0, GDT_CLUSTER, 0);
         //this->appHelper->InstallTestP2P(CONGESTION, 5.0, GDT_CLUSTER, 0, 1, 0);
         //this->appHelper->InstallTestClusterBroadcast(CONGESTION, 5.0, 0, 0);
-        //this->appHelper->InstallTestNetworkBroadcast(CONGESTION, 5.0, 1, 0);
+        //this->appHelper->InstallTestNetworkBroadcast(CONGESTION, 5.0, 0, 0);
 
         this->SetUpNetAnim();
 

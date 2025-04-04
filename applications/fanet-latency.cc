@@ -48,9 +48,11 @@ namespace ns3
         Ipv4Address senderIp;
         if (header->GetIsBroadcast())
         {
-            if (!header->GetIsBroadcastForwarding())
-                senderIp = InetSocketAddress::ConvertFrom(from).GetIpv4();
-            else senderIp = header->GetBroadCastFrom();
+            // if (!header->GetIsBroadcastForwarding())
+            //     senderIp = InetSocketAddress::ConvertFrom(from).GetIpv4();
+            // else senderIp = header->GetBroadCastFrom();
+
+            senderIp = header->GetBroadCastFrom();
         }
         else
             senderIp = InetSocketAddress::ConvertFrom(from).GetIpv4();
