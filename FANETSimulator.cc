@@ -276,5 +276,7 @@ namespace ns3
 
         appHelper->SetAttribute("clusterPort", UintegerValue(config["appData"]["clusterPort"]));
         appHelper->SetAttribute("gdtPort", UintegerValue(config["appData"]["gdtPort"]));
+        appHelper->SetAttribute("pktProcDelay", UintegerValue(config["appData"]["pktProcDelay"]));
+        appHelper->SetAttribute("pktSendDelay", UintegerValue(config["appData"]["pktSendDelay"]));
     }
 }

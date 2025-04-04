@@ -20,7 +20,17 @@ namespace ns3
                                 "Port number that cluster node app socket binds to",
                                 UintegerValue(8080),
                                 MakeUintegerAccessor(&FANETAppHelper::m_clusterPort),
-                                MakeUintegerChecker<uint16_t>());
+                                MakeUintegerChecker<uint16_t>())
+                .AddAttribute(  "pktProcDelay",
+                                "Delay between processing of each packet in microseconds",
+                                UintegerValue(0),
+                                MakeUintegerAccessor(&FANETAppHelper::m_pktProcDelay),
+                                MakeUintegerChecker<uint32_t>())
+                .AddAttribute(  "pktSendDelay",
+                                "Delay between sending of each packet in microseconds",
+                                UintegerValue(0),
+                                MakeUintegerAccessor(&FANETAppHelper::m_pktSendDelay),
+                                MakeUintegerChecker<uint32_t>());
         return tid;
     }
 
@@ -42,11 +52,14 @@ namespace ns3
 
     void FANETAppHelper::InstallBasicFanetApp(double simDuration)
     {
+        
         InstallApplication<GDTApp>(
             m_fanet->GDTNode.Get(0), 0.0, simDuration,
             [this](Ptr<GDTApp> app) {
                 app->SetPort(m_gdtPort);
                 app->EnableInfoLog();
+                app->packetProcessor->SetAttribute("pktSendDelay", UintegerValue(m_pktSendDelay));
+                app->packetProcessor->SetAttribute("pktProcDelay", UintegerValue(m_pktProcDelay));
                 app->m_plrManager->Setup(m_fanet->allNodes.GetN());
                 app->m_latencyManager->Setup(m_fanet->allNodes.GetN(), 2.0, 3);
                 app->m_rssiManager->Setup(20.0, m_fanet->allNodes.GetN());
@@ -61,6 +74,8 @@ namespace ns3
                     m_fanet->clusters[i].Get(j), 0.0, simDuration,
                     [this, i](Ptr<ClusterNodeApp> app) {
                         app->SetUp(m_ipv4->GDTInterface.GetAddress(0), m_clusterPort, i, m_ipv4->GetClusterBaseIP(i));
+                        app->packetProcessor->SetAttribute("pktProcDelay", UintegerValue(m_pktProcDelay));
+                        app->packetProcessor->SetAttribute("pktSendDelay", UintegerValue(m_pktSendDelay));
                         app->m_plrManager->Setup(m_fanet->allNodes.GetN());  
                         app->m_latencyManager->Setup(m_fanet->allNodes.GetN(), 2.0, 3); 
                         app->m_rssiManager->Setup(20.0, m_fanet->allNodes.GetN());
