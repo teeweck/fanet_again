@@ -1,9 +1,30 @@
 #include "fanet-packet-processor.h"
 #include "ns3/simulator.h"
+#include "ns3/uinteger.h"
 
 namespace ns3
 {
     NS_LOG_COMPONENT_DEFINE("FANETPacketProcessor");
+
+    TypeId FANETPacketProcessor::GetTypeId()
+    {
+        static TypeId tid = 
+            TypeId("FANETPacketProcessor")
+            .SetParent<ns3::Object>()
+            .AddConstructor<FANETPacketProcessor>()
+            .AddAttribute(  "pktProcDelay",
+                            "Delay between processing of each packet in microseconds",
+                            UintegerValue(0),
+                            MakeUintegerAccessor(&FANETPacketProcessor::m_procDelay),
+                            MakeUintegerChecker<uint32_t>())
+            .AddAttribute(  "pktSendDelay",
+                            "Delay between sending of each packet in microseconds",
+                            UintegerValue(0),
+                            MakeUintegerAccessor(&FANETPacketProcessor::m_sendDelay),
+                            MakeUintegerChecker<uint32_t>());
+
+        return tid;     
+    }
 
     FANETPacketProcessor::FANETPacketProcessor()
     {
@@ -51,7 +72,7 @@ namespace ns3
         ProcessPacket(serviceHandlers, &header, packet, addr);
 
         if (!m_packetQueue.empty()) {
-            Simulator::ScheduleNow(&FANETPacketProcessor::ProcessNextPacket, this, serviceHandlers);
+            Simulator::Schedule(Seconds(m_procDelay), &FANETPacketProcessor::ProcessNextPacket, this, serviceHandlers);
         }
     }
 

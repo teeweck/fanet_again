@@ -34,7 +34,7 @@ namespace ns3
             /// @class FANETPacketProcessor
             /// @brief Handles packet processing logic for the application, including queuing, 
             ///        and dispatching packets to appropriate handlers.
-            FANETPacketProcessor packetProcessor;
+            Ptr<FANETPacketProcessor> packetProcessor;
 
             CHPromoManager chPromoManager;
 

@@ -17,10 +17,17 @@ namespace ns3
             return -1;
         }
 
-        Ptr<Socket> socket = app->GetSocket();
-        socket->Connect(InetSocketAddress(destAddr, app->GetPort()));
-
-        int sentBytes = socket->Send(packet);
+        // Ptr<Socket> socket = app->GetSocket();
+        // socket->Connect(InetSocketAddress(destAddr, app->GetPort()));
+        //int sentBytes = socket->Send(packet);
+        int sentBytes = 0;
+        int* sentBytesPtr = &sentBytes;
+        
+        Simulator::Schedule(MicroSeconds(app->packetProcessor->m_sendDelay), [app, destAddr, packet, sentBytesPtr](){
+              Ptr<Socket> socket = app->GetSocket();
+              socket->Connect(InetSocketAddress(destAddr, app->GetPort()));
+              *sentBytesPtr =  socket->Send(packet);
+            });
 
         if (sentBytes > 0)
             NS_LOG_DEBUG("Packet Sent");
@@ -32,8 +39,8 @@ namespace ns3
 
     void FANETCommunication::ReceivePacket(Ptr<FANETApplication> app, Ptr<Socket> socket)
     {
-        std::queue<Ptr<Packet>>& packetQueue = app->packetProcessor.GetPacketQueue();
-        std::queue<Address>& addressQueue = app->packetProcessor.GetAddressQueue();
+        std::queue<Ptr<Packet>>& packetQueue = app->packetProcessor->GetPacketQueue();
+        std::queue<Address>& addressQueue = app->packetProcessor->GetAddressQueue();
 
         Ptr<Packet> packet;
         Address from;
@@ -46,8 +53,8 @@ namespace ns3
         }
 
         if (!packetQueue.empty())
-            Simulator::ScheduleNow([app](){
-              app->packetProcessor.ProcessNextPacket(app->serviceHandlers);  
+            Simulator::Schedule(MicroSeconds(app->packetProcessor->m_procDelay), [app](){
+              app->packetProcessor->ProcessNextPacket(app->serviceHandlers);  
             });
     }
 

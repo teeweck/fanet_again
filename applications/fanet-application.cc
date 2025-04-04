@@ -16,6 +16,7 @@ namespace ns3
         m_destAddr(Ipv4Address("0.0.0.0")), 
         m_port(8080)
     {
+        packetProcessor = CreateObject<FANETPacketProcessor>();
         m_plrManager = CreateObject<PLRManager>();
         m_latencyManager = CreateObject<LatencyManager>();
         m_rssiManager = CreateObject<RSSIManager>();
@@ -50,15 +51,15 @@ namespace ns3
 
     void FANETApplication::RegisterHandlers()
     {
-        packetProcessor.RegisterHandler(serviceHandlers, DATA, PLR, [this] (FANETHeader* header, Ptr<Packet> packet, Address from) { m_plrManager->HandleData(this, header, packet, from); });
-        packetProcessor.RegisterHandler(serviceHandlers, REQUEST, PLR, [this] (FANETHeader* header, Ptr<Packet> packet, Address from) { m_plrManager->HandleRequest(this, header, packet, from ); });
-        packetProcessor.RegisterHandler(serviceHandlers, RESPONSE, PLR, [this] (FANETHeader* header, Ptr<Packet> packet, Address from) { m_plrManager->HandleResponse(this, header, packet, from ); });
-        packetProcessor.RegisterHandler(serviceHandlers, REQUEST, LATENCY, [this] (FANETHeader* header, Ptr<Packet> packet, Address from) { m_latencyManager->HandleRequest(this, header, packet, from ); });
-        packetProcessor.RegisterHandler(serviceHandlers, RESPONSE, LATENCY, [this] (FANETHeader* header, Ptr<Packet> packet, Address from) { m_latencyManager->HandleResponse(this, header, packet, from ); });
-        packetProcessor.RegisterHandler(serviceHandlers, REQUEST, RSSI, [this] (FANETHeader* header, Ptr<Packet> packet, Address from) { m_rssiManager->HandleRequest(this, header, packet, from ); });
-        packetProcessor.RegisterHandler(serviceHandlers, RESPONSE, RSSI, [this] (FANETHeader* header, Ptr<Packet> packet, Address from) { m_rssiManager->HandleResponse(this, header, packet, from ); });
-        packetProcessor.RegisterHandler(serviceHandlers, REQUEST, CONGESTION, [this] (FANETHeader* header, Ptr<Packet> packet, Address from) { m_congestionManager->HandleRequest(this, header, packet, from); });
-        packetProcessor.RegisterHandler(serviceHandlers, RESPONSE, CONGESTION, [this] (FANETHeader* header, Ptr<Packet> packet, Address from) { m_congestionManager->HandleResponse(this, header, packet, from); });
+        packetProcessor->RegisterHandler(serviceHandlers, DATA, PLR, [this] (FANETHeader* header, Ptr<Packet> packet, Address from) { m_plrManager->HandleData(this, header, packet, from); });
+        packetProcessor->RegisterHandler(serviceHandlers, REQUEST, PLR, [this] (FANETHeader* header, Ptr<Packet> packet, Address from) { m_plrManager->HandleRequest(this, header, packet, from ); });
+        packetProcessor->RegisterHandler(serviceHandlers, RESPONSE, PLR, [this] (FANETHeader* header, Ptr<Packet> packet, Address from) { m_plrManager->HandleResponse(this, header, packet, from ); });
+        packetProcessor->RegisterHandler(serviceHandlers, REQUEST, LATENCY, [this] (FANETHeader* header, Ptr<Packet> packet, Address from) { m_latencyManager->HandleRequest(this, header, packet, from ); });
+        packetProcessor->RegisterHandler(serviceHandlers, RESPONSE, LATENCY, [this] (FANETHeader* header, Ptr<Packet> packet, Address from) { m_latencyManager->HandleResponse(this, header, packet, from ); });
+        packetProcessor->RegisterHandler(serviceHandlers, REQUEST, RSSI, [this] (FANETHeader* header, Ptr<Packet> packet, Address from) { m_rssiManager->HandleRequest(this, header, packet, from ); });
+        packetProcessor->RegisterHandler(serviceHandlers, RESPONSE, RSSI, [this] (FANETHeader* header, Ptr<Packet> packet, Address from) { m_rssiManager->HandleResponse(this, header, packet, from ); });
+        packetProcessor->RegisterHandler(serviceHandlers, REQUEST, CONGESTION, [this] (FANETHeader* header, Ptr<Packet> packet, Address from) { m_congestionManager->HandleRequest(this, header, packet, from); });
+        packetProcessor->RegisterHandler(serviceHandlers, RESPONSE, CONGESTION, [this] (FANETHeader* header, Ptr<Packet> packet, Address from) { m_congestionManager->HandleResponse(this, header, packet, from); });
     }
 
     void FANETApplication::HandleRead(Ptr<Socket> socket)

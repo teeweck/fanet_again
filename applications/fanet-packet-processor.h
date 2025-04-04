@@ -6,14 +6,18 @@
 #include <functional>
 #include "ns3/packet.h"
 #include "ns3/FANETHeader.h"
+#include "ns3/object.h"
 
 namespace ns3
 {
-    class FANETPacketProcessor
+    class FANETPacketProcessor : public ns3::Object
     {
         public:
+            static TypeId GetTypeId();
             FANETPacketProcessor();
             virtual ~FANETPacketProcessor();
+            uint32_t m_procDelay; 
+            uint32_t m_sendDelay;
 
             /**
              * @brief Retrieves the packet queue.
@@ -64,13 +68,15 @@ namespace ns3
             /// @brief Queue to store received packets for processing
             std::queue<Ptr<Packet>> m_packetQueue;
             /// @brief  Queue to store sender addresses associated with received packets
-            std::queue<Address> m_addressQueue;     
+            std::queue<Address> m_addressQueue;    
+
+            
       
 
             void ProcessPacket(
                 std::unordered_map<int, std::unordered_map<int, std::function<void(FANETHeader*, Ptr<Packet>, Address)>>> &serviceHandlers,
                 FANETHeader* header, Ptr<Packet> packet, Address from);
-    
+     
     };
 }
 

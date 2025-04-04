@@ -73,6 +73,8 @@ namespace ns3
         private:
             uint16_t m_gdtPort;
             uint16_t m_clusterPort;
+            uint32_t m_pktProcDelay;
+            uint32_t m_pktSendDelay;
             Ptr<FANETTopologyHelper> m_fanet;
             Ptr<FANETAddressHelper> m_ipv4;
             void RunPLRTest(Ptr<Node> node, double startTime, uint32_t destNodeId, Ipv4Address destAddr, uint32_t pktsToSend, double interval);
