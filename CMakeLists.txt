@@ -15,6 +15,7 @@ build_lib(
     applications/fanet-latency.cc
     applications/fanet-rssi.cc
     applications/fanet-congestion.cc
+    applications/fanet-network-statistic.cc
     applications/fanet-packet-processor.cc
     applications/add-client-server/add-server.cc
     applications/add-client-server/add-client.cc
@@ -37,6 +38,7 @@ build_lib(
     applications/fanet-latency.h
     applications/fanet-rssi.h
     applications/fanet-congestion.h
+    applications/fanet-network-statistic.h
     applications/fanet-packet-processor.h
     applications/add-client-server/add-server.h
     applications/add-client-server/add-client.h
