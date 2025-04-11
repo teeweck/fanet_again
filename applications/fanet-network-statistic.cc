@@ -59,6 +59,10 @@ namespace ns3
 
     NetworkStatisticManager::NetworkStatisticManager()
     {
+        m_plrManager = CreateObject<PLRManager>();
+        m_latencyManager = CreateObject<LatencyManager>();
+        m_rssiManager = CreateObject<RSSIManager>();
+        m_congestionManager = CreateObject<CongestionManager>();
 
     }
 
@@ -77,5 +81,17 @@ namespace ns3
         if (netDevice) mac = DynamicCast<TdmaWifiMac>(netDevice->GetMac());
         m_congestionManager->Setup(m_nNodes, mac, m_congestionThreshold);
     }
-}
 
+    void NetworkStatisticManager::RegisterNetStatHandlers(Ptr<FANETPacketProcessor> pktProcessor, Ptr<FANETApplication> app)
+    {
+        pktProcessor->RegisterHandler(app->serviceHandlers, DATA, PLR, [this, app] (FANETHeader* header, Ptr<Packet> packet, Address from) { this->m_plrManager->HandleData(app, header, packet, from); });
+        pktProcessor->RegisterHandler(app->serviceHandlers, REQUEST, PLR, [this, app] (FANETHeader* header, Ptr<Packet> packet, Address from) { this->m_plrManager->HandleRequest(app, header, packet, from ); });
+        pktProcessor->RegisterHandler(app->serviceHandlers, RESPONSE, PLR, [this, app] (FANETHeader* header, Ptr<Packet> packet, Address from) { this->m_plrManager->HandleResponse(app, header, packet, from ); });
+        pktProcessor->RegisterHandler(app->serviceHandlers, REQUEST, LATENCY, [this, app] (FANETHeader* header, Ptr<Packet> packet, Address from) { this->m_latencyManager->HandleRequest(app, header, packet, from ); });
+        pktProcessor->RegisterHandler(app->serviceHandlers, RESPONSE, LATENCY, [this, app] (FANETHeader* header, Ptr<Packet> packet, Address from) { this->m_latencyManager->HandleResponse(app, header, packet, from ); });
+        pktProcessor->RegisterHandler(app->serviceHandlers, REQUEST, RSSI, [this, app] (FANETHeader* header, Ptr<Packet> packet, Address from) { this->m_rssiManager->HandleRequest(app, header, packet, from ); });
+        pktProcessor->RegisterHandler(app->serviceHandlers, RESPONSE, RSSI, [this, app] (FANETHeader* header, Ptr<Packet> packet, Address from) { this->m_rssiManager->HandleResponse(app, header, packet, from ); });
+        pktProcessor->RegisterHandler(app->serviceHandlers, REQUEST, CONGESTION, [this, app] (FANETHeader* header, Ptr<Packet> packet, Address from) { this->m_congestionManager->HandleRequest(app, header, packet, from); });
+        pktProcessor->RegisterHandler(app->serviceHandlers, RESPONSE, CONGESTION, [this, app] (FANETHeader* header, Ptr<Packet> packet, Address from) { this->m_congestionManager->HandleResponse(app, header, packet, from); });
+    }
+}
