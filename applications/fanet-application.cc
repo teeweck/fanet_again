@@ -49,7 +49,7 @@ namespace ns3
 
     void FANETApplication::RegisterHandlers()
     {
-        netStatManager->RegisterNetStatHandlers(this);
+        netStatManager->RegisterNetStatHandlers(this);           
     }
 
     void FANETApplication::HandleRead(Ptr<Socket> socket)

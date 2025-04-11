@@ -216,13 +216,13 @@ namespace ns3
 
         //this->appHelper->InstallTestP2P(PLR, 5.0, GDT_CLUSTER, 0, 1, 0, 20, 0.5);
         //this->appHelper->InstallTestClusterBroadcast(PLR, 5.0, 0, 0, 20, 0.5);
-        this->appHelper->InstallTestNetworkBroadcast(PLR, 5.0, 0, 0, 20, 0.5);
+        //this->appHelper->InstallTestNetworkBroadcast(PLR, 5.0, 0, 0, 20, 0.5);
         //this->appHelper->InstallTestP2P(LATENCY, 5.0, GDT_CLUSTER, 0, 1, 0);
         //this->appHelper->InstallTestClusterBroadcast(LATENCY, 5.0, 0, 0);
         //this->appHelper->InstallTestNetworkBroadcast(LATENCY, 5.0, GDT_CLUSTER, 0);
         //this->appHelper->InstallTestP2P(RSSI, 5.0, GDT_CLUSTER, 0, 1, 0);
         //this->appHelper->InstallTestClusterBroadcast(RSSI, 5.0, 0, 0);
-        //this->appHelper->InstallTestNetworkBroadcast(RSSI, 5.0, GDT_CLUSTER, 0);
+        this->appHelper->InstallTestNetworkBroadcast(RSSI, 5.0, GDT_CLUSTER, 0);
         //this->appHelper->InstallTestP2P(CONGESTION, 5.0, GDT_CLUSTER, 0, 1, 0);
         //this->appHelper->InstallTestClusterBroadcast(CONGESTION, 5.0, 0, 0);
         //this->appHelper->InstallTestNetworkBroadcast(CONGESTION, 5.0, 0, 0);
@@ -230,23 +230,6 @@ namespace ns3
         this->SetUpNetAnim();
 
         this->fanetDevices->AssignClusterHeads(this->fanet, this->ipv4, this->anim);
-
-        // Ptr<Node> node = this->fanet->GDTNode.Get(0);
-        // Ptr<FANETApplication> app = DynamicCast<FANETApplication>(node->GetApplication(0));
-        // uint32_t nodeId = this->fanet->clusters[1].Get(0)->GetId();
-        // Ipv4Address destAddr = this->ipv4->clustersInterfaces[1].GetAddress(0);
-        // Ptr<FANETApplication> tarApp = DynamicCast<FANETApplication>(this->fanet->clusters[1].Get(0)->GetApplication(0));
-        // app->m_rssiManager->ScheduleRSSIUpdate(tarApp, this->fanet->allNodes, 3.0, 5.0, true);
-        // //Simulator::Schedule(Seconds(3.0), &RSSIManager::UpdateRSSI, app->m_rssiManager, this->fanet->clusters[1].Get(0), this->fanet->allNodes);
-        // Simulator::Schedule(Seconds(5.0), &RSSIManager::SendRequest, app->m_rssiManager, app, nodeId, destAddr);
-        // //app->m_latencyManager->StartTest(app, 10.0,nodeId, destAddr);
-
-        // Ptr<Node> node = this->fanet->GDTNode.Get(0);
-        // Ptr<FANETApplication> app = DynamicCast<FANETApplication>(node->GetApplication(0));
-        // uint32_t nodeId = this->fanet->clusters[1].Get(0)->GetId();
-        // Ipv4Address destAddress = this->ipv4->clustersInterfaces[1].GetAddress(0);
-        // Simulator::Schedule(Seconds(5), &CongestionManager::SendRequest, app->m_congestionManager, app, nodeId, destAddress);
-        //pp->m_congestionManager->SendRequest(app, nodeId, destAddress);
 
         this->anim->AnimateFANET(this->fanet);
 
@@ -289,5 +272,12 @@ namespace ns3
         appHelper->SetAttribute("gdtPort", UintegerValue(config["appData"]["gdtPort"]));
         appHelper->SetAttribute("pktProcDelay", UintegerValue(config["appData"]["pktProcDelay"]));
         appHelper->SetAttribute("pktSendDelay", UintegerValue(config["appData"]["pktSendDelay"]));
+
+        appHelper->SetAttribute("interval", DoubleValue(config["networkStatistics"]["interval"]));
+        appHelper->SetAttribute("timeout", DoubleValue(config["networkStatistics"]["timeout"]));
+        appHelper->SetAttribute("maxRetries", UintegerValue(config["networkStatistics"]["maxRetries"]));
+        appHelper->SetAttribute("txPower", DoubleValue(config["networkStatistics"]["txPower"]));
+        appHelper->SetAttribute("congestionThreshold", UintegerValue(config["networkStatistics"]["congestionThreshold"]));
+        appHelper->SetAttribute("nNodes", UintegerValue(config["nNodes"]));
     }
 }

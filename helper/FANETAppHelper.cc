@@ -32,7 +32,49 @@ namespace ns3
                                 "Delay between sending of each packet in microseconds",
                                 UintegerValue(0),
                                 MakeUintegerAccessor(&FANETAppHelper::m_pktSendDelay),
-                                MakeUintegerChecker<uint32_t>());
+                                MakeUintegerChecker<uint32_t>())
+                .AddAttribute(
+                        "interval",
+                        "Interval before the next network statistic gathering",
+                        DoubleValue(7.0),
+                        MakeDoubleAccessor(&FANETAppHelper::m_interval),
+                        MakeDoubleChecker<double>()
+                    )
+                    .AddAttribute(
+                        "nNodes",
+                        "Number of nodes in the FANET",
+                        UintegerValue(0),
+                        MakeUintegerAccessor(&FANETAppHelper::m_nNodes),
+                        MakeUintegerChecker<uint32_t>()
+                    )
+                    .AddAttribute( 
+                        "timeout",
+                        "Time before resending a request packet",
+                        DoubleValue(3.0),
+                        MakeDoubleAccessor(&FANETAppHelper::m_timeout),
+                        MakeDoubleChecker<double>()
+                    )
+                    .AddAttribute(
+                        "maxRetries",
+                        "Number of times to resend request packets",
+                        UintegerValue(0),
+                        MakeUintegerAccessor(&FANETAppHelper::m_maxRetries),
+                        MakeUintegerChecker<uint32_t>()
+                    )
+                    .AddAttribute(
+                        "txPower",
+                        "Transmission power of the nodes for RSSI calculation",
+                        DoubleValue(20.0),
+                        MakeDoubleAccessor(&FANETAppHelper::m_txPower),
+                        MakeDoubleChecker<double>()
+                    )
+                    .AddAttribute(
+                        "congestionThreshold",
+                        "Threshold number of packets in tx/rx queue before considering that there is a network congestion",
+                        UintegerValue(10),
+                        MakeUintegerAccessor(&FANETAppHelper::m_congestionThreshold),
+                        MakeUintegerChecker<uint32_t>()
+                    );
         return tid;
     }
 
@@ -60,8 +102,14 @@ namespace ns3
             [this](Ptr<GDTApp> app) {
                 app->SetPort(m_gdtPort);
                 app->EnableInfoLog();
-                app->packetProcessor->SetAttribute("pktSendDelay", UintegerValue(m_pktSendDelay));
                 app->packetProcessor->SetAttribute("pktProcDelay", UintegerValue(m_pktProcDelay));
+                app->packetProcessor->SetAttribute("pktSendDelay", UintegerValue(m_pktSendDelay));
+                app->netStatManager->SetAttribute("interval", DoubleValue(m_interval));
+                app->netStatManager->SetAttribute("nNodes", UintegerValue(m_nNodes));
+                app->netStatManager->SetAttribute("timeout", DoubleValue(m_timeout));
+                app->netStatManager->SetAttribute("maxRetries", UintegerValue(m_maxRetries));
+                app->netStatManager->SetAttribute("txPower", DoubleValue(m_txPower));
+                app->netStatManager->SetAttribute("congestionThreshold", UintegerValue(m_congestionThreshold));
                 app->netStatManager->Setup(app->GetNode());
             }     
         );
@@ -74,9 +122,15 @@ namespace ns3
                     m_fanet->clusters[i].Get(j), 0.0, simDuration,
                     [this, i](Ptr<ClusterNodeApp> app) {
                         app->SetUp(m_ipv4->GDTInterface.GetAddress(0), m_clusterPort, i, m_ipv4->GetClusterBaseIP(i));
+                        app->EnableInfoLog();
                         app->packetProcessor->SetAttribute("pktProcDelay", UintegerValue(m_pktProcDelay));
                         app->packetProcessor->SetAttribute("pktSendDelay", UintegerValue(m_pktSendDelay));
-                        app->EnableInfoLog();
+                        app->netStatManager->SetAttribute("interval", DoubleValue(m_interval));
+                        app->netStatManager->SetAttribute("nNodes", UintegerValue(m_nNodes));
+                        app->netStatManager->SetAttribute("timeout", DoubleValue(m_timeout));
+                        app->netStatManager->SetAttribute("maxRetries", UintegerValue(m_maxRetries));
+                        app->netStatManager->SetAttribute("txPower", DoubleValue(m_txPower));
+                        app->netStatManager->SetAttribute("congestionThreshold", UintegerValue(m_congestionThreshold));
                         app->netStatManager->Setup(app->GetNode());
                     }
                 ); 
