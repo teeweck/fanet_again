@@ -5,6 +5,9 @@
 
 namespace ns3 
 {
+
+    NS_LOG_COMPONENT_DEFINE("NetworkStatisticManager");
+    
     TypeId NetworkStatisticManager::GetTypeId()
     {
         static TypeId tid = 
@@ -82,8 +85,9 @@ namespace ns3
         m_congestionManager->Setup(m_nNodes, mac, m_congestionThreshold);
     }
 
-    void NetworkStatisticManager::RegisterNetStatHandlers(Ptr<FANETPacketProcessor> pktProcessor, Ptr<FANETApplication> app)
+    void NetworkStatisticManager::RegisterNetStatHandlers(Ptr<FANETApplication> app)
     {
+        Ptr<FANETPacketProcessor> pktProcessor = app->packetProcessor;
         pktProcessor->RegisterHandler(app->serviceHandlers, DATA, PLR, [this, app] (FANETHeader* header, Ptr<Packet> packet, Address from) { this->m_plrManager->HandleData(app, header, packet, from); });
         pktProcessor->RegisterHandler(app->serviceHandlers, REQUEST, PLR, [this, app] (FANETHeader* header, Ptr<Packet> packet, Address from) { this->m_plrManager->HandleRequest(app, header, packet, from ); });
         pktProcessor->RegisterHandler(app->serviceHandlers, RESPONSE, PLR, [this, app] (FANETHeader* header, Ptr<Packet> packet, Address from) { this->m_plrManager->HandleResponse(app, header, packet, from ); });

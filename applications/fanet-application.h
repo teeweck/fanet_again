@@ -9,19 +9,13 @@
 #include <queue>
 #include <unordered_map>
 #include <functional>
-#include "ns3/fanet-plr.h"
 #include "ns3/fanet-packet-processor.h"
 #include "ns3/fanet-ch-promo.h"
-#include "ns3/fanet-latency.h"
-#include "ns3/fanet-rssi.h"
-#include "ns3/fanet-congestion.h"
 
 
 namespace ns3
 {
-    class LatencyManager;
-    class RSSIManager;
-    class CongestionManager;
+    class NetworkStatisticManager;
     class FANETApplication : public Application  
     {
         public:
@@ -36,18 +30,10 @@ namespace ns3
             ///        and dispatching packets to appropriate handlers.
             Ptr<FANETPacketProcessor> packetProcessor;
 
+            Ptr<NetworkStatisticManager> netStatManager;
+
             CHPromoManager chPromoManager;
 
-            Ptr<RSSIManager> m_rssiManager;
-
-            Ptr<LatencyManager> m_latencyManager;
-
-            Ptr<CongestionManager> m_congestionManager;
-
-            /// @brief Manages the Packet Loss Ratio (PLR) service provided by the application.
-            /// @details Responsible for handling PLR-related tasks, such as packet loss ratio
-            ///          from device to device/cluster/network 
-            Ptr<PLRManager> m_plrManager;
 
             /// @brief Stores dynamically registered service handlers for processing different types of FANET packets.
             /// @details The outer map key represents the service type, while the inner map key represents 

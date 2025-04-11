@@ -4,12 +4,12 @@
 #include "ns3/node.h"
 #include "ns3/node-container.h"
 #include "ns3/FANETHeader.h"
-#include "ns3/fanet-application.h"
 #include "ns3/propagation-loss-model.h"
 
 
 namespace ns3
 {
+    class FANETApplication;
     class RSSIManager : public Object
     {
         public:

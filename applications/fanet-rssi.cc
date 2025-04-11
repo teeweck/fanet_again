@@ -4,6 +4,8 @@
 #include "ns3/gdt-app.h"
 #include "ns3/cluster-node-app.h"
 #include "ns3/fanet-communication.h"
+#include "ns3/fanet-network-statistic.h"  // or whatever the correct path is
+
 
 #include <sstream>   
 #include <iomanip>   
@@ -55,7 +57,7 @@ namespace ns3
         Ptr<FANETApplication> targetApp = DynamicCast<FANETApplication>(targetNode->GetApplication(0));
         for (uint32_t i = 0; i < nodes.GetN(); i++)
         {
-            targetApp->m_rssiManager->m_RSSI[i] = targetNode->GetId() == nodes.Get(i)->GetId() ? 0.0 : CalculateRSSI(targetNode, nodes.Get(i));
+            targetApp->netStatManager->m_rssiManager->m_RSSI[i] = targetNode->GetId() == nodes.Get(i)->GetId() ? 0.0 : CalculateRSSI(targetNode, nodes.Get(i));
         }
 
         // // Convert RSSI vector to a single string

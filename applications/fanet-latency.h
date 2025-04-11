@@ -2,7 +2,6 @@
 #define FANET_LATENCY_H
 
 #include "ns3/FANETHeader.h"
-#include "ns3/fanet-application.h"
 #include "ns3/internet-module.h"
 
 
@@ -13,7 +12,7 @@ namespace ns3
         double RTT;
         double lastUpdated;
     } RTTData;
-
+    class FANETApplication;
     class LatencyManager : public Object
     {
         public:

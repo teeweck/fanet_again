@@ -1,12 +1,12 @@
 #include "FANETAppHelper.h"
 
 #include "ns3/wifi-net-device.h"
+#include "ns3/fanet-network-statistic.h"
 
 namespace ns3
 {
     NS_LOG_COMPONENT_DEFINE("FANETAppHelper");
 
-    class LatencyManager;
     TypeId FANETAppHelper::GetTypeId()
     {
         static TypeId tid = 
@@ -62,13 +62,7 @@ namespace ns3
                 app->EnableInfoLog();
                 app->packetProcessor->SetAttribute("pktSendDelay", UintegerValue(m_pktSendDelay));
                 app->packetProcessor->SetAttribute("pktProcDelay", UintegerValue(m_pktProcDelay));
-                app->m_plrManager->Setup(m_fanet->allNodes.GetN());
-                app->m_latencyManager->Setup(m_fanet->allNodes.GetN(), 2.0, 3);
-                app->m_rssiManager->Setup(20.0, m_fanet->allNodes.GetN());
-                Ptr<WifiNetDevice> netDevice = DynamicCast<WifiNetDevice>(app->GetNode()->GetDevice(0));
-                Ptr<TdmaWifiMac> mac;
-                if (netDevice) mac = DynamicCast<TdmaWifiMac>(netDevice->GetMac());
-                app->m_congestionManager->Setup(m_fanet->allNodes.GetN(), mac, 10);
+                app->netStatManager->Setup(app->GetNode());
             }     
         );
 
@@ -82,14 +76,8 @@ namespace ns3
                         app->SetUp(m_ipv4->GDTInterface.GetAddress(0), m_clusterPort, i, m_ipv4->GetClusterBaseIP(i));
                         app->packetProcessor->SetAttribute("pktProcDelay", UintegerValue(m_pktProcDelay));
                         app->packetProcessor->SetAttribute("pktSendDelay", UintegerValue(m_pktSendDelay));
-                        app->m_plrManager->Setup(m_fanet->allNodes.GetN());  
-                        app->m_latencyManager->Setup(m_fanet->allNodes.GetN(), 2.0, 3); 
-                        app->m_rssiManager->Setup(20.0, m_fanet->allNodes.GetN());
                         app->EnableInfoLog();
-                        Ptr<WifiNetDevice> netDevice = DynamicCast<WifiNetDevice>(app->GetNode()->GetDevice(0));
-                        Ptr<TdmaWifiMac> mac;
-                        if (netDevice) mac = DynamicCast<TdmaWifiMac>(netDevice->GetMac());
-                        app->m_congestionManager->Setup(m_fanet->allNodes.GetN(), mac, 10);
+                        app->netStatManager->Setup(app->GetNode());
                     }
                 ); 
             }
@@ -218,7 +206,7 @@ namespace ns3
         for (uint32_t i = 0; i < m_fanet->allNodes.GetN(); i++)
         {
             Ptr<FANETApplication> app = DynamicCast<FANETApplication>(m_fanet->allNodes.Get(i)->GetApplication(0));
-            app->m_rssiManager->UpdateRSSI(m_fanet->allNodes.Get(i), m_fanet->allNodes, interval, true);
+            app->netStatManager->m_rssiManager->UpdateRSSI(m_fanet->allNodes.Get(i), m_fanet->allNodes, interval, true);
         }
     }
 
@@ -278,25 +266,25 @@ namespace ns3
     void FANETAppHelper::RunPLRTest(Ptr<Node> node, double startTime, uint32_t destNodeId, Ipv4Address destAddr, uint32_t pktsToSend, double interval)
     {
         Ptr<FANETApplication> app = DynamicCast<FANETApplication>(node->GetApplication(0));
-        if (app) app->m_plrManager->StartTest(app, startTime, destNodeId, destAddr, pktsToSend, interval);
+        if (app) app->netStatManager->m_plrManager->StartTest(app, startTime, destNodeId, destAddr, pktsToSend, interval);
     }
 
     void FANETAppHelper::RunLatencyTest(Ptr<Node> node, double startTime, uint32_t destNodeId, Ipv4Address destAddr)
     {
         Ptr<FANETApplication> app = DynamicCast<FANETApplication>(node->GetApplication(0));
-        if (app) app->m_latencyManager->StartTest(app, startTime, destNodeId, destAddr);
+        if (app) app->netStatManager->m_latencyManager->StartTest(app, startTime, destNodeId, destAddr);
     }    
 
     void FANETAppHelper::RunRSSIRetrival(Ptr<Node> node, double startTime, uint32_t destNodeId, Ipv4Address destAddr)
     {
         Ptr<FANETApplication> app = DynamicCast<FANETApplication>(node->GetApplication(0));
-        if (app) app->m_rssiManager->StartTest(app, startTime, node->GetId(), destAddr);
+        if (app) app->netStatManager->m_rssiManager->StartTest(app, startTime, node->GetId(), destAddr);
     }
 
     void FANETAppHelper::RunCongestionStatusRetrival(Ptr<Node> node, double startTime, uint32_t destNodeId, Ipv4Address destAddr)
     {
         Ptr<FANETApplication> app = DynamicCast<FANETApplication>(node->GetApplication(0));
-        if (app) app->m_congestionManager->StartTest(app, startTime, node->GetId(), destAddr);
+        if (app) app->netStatManager->m_congestionManager->StartTest(app, startTime, node->GetId(), destAddr);
     }
 
     void FANETAppHelper::RunTest(ServiceType service, Ptr<Node> node, double startTime, uint32_t destNodeId, Ipv4Address destAddr, 

@@ -7,23 +7,27 @@
 #include "ns3/fanet-plr.h"
 #include "ns3/fanet-rssi.h"
 #include "ns3/fanet-packet-processor.h"
+#include "ns3/fanet-application.h"
 
 namespace ns3
 {
     class NetworkStatisticManager : public Object
     {
         public:
-
+            /// @brief Manages the Packet Loss Ratio (PLR) service provided by the application.
+            /// @details Responsible for handling PLR-related tasks, such as packet loss ratio
+            ///          from device to device/cluster/network 
+            Ptr<PLRManager> m_plrManager;
             Ptr<CongestionManager> m_congestionManager;
             Ptr<RSSIManager> m_rssiManager;
             Ptr<LatencyManager> m_latencyManager;
-            Ptr<PLRManager> m_plrManager;
+
 
             static TypeId GetTypeId();
             NetworkStatisticManager();
             virtual ~NetworkStatisticManager();
             void Setup(Ptr<Node> node);
-            void RegisterNetStatHandlers(Ptr<FANETPacketProcessor> pktProcessor, Ptr<FANETApplication> app);
+            void RegisterNetStatHandlers(Ptr<FANETApplication> app);
             void StartNetStat(double interval);
 
         private:

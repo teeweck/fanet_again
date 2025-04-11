@@ -3,10 +3,12 @@
 
 #include "ns3/node.h"
 #include "ns3/tdma-wifi-mac.h"
-#include "ns3/fanet-application.h"
+#include "ns3/FANETHeader.h"
+#include "ns3/fanet-packet-processor.h"
 
 namespace ns3
 {
+    class FANETApplication;
     class CongestionManager : public Object
     {
         public: 
