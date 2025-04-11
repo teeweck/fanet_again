@@ -17,21 +17,23 @@ namespace ns3
             return -1;
         }
 
-        // Ptr<Socket> socket = app->GetSocket();
-        // socket->Connect(InetSocketAddress(destAddr, app->GetPort()));
-        //int sentBytes = socket->Send(packet);
+        Ptr<Socket> socket = app->GetSocket();
+        socket->Connect(InetSocketAddress(destAddr, app->GetPort()));
+        int sentBytes = socket->Send(packet);
         
-        Simulator::Schedule(MicroSeconds(app->packetProcessor->m_sendDelay), [app, destAddr, packet](){
-                Ptr<Socket> socket = app->GetSocket();
-                socket->Connect(InetSocketAddress(destAddr, app->GetPort()));
-                int bytesSent = socket->Send(packet);
-                if (bytesSent > 0)
-                    NS_LOG_DEBUG("Packet Sent");
-                else
-                    NS_LOG_DEBUG("Failed to send packet");
-            });
+        // Simulator::Schedule(MicroSeconds(app->packetProcessor->m_sendDelay), [app, destAddr, packet](){
+        //         Ptr<Socket> socket = app->GetSocket();
+        //         socket->Connect(InetSocketAddress(destAddr, app->GetPort()));
+        //         int bytesSent = socket->Send(packet);
+        //         if (bytesSent > 0)
+        //             NS_LOG_DEBUG("Packet Sent");
+        //         else
+        //             NS_LOG_DEBUG("Failed to send packet");
 
-        return 1;
+        //         NS_LOG_UNCOND(bytesSent);
+        //     });
+
+        return sentBytes;
     }
 
     void FANETCommunication::ReceivePacket(Ptr<FANETApplication> app, Ptr<Socket> socket)
