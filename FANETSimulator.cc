@@ -222,10 +222,14 @@ namespace ns3
         //this->appHelper->InstallTestNetworkBroadcast(LATENCY, 5.0, GDT_CLUSTER, 0);
         //this->appHelper->InstallTestP2P(RSSI, 5.0, GDT_CLUSTER, 0, 1, 0);
         //this->appHelper->InstallTestClusterBroadcast(RSSI, 5.0, 0, 0);
-        this->appHelper->InstallTestNetworkBroadcast(RSSI, 5.0, GDT_CLUSTER, 0);
+        //this->appHelper->InstallTestNetworkBroadcast(RSSI, 5.0, GDT_CLUSTER, 0);
         //this->appHelper->InstallTestP2P(CONGESTION, 5.0, GDT_CLUSTER, 0, 1, 0);
         //this->appHelper->InstallTestClusterBroadcast(CONGESTION, 5.0, 0, 0);
         //this->appHelper->InstallTestNetworkBroadcast(CONGESTION, 5.0, 0, 0);
+
+        Ptr<Node> node = this->fanet->clusters[0].Get(0);
+        Ptr<FANETApplication> app = DynamicCast<FANETApplication>(node->GetApplication(0));
+        app->netStatManager->ScheduleObtainNetStat(3.0);
 
         this->SetUpNetAnim();
 

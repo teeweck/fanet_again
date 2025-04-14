@@ -2,6 +2,7 @@
 
 #include "ns3/tdma-wifi-mac.h"
 #include "ns3/wifi-net-device.h"
+#include "ns3/cluster-node-app.h"
 
 namespace ns3 
 {
@@ -27,6 +28,20 @@ namespace ns3
                         UintegerValue(0),
                         MakeUintegerAccessor(&NetworkStatisticManager::m_nNodes),
                         MakeUintegerChecker<uint32_t>()
+                    )
+                    .AddAttribute(
+                        "plrDataPktToSend",
+                        "Number of data packets to send in order to determine PLR",
+                        UintegerValue(20),
+                        MakeUintegerAccessor(&NetworkStatisticManager::m_plrDataPktToSend),
+                        MakeUintegerChecker<uint32_t>()
+                    )
+                    .AddAttribute(
+                        "plrDataPktInterval",
+                        "Interval between each sending of PLR packets",
+                        DoubleValue(0.5),
+                        MakeDoubleAccessor(&NetworkStatisticManager::m_plrDataPktInterval),
+                        MakeDoubleChecker<double>()
                     )
                     .AddAttribute(
                         "timeout",
@@ -83,6 +98,7 @@ namespace ns3
         Ptr<TdmaWifiMac> mac;
         if (netDevice) mac = DynamicCast<TdmaWifiMac>(netDevice->GetMac());
         m_congestionManager->Setup(m_nNodes, mac, m_congestionThreshold);
+        m_app = DynamicCast<FANETApplication>(node->GetApplication(0));
     }
 
     void NetworkStatisticManager::RegisterNetStatHandlers(Ptr<FANETApplication> app)
@@ -97,5 +113,32 @@ namespace ns3
         pktProcessor->RegisterHandler(app->serviceHandlers, RESPONSE, RSSI, [this, app] (FANETHeader* header, Ptr<Packet> packet, Address from) { this->m_rssiManager->HandleResponse(app, header, packet, from ); });
         pktProcessor->RegisterHandler(app->serviceHandlers, REQUEST, CONGESTION, [this, app] (FANETHeader* header, Ptr<Packet> packet, Address from) { this->m_congestionManager->HandleRequest(app, header, packet, from); });
         pktProcessor->RegisterHandler(app->serviceHandlers, RESPONSE, CONGESTION, [this, app] (FANETHeader* header, Ptr<Packet> packet, Address from) { this->m_congestionManager->HandleResponse(app, header, packet, from); });
+    }
+
+    void NetworkStatisticManager::StartNetStat(double interval)
+    {
+        Simulator::Schedule(Seconds(interval), &NetworkStatisticManager::RunAndScheduleObtainNetStat, this, interval);
+    }
+
+    void NetworkStatisticManager::ScheduleObtainNetStat(double startTime)
+    {
+        Simulator::Schedule(Seconds(startTime), &NetworkStatisticManager::ObtainNetStat, this);
+    }
+
+    void NetworkStatisticManager::RunAndScheduleObtainNetStat(double interval)
+    {
+        ObtainNetStat();
+        Simulator::Schedule(Seconds(interval), &NetworkStatisticManager::ObtainNetStat, this);
+    }
+
+    void NetworkStatisticManager::ObtainNetStat()
+    {
+        uint32_t nodeId = m_app->GetNode()->GetId();
+        Ipv4Address clusterBroadcastAddress = DynamicCast<ClusterNodeApp>(m_app)->GetClusterBroadcastIP();
+
+        m_plrManager->StartTest(m_app, 0.0, nodeId, clusterBroadcastAddress, m_plrDataPktToSend, m_plrDataPktInterval);
+        m_congestionManager->StartTest(m_app, 0.0, nodeId, clusterBroadcastAddress);
+        m_latencyManager->StartTest(m_app, 0.0, nodeId, clusterBroadcastAddress);
+        m_rssiManager->StartTest(m_app, 0.0, nodeId, clusterBroadcastAddress);
     }
 }

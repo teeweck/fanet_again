@@ -29,16 +29,21 @@ namespace ns3
             void Setup(Ptr<Node> node);
             void RegisterNetStatHandlers(Ptr<FANETApplication> app);
             void StartNetStat(double interval);
+            void ScheduleObtainNetStat(double startTime);
+            void RunAndScheduleObtainNetStat(double interval);
 
         private:
 
             double m_interval;
             uint32_t m_nNodes;
+            uint32_t m_plrDataPktToSend;
+            double m_plrDataPktInterval;
             double m_timeout;
             uint32_t m_maxRetries;
             double m_txPower;
             uint32_t m_congestionThreshold;
             Ptr<WifiNetDevice> netDevice;
+            Ptr<FANETApplication> m_app;
 
             void ObtainNetStat();
     };
