@@ -41,6 +41,20 @@ namespace ns3
                         MakeDoubleChecker<double>()
                     )
                     .AddAttribute(
+                        "plrDataPktToSend",
+                        "Number of data packets to send in order to determine PLR",
+                        UintegerValue(20),
+                        MakeUintegerAccessor(&FANETAppHelper::m_plrDataPktToSend),
+                        MakeUintegerChecker<uint32_t>()
+                    )
+                    .AddAttribute(
+                        "plrDataPktInterval",
+                        "Interval between each sending of PLR packets",
+                        DoubleValue(0.5),
+                        MakeDoubleAccessor(&FANETAppHelper::m_plrDataPktInterval),
+                        MakeDoubleChecker<double>() 
+                    )
+                    .AddAttribute(
                         "nNodes",
                         "Number of nodes in the FANET",
                         UintegerValue(0),
@@ -106,6 +120,8 @@ namespace ns3
                 app->packetProcessor->SetAttribute("pktSendDelay", UintegerValue(m_pktSendDelay));
                 app->netStatManager->SetAttribute("interval", DoubleValue(m_interval));
                 app->netStatManager->SetAttribute("nNodes", UintegerValue(m_nNodes));
+                app->netStatManager->SetAttribute("plrDataPktToSend", UintegerValue(m_plrDataPktToSend));
+                app->netStatManager->SetAttribute("plrDataPktInterval", DoubleValue(m_plrDataPktInterval));
                 app->netStatManager->SetAttribute("timeout", DoubleValue(m_timeout));
                 app->netStatManager->SetAttribute("maxRetries", UintegerValue(m_maxRetries));
                 app->netStatManager->SetAttribute("txPower", DoubleValue(m_txPower));
@@ -127,6 +143,8 @@ namespace ns3
                         app->packetProcessor->SetAttribute("pktSendDelay", UintegerValue(m_pktSendDelay));
                         app->netStatManager->SetAttribute("interval", DoubleValue(m_interval));
                         app->netStatManager->SetAttribute("nNodes", UintegerValue(m_nNodes));
+                        app->netStatManager->SetAttribute("plrDataPktToSend", UintegerValue(m_plrDataPktToSend));
+                        app->netStatManager->SetAttribute("plrDataPktInterval", DoubleValue(m_plrDataPktInterval));
                         app->netStatManager->SetAttribute("timeout", DoubleValue(m_timeout));
                         app->netStatManager->SetAttribute("maxRetries", UintegerValue(m_maxRetries));
                         app->netStatManager->SetAttribute("txPower", DoubleValue(m_txPower));

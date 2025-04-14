@@ -35,6 +35,8 @@
     "timeout": 3.0,
     "maxRetries": 3,
     "txPower": 20.0,
-    "congestionThreshold" : 10
+    "congestionThreshold" : 10,
+    "plrDataPktToSend" : 20,
+    "plrDataPktInterval" : 0.5
   }
 }

@@ -279,5 +279,7 @@ namespace ns3
         appHelper->SetAttribute("txPower", DoubleValue(config["networkStatistics"]["txPower"]));
         appHelper->SetAttribute("congestionThreshold", UintegerValue(config["networkStatistics"]["congestionThreshold"]));
         appHelper->SetAttribute("nNodes", UintegerValue(config["nNodes"]));
+        appHelper->SetAttribute("plrDataPktToSend", UintegerValue(config["networkStatistics"]["plrDataPktToSend"]));
+        appHelper->SetAttribute("plrDataPktInterval", DoubleValue(config["networkStatistics"]["plrDataPktInterval"]));
     }
 }

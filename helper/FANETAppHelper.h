@@ -81,6 +81,8 @@ namespace ns3
             uint32_t m_maxRetries;
             double m_txPower;
             uint32_t m_congestionThreshold;
+            uint32_t m_plrDataPktToSend;
+            double m_plrDataPktInterval;
             Ptr<FANETTopologyHelper> m_fanet;
             Ptr<FANETAddressHelper> m_ipv4;
             void RunPLRTest(Ptr<Node> node, double startTime, uint32_t destNodeId, Ipv4Address destAddr, uint32_t pktsToSend, double interval);
