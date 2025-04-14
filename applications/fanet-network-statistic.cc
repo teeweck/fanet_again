@@ -89,9 +89,9 @@ namespace ns3
 
     }
 
-    void NetworkStatisticManager::Setup(Ptr<Node> node)
+    void NetworkStatisticManager::Setup(Ptr<Node> node, Ptr<FANETTopologyHelper> fanet)
     {
-        m_plrManager->Setup(m_nNodes);
+        m_plrManager->Setup(m_nNodes, fanet);
         m_latencyManager->Setup(m_nNodes, m_timeout, m_maxRetries);
         m_rssiManager->Setup(m_txPower, m_nNodes);
         Ptr<WifiNetDevice> netDevice = DynamicCast<WifiNetDevice>(node->GetDevice(0));
@@ -117,7 +117,7 @@ namespace ns3
 
     void NetworkStatisticManager::StartNetStat(double interval)
     {
-        Simulator::Schedule(Seconds(interval), &NetworkStatisticManager::RunAndScheduleObtainNetStat, this, interval);
+        Simulator::ScheduleNow(&NetworkStatisticManager::RunAndScheduleObtainNetStat, this, interval);
     }
 
     void NetworkStatisticManager::ScheduleObtainNetStat(double startTime)
@@ -128,7 +128,7 @@ namespace ns3
     void NetworkStatisticManager::RunAndScheduleObtainNetStat(double interval)
     {
         ObtainNetStat();
-        Simulator::Schedule(Seconds(interval), &NetworkStatisticManager::ObtainNetStat, this);
+        Simulator::Schedule(Seconds(interval), &NetworkStatisticManager::RunAndScheduleObtainNetStat, this, interval);
     }
 
     void NetworkStatisticManager::ObtainNetStat()

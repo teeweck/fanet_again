@@ -26,7 +26,7 @@ namespace ns3
             static TypeId GetTypeId();
             NetworkStatisticManager();
             virtual ~NetworkStatisticManager();
-            void Setup(Ptr<Node> node);
+            void Setup(Ptr<Node> node, Ptr<FANETTopologyHelper> fanet);
             void RegisterNetStatHandlers(Ptr<FANETApplication> app);
             void StartNetStat(double interval);
             void ScheduleObtainNetStat(double startTime);
