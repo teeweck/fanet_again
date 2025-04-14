@@ -126,7 +126,7 @@ namespace ns3
                 app->netStatManager->SetAttribute("maxRetries", UintegerValue(m_maxRetries));
                 app->netStatManager->SetAttribute("txPower", DoubleValue(m_txPower));
                 app->netStatManager->SetAttribute("congestionThreshold", UintegerValue(m_congestionThreshold));
-                app->netStatManager->Setup(app->GetNode());
+                app->netStatManager->Setup(app->GetNode(), m_fanet);
             }     
         );
 
@@ -149,7 +149,7 @@ namespace ns3
                         app->netStatManager->SetAttribute("maxRetries", UintegerValue(m_maxRetries));
                         app->netStatManager->SetAttribute("txPower", DoubleValue(m_txPower));
                         app->netStatManager->SetAttribute("congestionThreshold", UintegerValue(m_congestionThreshold));
-                        app->netStatManager->Setup(app->GetNode());
+                        app->netStatManager->Setup(app->GetNode(), m_fanet);
                     }
                 ); 
             }
