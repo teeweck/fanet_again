@@ -231,6 +231,10 @@ namespace ns3
         Ptr<FANETApplication> app = DynamicCast<FANETApplication>(node->GetApplication(0));
         app->netStatManager->StartNetStat(7.0);
 
+        // node = this->fanet->clusters[1].Get(1);
+        // Ptr<FANETApplication> app2 = DynamicCast<FANETApplication>(node->GetApplication(0));
+        // app2->netStatManager->StartNetStat(7.0);
+
         this->SetUpNetAnim();
 
         this->fanetDevices->AssignClusterHeads(this->fanet, this->ipv4, this->anim);

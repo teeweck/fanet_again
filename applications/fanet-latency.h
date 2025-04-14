@@ -3,6 +3,7 @@
 
 #include "ns3/FANETHeader.h"
 #include "ns3/internet-module.h"
+#include "ns3/FANETTopologyHelper.h"
 
 
 namespace ns3
@@ -21,7 +22,7 @@ namespace ns3
             LatencyManager();
             virtual ~LatencyManager();
 
-            void Setup(uint32_t nNodes, double timeout, uint32_t maxRetries);
+            void Setup(uint32_t nNodes, Ptr<FANETTopologyHelper> fanet, double timeout, uint32_t maxRetries);
 
             void StartTest(Ptr<FANETApplication> app, double startTime, uint32_t nodeId, Ipv4Address destAddress);
             
@@ -37,6 +38,14 @@ namespace ns3
  
         private:
             std::vector<RTTData> m_RTT;
+            std::vector<uint8_t> m_retryCount;
+            std::vector<EventId> m_timeoutEvent;
+
+            double m_timeout;
+            uint32_t m_maxRetries;
+            Ptr<FANETTopologyHelper> m_fanet;
+
+            void HandleTimeout(Ptr<FANETApplication> app, uint32_t nodeId, Ipv4Address destAddress);
     };
 }
 

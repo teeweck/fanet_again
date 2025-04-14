@@ -3,6 +3,7 @@
 #include "ns3/gdt-app.h"
 #include "ns3/fanet-communication.h"
 #include "ns3/inet-socket-address.h"
+#include "ns3/FANETAddressHelper.h"
 
 
 namespace ns3
@@ -28,12 +29,18 @@ namespace ns3
         
     }
 
-    void LatencyManager::Setup(uint32_t nNodes, double timeout, uint32_t maxRetries)
+    void LatencyManager::Setup(uint32_t nNodes, Ptr<FANETTopologyHelper> fanet, double timeout, uint32_t maxRetries)
     {
         RTTData dummy;
         dummy.lastUpdated = -9999;
         dummy.RTT = -9999;
         m_RTT.assign(nNodes, dummy);
+        m_fanet = fanet;
+
+        m_retryCount.assign(nNodes, 0);
+        m_timeoutEvent.resize(nNodes);
+        m_timeout = timeout;
+        m_maxRetries = maxRetries;
     }
 
     void LatencyManager::StartTest(Ptr<FANETApplication> app, double startTime, uint32_t nodeId, Ipv4Address destAddress)
@@ -83,6 +90,13 @@ namespace ns3
         m_RTT[header->GetNodeId()] = RTTData{ .RTT = RTT,
                                               .lastUpdated = rcvTime};
 
+        if (m_timeoutEvent[header->GetNodeId()].IsRunning())
+        {
+            Simulator::Cancel(m_timeoutEvent[header->GetNodeId()]);
+            m_retryCount[header->GetNodeId()] = 0;
+        }
+            
+
         NS_LOG_INFO("At time " << rcvTime
             << "s, Node " << app->GetNode()->GetId() 
             << " received latency response from Node " << header->GetNodeId()
@@ -111,7 +125,32 @@ namespace ns3
         packet->AddHeader(header);
 
         int result = FANETCommunication::SendPacket(app, packet, destAddress);
-        //m_timeoutEvent[nodeId] = Simulator::Schedule(Seconds(simTime + m_timeout), &LatencyManager::HandleTimeout, this, app, nodeId, destAddress);
+
+        if (destAddress.IsBroadcast())
+        {
+            for (uint32_t i = 0; i < m_fanet->allNodes.GetN(); i++)
+            {
+                if (app->GetNode()->GetId() == m_fanet->allNodes.Get(i)->GetId()) continue;
+                m_timeoutEvent[i] = Simulator::Schedule(Seconds(m_timeout), &LatencyManager::HandleTimeout, this, app, m_fanet->allNodes.Get(i)->GetId(), destAddress);
+            }
+        }
+        else if (FANETAddressHelper::IsClusterBroadcast(destAddress))
+        {
+            Ptr<ClusterNodeApp> clusterNodeApp = DynamicCast<ClusterNodeApp>(app);
+            if (clusterNodeApp)
+            {
+                NodeContainer cluster = m_fanet->clusters[clusterNodeApp->GetClusterIndex()];
+                for (uint32_t i = 0; i < cluster.GetN(); i++)
+                {
+                    if (app->GetNode()->GetId() == cluster.Get(i)->GetId()) continue;
+
+                    m_timeoutEvent[cluster.Get(i)->GetId()] = Simulator::Schedule(Seconds(m_timeout), &LatencyManager::HandleTimeout, this, app, cluster.Get(i)->GetId(), destAddress);
+                }
+            }
+        }
+        else
+            m_timeoutEvent[nodeId] = Simulator::Schedule(Seconds(m_timeout), &LatencyManager::HandleTimeout, this, app, nodeId, destAddress);
+        
         NS_LOG_INFO("At time " << simTime << "s, Node " 
             << app->GetNode()->GetId() << " sent Latency request to Node " << nodeId);
     }
@@ -146,4 +185,20 @@ namespace ns3
     RTTData LatencyManager::GetLatency(uint32_t nodeId) { return m_RTT[nodeId]; }
 
     double LatencyManager::CalculateLatency(double sentTime, double rcvTime) { return rcvTime - sentTime; }
+
+    void LatencyManager::HandleTimeout(Ptr<FANETApplication> app, uint32_t nodeId, Ipv4Address destAddress)
+    {
+        if (m_retryCount[nodeId] < m_maxRetries)
+        {
+            ++m_retryCount[nodeId];
+            NS_LOG_UNCOND("Timeout waiting for latency response from Node " << nodeId 
+                        << ". Retrying (" << m_retryCount[nodeId] << "/" << m_maxRetries << ")...");
+
+            SendRequest(app, nodeId, destAddress);
+        }
+        else
+        {
+            NS_LOG_ERROR("Max retries reached for Node " << nodeId << ". Giving up.");
+        }
+    }
 }
