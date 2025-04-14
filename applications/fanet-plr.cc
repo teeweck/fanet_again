@@ -5,6 +5,7 @@
 #include <cstring>
 #include "ns3/gdt-app.h"
 #include "ns3/cluster-node-app.h"
+#include "ns3/FANETAddressHelper.h"
 
 
 namespace ns3
@@ -31,13 +32,15 @@ namespace ns3
 
     }
 
-    void PLRManager::Setup(uint32_t nNodes)
+    void PLRManager::Setup(uint32_t nNodes, Ptr<FANETTopologyHelper> fanet)
     {
         m_sequenceNumberPLR.assign(nNodes, 0);
         m_expectedSeqPLR.assign(nNodes, 0);
         m_receivedPacketsPLR.assign(nNodes, 0);
         m_lostPacketsPLR.assign(nNodes, 0);
         m_packetsSentPLR.assign(nNodes, 0);
+
+        m_fanet = fanet;
     }
 
     void PLRManager::StartTest(Ptr<FANETApplication> app, double startTime, uint32_t nodeId, Ipv4Address destAddress, uint32_t pktsToSend, double interval)
@@ -59,7 +62,6 @@ namespace ns3
         // handling for correct sequence of plr packets
         if (seqNum >= m_expectedSeqPLR[nodeId])
         {
-
             m_lostPacketsPLR[nodeId] += (seqNum - m_expectedSeqPLR[nodeId]);
             m_receivedPacketsPLR[nodeId]++;
             m_expectedSeqPLR[nodeId] = seqNum + 1;
@@ -71,6 +73,7 @@ namespace ns3
             NS_LOG_INFO("New PLR test detected. Resetting counters.");
             m_lostPacketsPLR[nodeId] = seqNum == 0 ? 0 : seqNum;  //reset and account for the packets that could have been lost at the start of new test
             m_receivedPacketsPLR[nodeId] = 1;  // Start counting received packets
+            m_expectedSeqPLR[nodeId] = seqNum + 1;
         }
         
 
@@ -112,6 +115,9 @@ namespace ns3
         double plr;
         packet->CopyData(reinterpret_cast<uint8_t*>(&plr), sizeof(plr));
 
+        m_packetsSentPLR[header->GetNodeId()] = 0;
+        m_sequenceNumberPLR[header->GetNodeId()] = 0;
+
         NS_LOG_INFO("At time " << Simulator::Now().GetSeconds() << "s, Node " 
             << app->GetNode()->GetId() << " received PLR from Node " << header->GetNodeId() << ". PLR: " << plr * 100.0 << "%");
     }
@@ -134,6 +140,9 @@ namespace ns3
 
         Ptr<Packet> packet = Create<Packet>();
         packet->AddHeader(header);
+
+        m_packetsSentPLR[app->GetNode()->GetId()] = 0;
+        m_sequenceNumberPLR[app->GetNode()->GetId()] = 0;
 
         FANETCommunication::SendPacket(app, packet, destAddress);
         NS_LOG_INFO("At time " << Simulator::Now().GetSeconds() 
@@ -169,8 +178,35 @@ namespace ns3
                 << app->GetNode()->GetId() << " sent PLR packet to destination (Seq No. = " 
                 << m_sequenceNumberPLR[nodeId] << ") Node " << nodeId);
 
-            m_sequenceNumberPLR[nodeId]++;
-            m_packetsSentPLR[nodeId]++;
+            if (destAddress.IsBroadcast())
+            {
+                for (size_t i = 0; i < m_sequenceNumberPLR.size(); i++)
+                {
+                    m_sequenceNumberPLR[i]++;
+                    m_packetsSentPLR[i]++;
+                }
+            } 
+            else if (FANETAddressHelper::IsClusterBroadcast(destAddress))
+            {
+                Ptr<ClusterNodeApp> clusterNodeApp = DynamicCast<ClusterNodeApp>(app);
+
+                    uint32_t clusterId = clusterNodeApp->GetClusterIndex();
+                    NodeContainer cluster = m_fanet->clusters[clusterId];
+                    for (uint32_t i = 0; i < cluster.GetN(); i++)
+                    {
+                        // if (app->GetNode()->GetId() == cluster.Get(i)->GetId()){
+                        //     continue;
+                        // }
+                        m_sequenceNumberPLR[cluster.Get(i)->GetId()]++;
+                        m_packetsSentPLR[cluster.Get(i)->GetId()]++;
+                    }
+            }
+            else 
+            {
+                m_sequenceNumberPLR[nodeId]++;
+                m_packetsSentPLR[nodeId]++;
+            } 
+
 
             Simulator::Schedule(Seconds(interval), &PLRManager::SendData, this, app, nodeId, destAddress, pktsToSend, interval);
         } 
@@ -200,8 +236,5 @@ namespace ns3
         NS_LOG_INFO("At time " << Simulator::Now().GetSeconds() 
             << "s, Node " << app->GetNode()->GetId() 
             << " sent PLR response to Node " << nodeId);
-    
-        m_expectedSeqPLR[nodeId] = 0;
-        m_lostPacketsPLR[nodeId] = 0;
     }
 }

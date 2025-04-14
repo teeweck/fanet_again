@@ -229,7 +229,7 @@ namespace ns3
 
         Ptr<Node> node = this->fanet->clusters[0].Get(0);
         Ptr<FANETApplication> app = DynamicCast<FANETApplication>(node->GetApplication(0));
-        app->netStatManager->ScheduleObtainNetStat(3.0);
+        app->netStatManager->StartNetStat(7.0);
 
         this->SetUpNetAnim();
 

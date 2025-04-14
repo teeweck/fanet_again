@@ -3,6 +3,7 @@
 
 #include "ns3/internet-module.h"
 #include "ns3/FANETHeader.h"
+#include "ns3/FANETTopologyHelper.h"
 
 namespace ns3
 {
@@ -14,7 +15,7 @@ namespace ns3
             PLRManager();
             virtual ~PLRManager();
 
-            void Setup(uint32_t nNodes);
+            void Setup(uint32_t nNodes, Ptr<FANETTopologyHelper> fanet);
 
             void StartTest(Ptr<FANETApplication> app, double startTime, uint32_t nodeId, Ipv4Address destAddress, uint32_t pktsToSend, double interval);
 
@@ -35,6 +36,8 @@ namespace ns3
             std::vector<uint32_t> m_receivedPacketsPLR;
             std::vector<uint32_t> m_lostPacketsPLR;
             std::vector<uint32_t> m_packetsSentPLR;
+
+            Ptr<FANETTopologyHelper> m_fanet;
     };
 }
 
