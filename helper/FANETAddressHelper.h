@@ -88,6 +88,8 @@ namespace ns3
             Ipv4Address GetClusterBaseIP(uint32_t clusterIndex);
 
             Ipv4Address GetBroadcastIP(Ipv4Address addr);
+
+            static bool IsClusterBroadcast(Ipv4Address addr);
         };
 }
 

@@ -156,4 +156,15 @@ namespace ns3
 
         { return Ipv4Address( addr.Get() | 0x000000FF); }
     }
+
+    bool FANETAddressHelper::IsClusterBroadcast(Ipv4Address addr)
+    {
+        if (addr.IsBroadcast()) return false;
+
+        uint8_t lastOctet = addr.Get() & 0xFF;
+
+        if (lastOctet == 0xFF) return true;
+
+        return false;
+    }
 }
