@@ -91,7 +91,7 @@ namespace ns3
 
     void NetworkStatisticManager::Setup(Ptr<Node> node, Ptr<FANETTopologyHelper> fanet)
     {
-        m_plrManager->Setup(m_nNodes, fanet);
+        m_plrManager->Setup(m_nNodes, fanet, m_timeout, m_maxRetries);
         m_latencyManager->Setup(m_nNodes, fanet, m_timeout, m_maxRetries);
         m_rssiManager->Setup(m_txPower, m_nNodes, fanet, m_timeout, m_maxRetries);
         Ptr<WifiNetDevice> netDevice = DynamicCast<WifiNetDevice>(node->GetDevice(0));

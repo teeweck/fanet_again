@@ -15,7 +15,7 @@ namespace ns3
             PLRManager();
             virtual ~PLRManager();
 
-            void Setup(uint32_t nNodes, Ptr<FANETTopologyHelper> fanet);
+            void Setup(uint32_t nNodes, Ptr<FANETTopologyHelper> fanet, double timeout, uint32_t maxRetries);
 
             void StartTest(Ptr<FANETApplication> app, double startTime, uint32_t nodeId, Ipv4Address destAddress, uint32_t pktsToSend, double interval);
 
@@ -37,7 +37,14 @@ namespace ns3
             std::vector<uint32_t> m_lostPacketsPLR;
             std::vector<uint32_t> m_packetsSentPLR;
 
+            std::vector<uint32_t> m_retryCount;
+            std::vector<EventId> m_timeoutEvent;
+
+            double m_timeout;
+            uint32_t m_maxRetries;
             Ptr<FANETTopologyHelper> m_fanet;
+
+            void HandleTimeout(Ptr<FANETApplication> app, uint32_t nodeId, Ipv4Address destAddress);
     };
 }
 

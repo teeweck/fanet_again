@@ -32,7 +32,7 @@ namespace ns3
 
     }
 
-    void PLRManager::Setup(uint32_t nNodes, Ptr<FANETTopologyHelper> fanet)
+    void PLRManager::Setup(uint32_t nNodes, Ptr<FANETTopologyHelper> fanet, double timeout, uint32_t maxRetries)
     {
         m_sequenceNumberPLR.assign(nNodes, 0);
         m_expectedSeqPLR.assign(nNodes, 0);
@@ -40,6 +40,10 @@ namespace ns3
         m_lostPacketsPLR.assign(nNodes, 0);
         m_packetsSentPLR.assign(nNodes, 0);
 
+        m_retryCount.assign(nNodes, 0);
+        m_timeoutEvent.resize(nNodes);
+        m_timeout = timeout;
+        m_maxRetries = maxRetries;
         m_fanet = fanet;
     }
 
@@ -118,6 +122,12 @@ namespace ns3
         m_packetsSentPLR[header->GetNodeId()] = 0;
         m_sequenceNumberPLR[header->GetNodeId()] = 0;
 
+        if (m_timeoutEvent[header->GetNodeId()].IsRunning())
+        {
+            Simulator::Cancel(m_timeoutEvent[header->GetNodeId()]);
+            m_retryCount[header->GetNodeId()] = 0;
+        }
+
         NS_LOG_INFO("At time " << Simulator::Now().GetSeconds() << "s, Node " 
             << app->GetNode()->GetId() << " received PLR from Node " << header->GetNodeId() << ". PLR: " << plr * 100.0 << "%");
     }
@@ -145,6 +155,33 @@ namespace ns3
         m_sequenceNumberPLR[app->GetNode()->GetId()] = 0;
 
         FANETCommunication::SendPacket(app, packet, destAddress);
+
+        if (destAddress.IsBroadcast())
+        {
+            for (uint32_t i = 0; i < m_fanet->allNodes.GetN(); i++)
+            {
+                if (app->GetNode()->GetId() == m_fanet->allNodes.Get(i)->GetId()) continue;
+                m_timeoutEvent[i] = Simulator::Schedule(Seconds(m_timeout), &PLRManager::HandleTimeout, this, app, m_fanet->allNodes.Get(i)->GetId(), destAddress);
+            }
+        }
+        else if (FANETAddressHelper::IsClusterBroadcast(destAddress))
+        {
+            Ptr<ClusterNodeApp> clusterNodeApp = DynamicCast<ClusterNodeApp>(app);
+            if (clusterNodeApp)
+            {
+                NodeContainer cluster = m_fanet->clusters[clusterNodeApp->GetClusterIndex()];
+                for (uint32_t i = 0; i < cluster.GetN(); i++)
+                {
+                    if (app->GetNode()->GetId() == cluster.Get(i)->GetId()) continue;
+
+                    m_timeoutEvent[cluster.Get(i)->GetId()] = Simulator::Schedule(Seconds(m_timeout), &PLRManager::HandleTimeout, this, app, cluster.Get(i)->GetId(), destAddress);
+                }
+            }
+        }
+        else
+            m_timeoutEvent[nodeId] = Simulator::Schedule(Seconds(m_timeout), &PLRManager::HandleTimeout, this, app, nodeId, destAddress);
+     
+
         NS_LOG_INFO("At time " << Simulator::Now().GetSeconds() 
             << "s, Node " << app->GetNode()->GetId() 
             << " sent PLR request to " << nodeId);
@@ -236,5 +273,22 @@ namespace ns3
         NS_LOG_INFO("At time " << Simulator::Now().GetSeconds() 
             << "s, Node " << app->GetNode()->GetId() 
             << " sent PLR response to Node " << nodeId);
+    }
+
+
+    void PLRManager::HandleTimeout(Ptr<FANETApplication> app, uint32_t nodeId, Ipv4Address destAddress)
+    {
+        if (m_retryCount[nodeId] < m_maxRetries)
+        {
+            m_retryCount[nodeId] = m_retryCount[nodeId] + 1;
+            NS_LOG_INFO("At time " << Simulator::Now().GetSeconds() << ", Timeout waiting for PLR response from Node " << nodeId 
+                        << ". Retrying (" << m_retryCount[nodeId] << "/" << m_maxRetries << ")...");
+
+            SendRequest(app, nodeId, destAddress);
+        }
+        else
+        {
+            NS_LOG_ERROR("Max retries reached for Node " << nodeId << ". Giving up.");
+        }
     }
 }
