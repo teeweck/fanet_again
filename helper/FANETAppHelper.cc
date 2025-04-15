@@ -150,6 +150,7 @@ namespace ns3
                         app->netStatManager->SetAttribute("txPower", DoubleValue(m_txPower));
                         app->netStatManager->SetAttribute("congestionThreshold", UintegerValue(m_congestionThreshold));
                         app->netStatManager->Setup(app->GetNode(), m_fanet);
+                        app->netStatManager->StartNetStat(7.0);
                     }
                 ); 
             }

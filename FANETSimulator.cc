@@ -227,9 +227,9 @@ namespace ns3
         //this->appHelper->InstallTestClusterBroadcast(CONGESTION, 5.0, 0, 0);
         //this->appHelper->InstallTestNetworkBroadcast(CONGESTION, 5.0, 0, 0);
 
-        Ptr<Node> node = this->fanet->clusters[0].Get(0);
-        Ptr<FANETApplication> app = DynamicCast<FANETApplication>(node->GetApplication(0));
-        app->netStatManager->StartNetStat(7.0);
+        // Ptr<Node> node = this->fanet->clusters[0].Get(0);
+        // Ptr<FANETApplication> app = DynamicCast<FANETApplication>(node->GetApplication(0));
+        // app->netStatManager->StartNetStat(7.0);
 
         // node = this->fanet->clusters[1].Get(1);
         // Ptr<FANETApplication> app2 = DynamicCast<FANETApplication>(node->GetApplication(0));
