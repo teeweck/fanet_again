@@ -5,7 +5,8 @@
 #include "ns3/node-container.h"
 #include "ns3/FANETHeader.h"
 #include "ns3/propagation-loss-model.h"
-
+#include "ns3/FANETTopologyHelper.h"
+#include "ns3/event-id.h"
 
 namespace ns3
 {
@@ -16,7 +17,7 @@ namespace ns3
             static TypeId GetTypeId();
             RSSIManager();
             virtual ~RSSIManager();
-            void Setup(double txPower, uint32_t nNodes);
+            void Setup(double txPower, uint32_t nNodes, Ptr<FANETTopologyHelper> fanet, double timeout, uint32_t maxRetries);
 
             double GetRSSI(uint32_t nodeId);
             std::vector<double> GetAllRSSI();
@@ -35,8 +36,15 @@ namespace ns3
             double m_txPower;
             std::vector<double> m_RSSI;
             Ptr<PropagationLossModel> m_propModel;
+            std::vector<uint32_t> m_retryCount;
+            std::vector<EventId> m_timeoutEvent;
+
+            double m_timeout;
+            uint32_t m_maxRetries;
+            Ptr<FANETTopologyHelper> m_fanet;
 
             double CalculateRSSI(Ptr<Node> srcNode, Ptr<Node> targetNode);
+            void HandleTimeout(Ptr<FANETApplication> app, uint32_t nodeId, Ipv4Address destAddress);
     };
 }
 

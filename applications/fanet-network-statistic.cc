@@ -93,7 +93,7 @@ namespace ns3
     {
         m_plrManager->Setup(m_nNodes, fanet);
         m_latencyManager->Setup(m_nNodes, fanet, m_timeout, m_maxRetries);
-        m_rssiManager->Setup(m_txPower, m_nNodes);
+        m_rssiManager->Setup(m_txPower, m_nNodes, fanet, m_timeout, m_maxRetries);
         Ptr<WifiNetDevice> netDevice = DynamicCast<WifiNetDevice>(node->GetDevice(0));
         Ptr<TdmaWifiMac> mac;
         if (netDevice) mac = DynamicCast<TdmaWifiMac>(netDevice->GetMac());

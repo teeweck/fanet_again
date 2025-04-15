@@ -4,7 +4,8 @@
 #include "ns3/gdt-app.h"
 #include "ns3/cluster-node-app.h"
 #include "ns3/fanet-communication.h"
-#include "ns3/fanet-network-statistic.h"  // or whatever the correct path is
+#include "ns3/fanet-network-statistic.h"  
+#include "ns3/FANETAddressHelper.h"
 
 
 #include <sstream>   
@@ -35,11 +36,17 @@ namespace ns3
 
     }
 
-    void RSSIManager::Setup(double txPower, uint32_t nNodes)
+    void RSSIManager::Setup(double txPower, uint32_t nNodes, Ptr<FANETTopologyHelper> fanet, double timeout, uint32_t maxRetries)
     {
         m_txPower = txPower;
         m_RSSI.assign(nNodes, -1000);
         m_propModel = CreateObject<FriisPropagationLossModel>();
+
+        m_retryCount.assign(nNodes, 0);
+        m_timeoutEvent.resize(nNodes);
+        m_timeout = timeout;
+        m_maxRetries = maxRetries;
+        m_fanet = fanet;
     }
 
     double RSSIManager::GetRSSI(uint32_t nodeId)
@@ -59,21 +66,6 @@ namespace ns3
         {
             targetApp->netStatManager->m_rssiManager->m_RSSI[i] = targetNode->GetId() == nodes.Get(i)->GetId() ? 0.0 : CalculateRSSI(targetNode, nodes.Get(i));
         }
-
-        // // Convert RSSI vector to a single string
-        // std::ostringstream rssiStream;
-        // rssiStream << "RSSI Values: [";
-        // for (size_t i = 0; i < targetApp->m_rssiManager->m_RSSI.size(); i++)
-        // {
-        //     rssiStream << targetApp->m_rssiManager->m_RSSI[i];
-        //     if (i < targetApp->m_rssiManager->m_RSSI.size() - 1)
-        //     {
-        //         rssiStream << ", ";
-        //     }
-        // }
-        // rssiStream << "]";
-
-        // NS_LOG_UNCOND(rssiStream.str());
 
         if (isRecursive)
         {
@@ -129,6 +121,12 @@ namespace ns3
             }
         }
 
+        if (m_timeoutEvent[header->GetNodeId()].IsRunning())
+        {
+            Simulator::Cancel(m_timeoutEvent[header->GetNodeId()]);
+            m_retryCount[header->GetNodeId()] = 0;
+        }    
+        
         // Log the received RSSI values
         NS_LOG_INFO("At time " << Simulator::Now().GetSeconds() 
             << "s, Node " << app->GetNode()->GetId() 
@@ -156,6 +154,32 @@ namespace ns3
         packet->AddHeader(header);
 
         int sentBytes = FANETCommunication::SendPacket(app, packet, destAddress);
+
+        if (destAddress.IsBroadcast())
+        {
+            for (uint32_t i = 0; i < m_fanet->allNodes.GetN(); i++)
+            {
+                if (app->GetNode()->GetId() == m_fanet->allNodes.Get(i)->GetId()) continue;
+                m_timeoutEvent[i] = Simulator::Schedule(Seconds(m_timeout), &RSSIManager::HandleTimeout, this, app, m_fanet->allNodes.Get(i)->GetId(), destAddress);
+            }
+        }
+        else if (FANETAddressHelper::IsClusterBroadcast(destAddress))
+        {
+            Ptr<ClusterNodeApp> clusterNodeApp = DynamicCast<ClusterNodeApp>(app);
+            if (clusterNodeApp)
+            {
+                NodeContainer cluster = m_fanet->clusters[clusterNodeApp->GetClusterIndex()];
+                for (uint32_t i = 0; i < cluster.GetN(); i++)
+                {
+                    if (app->GetNode()->GetId() == cluster.Get(i)->GetId()) continue;
+
+                    m_timeoutEvent[cluster.Get(i)->GetId()] = Simulator::Schedule(Seconds(m_timeout), &RSSIManager::HandleTimeout, this, app, cluster.Get(i)->GetId(), destAddress);
+                }
+            }
+        }
+        else
+            m_timeoutEvent[nodeId] = Simulator::Schedule(Seconds(m_timeout), &RSSIManager::HandleTimeout, this, app, nodeId, destAddress);
+
         NS_LOG_INFO("At time " << Simulator::Now().GetSeconds() 
             << "s, Node " << app->GetNode()->GetId() 
             << " sent RSSI request to " << nodeId);
@@ -217,6 +241,22 @@ namespace ns3
         Ptr<MobilityModel> srcMob = srcNode->GetObject<MobilityModel>();
         Ptr<MobilityModel> targetMob = targetNode->GetObject<MobilityModel>();
         return m_propModel->CalcRxPower(m_txPower, srcMob, targetMob);
+    }
+
+    void RSSIManager::HandleTimeout(Ptr<FANETApplication> app, uint32_t nodeId, Ipv4Address destAddress)
+    {
+        if (m_retryCount[nodeId] < m_maxRetries)
+        {
+            m_retryCount[nodeId] = m_retryCount[nodeId] + 1;
+            NS_LOG_INFO("Timeout waiting for latency response from Node " << nodeId 
+                        << ". Retrying (" << m_retryCount[nodeId] << "/" << m_maxRetries << ")...");
+
+            SendRequest(app, nodeId, destAddress);
+        }
+        else
+        {
+            NS_LOG_ERROR("Max retries reached for Node " << nodeId << ". Giving up.");
+        }
     }
 
 }
