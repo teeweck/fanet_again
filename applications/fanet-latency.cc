@@ -190,7 +190,8 @@ namespace ns3
     {
         if (m_retryCount[nodeId] < m_maxRetries)
         {
-            ++m_retryCount[nodeId];
+            m_retryCount[nodeId] = m_retryCount[nodeId] + 1;
+            NS_LOG_UNCOND(m_retryCount[nodeId]);
             NS_LOG_UNCOND("Timeout waiting for latency response from Node " << nodeId 
                         << ". Retrying (" << m_retryCount[nodeId] << "/" << m_maxRetries << ")...");
 

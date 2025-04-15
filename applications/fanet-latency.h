@@ -38,7 +38,7 @@ namespace ns3
  
         private:
             std::vector<RTTData> m_RTT;
-            std::vector<uint8_t> m_retryCount;
+            std::vector<uint32_t> m_retryCount;
             std::vector<EventId> m_timeoutEvent;
 
             double m_timeout;
