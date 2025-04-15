@@ -265,7 +265,7 @@ namespace ns3
         if (m_retryCount[nodeId] < m_maxRetries)
         {
             m_retryCount[nodeId] = m_retryCount[nodeId] + 1;
-            NS_LOG_INFO("Timeout waiting for latency response from Node " << nodeId 
+            NS_LOG_INFO("At time " << Simulator::Now().GetSeconds() << ", Timeout waiting for RSSI response from Node " << nodeId 
                         << ". Retrying (" << m_retryCount[nodeId] << "/" << m_maxRetries << ")...");
 
             SendRequest(app, nodeId, destAddress);
