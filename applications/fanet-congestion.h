@@ -5,6 +5,7 @@
 #include "ns3/tdma-wifi-mac.h"
 #include "ns3/FANETHeader.h"
 #include "ns3/fanet-packet-processor.h"
+#include "ns3/FANETTopologyHelper.h"
 
 namespace ns3
 {
@@ -15,7 +16,7 @@ namespace ns3
             static TypeId GetTypeId();
             CongestionManager();
             virtual ~CongestionManager();
-            void Setup(uint32_t nNodes, Ptr<TdmaWifiMac> mac, size_t congestionThreshold);
+            void Setup(uint32_t nNodes, Ptr<FANETTopologyHelper> fanet, Ptr<TdmaWifiMac> mac, size_t congestionThreshold, double timeout, uint32_t maxRetries);
 
             void StartTest(Ptr<FANETApplication> app, double startTime, uint32_t nodeId, Ipv4Address destAddress);
 
@@ -31,6 +32,15 @@ namespace ns3
             bool m_isCongested;
             uint32_t m_congestionTreshold;
             std::vector<bool> m_congestionStatus;
+
+            std::vector<uint32_t> m_retryCount;
+            std::vector<EventId> m_timeoutEvent;
+
+            double m_timeout;
+            uint32_t m_maxRetries;
+            Ptr<FANETTopologyHelper> m_fanet;
+
+            void HandleTimeout(Ptr<FANETApplication> app, uint32_t nodeId, Ipv4Address destAddress);
     }; 
 }
 

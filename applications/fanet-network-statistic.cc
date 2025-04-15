@@ -97,7 +97,7 @@ namespace ns3
         Ptr<WifiNetDevice> netDevice = DynamicCast<WifiNetDevice>(node->GetDevice(0));
         Ptr<TdmaWifiMac> mac;
         if (netDevice) mac = DynamicCast<TdmaWifiMac>(netDevice->GetMac());
-        m_congestionManager->Setup(m_nNodes, mac, m_congestionThreshold);
+        m_congestionManager->Setup(m_nNodes, fanet, mac, m_congestionThreshold, m_timeout, m_maxRetries);
         m_app = DynamicCast<FANETApplication>(node->GetApplication(0));
     }
 

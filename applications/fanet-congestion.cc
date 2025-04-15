@@ -3,6 +3,7 @@
 #include "ns3/cluster-node-app.h"
 #include "ns3/fanet-communication.h"
 #include "ns3/fanet-packet-processor.h"
+#include "ns3/FANETAddressHelper.h"
 
 namespace ns3
 {
@@ -28,12 +29,18 @@ namespace ns3
 
     }
 
-    void CongestionManager::Setup(uint32_t nNodes, Ptr<TdmaWifiMac> mac, size_t congestionThreshold)
+    void CongestionManager::Setup(uint32_t nNodes, Ptr<FANETTopologyHelper> fanet, Ptr<TdmaWifiMac> mac, size_t congestionThreshold, double timeout, uint32_t maxRetries)
     {
         m_mac = mac;
         m_isCongested = false;
         m_congestionTreshold = congestionThreshold;
         m_congestionStatus.assign(nNodes, false);
+
+        m_retryCount.assign(nNodes, 0);
+        m_timeoutEvent.resize(nNodes);
+        m_timeout = timeout;
+        m_maxRetries = maxRetries;
+        m_fanet = fanet;
     }
 
     void CongestionManager::StartTest(Ptr<FANETApplication> app, double startTime, uint32_t nodeId, Ipv4Address destAddress)
@@ -73,6 +80,12 @@ namespace ns3
 
         m_congestionStatus[header->GetNodeId()] = congestionStatus;     
 
+        if (m_timeoutEvent[header->GetNodeId()].IsRunning())
+        {
+            Simulator::Cancel(m_timeoutEvent[header->GetNodeId()]);
+            m_retryCount[header->GetNodeId()] = 0;
+        }
+
         NS_LOG_INFO("At time " << Simulator::Now().GetSeconds()
             << "s, Node " << app->GetNode()->GetId() 
             << " received congestion response from Node " << header->GetNodeId()
@@ -87,6 +100,31 @@ namespace ns3
         packet->AddHeader(header);
 
         int sentBytes = FANETCommunication::SendPacket(app, packet, destAddress);
+
+        if (destAddress.IsBroadcast())
+        {
+            for (uint32_t i = 0; i < m_fanet->allNodes.GetN(); i++)
+            {
+                if (app->GetNode()->GetId() == m_fanet->allNodes.Get(i)->GetId()) continue;
+                m_timeoutEvent[i] = Simulator::Schedule(Seconds(m_timeout), &CongestionManager::HandleTimeout, this, app, m_fanet->allNodes.Get(i)->GetId(), destAddress);
+            }
+        }
+        else if (FANETAddressHelper::IsClusterBroadcast(destAddress))
+        {
+            Ptr<ClusterNodeApp> clusterNodeApp = DynamicCast<ClusterNodeApp>(app);
+            if (clusterNodeApp)
+            {
+                NodeContainer cluster = m_fanet->clusters[clusterNodeApp->GetClusterIndex()];
+                for (uint32_t i = 0; i < cluster.GetN(); i++)
+                {
+                    if (app->GetNode()->GetId() == cluster.Get(i)->GetId()) continue;
+
+                    m_timeoutEvent[cluster.Get(i)->GetId()] = Simulator::Schedule(Seconds(m_timeout), &CongestionManager::HandleTimeout, this, app, cluster.Get(i)->GetId(), destAddress);
+                }
+            }
+        }
+        else
+            m_timeoutEvent[nodeId] = Simulator::Schedule(Seconds(m_timeout), &CongestionManager::HandleTimeout, this, app, nodeId, destAddress);
         
         if (sentBytes > 0)
         {
@@ -126,5 +164,21 @@ namespace ns3
     bool CongestionManager::isCongested(Ptr<FANETPacketProcessor> packetProcessor)
     {
         return m_mac->GetQueueSize() > m_congestionTreshold || packetProcessor->GetAddressQueue().size() > m_congestionTreshold;
+    }
+
+    void CongestionManager::HandleTimeout(Ptr<FANETApplication> app, uint32_t nodeId, Ipv4Address destAddress)
+    {
+        if (m_retryCount[nodeId] < m_maxRetries)
+        {
+            m_retryCount[nodeId] = m_retryCount[nodeId] + 1;
+            NS_LOG_INFO("At time " << Simulator::Now().GetSeconds() << ", Timeout waiting for congestion response from Node " << nodeId 
+                        << ". Retrying (" << m_retryCount[nodeId] << "/" << m_maxRetries << ")...");
+
+            SendRequest(app, nodeId, destAddress);
+        }
+        else
+        {
+            NS_LOG_ERROR("Max retries reached for Node " << nodeId << ". Giving up.");
+        }
     }
 }
