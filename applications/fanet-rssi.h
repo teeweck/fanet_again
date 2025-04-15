@@ -35,6 +35,7 @@ namespace ns3
         private:
             double m_txPower;
             std::vector<double> m_RSSI;
+            std::vector<std::vector<double>> m_RSSIStorage;
             Ptr<PropagationLossModel> m_propModel;
             std::vector<uint32_t> m_retryCount;
             std::vector<EventId> m_timeoutEvent;

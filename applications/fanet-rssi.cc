@@ -44,6 +44,7 @@ namespace ns3
 
         m_retryCount.assign(nNodes, 0);
         m_timeoutEvent.resize(nNodes);
+        m_RSSIStorage.resize(nNodes);
         m_timeout = timeout;
         m_maxRetries = maxRetries;
         m_fanet = fanet;
@@ -121,6 +122,8 @@ namespace ns3
             }
         }
 
+        m_RSSIStorage[header->GetNodeId()] = rssiList;
+
         if (m_timeoutEvent[header->GetNodeId()].IsRunning())
         {
             Simulator::Cancel(m_timeoutEvent[header->GetNodeId()]);
@@ -132,6 +135,20 @@ namespace ns3
             << "s, Node " << app->GetNode()->GetId() 
             << " received RSSI from Node " << header->GetNodeId()
             << " : " << rssiString);   
+
+        // for (uint32_t i = 0; i < m_RSSIStorage.size(); ++i)
+        // {
+        //     if (!m_RSSIStorage[i].empty())
+        //     {
+        //         std::ostringstream oss;
+        //         for (double val : m_RSSIStorage[i])
+        //         {
+        //             oss << val << " ";
+        //         }
+        //         NS_LOG_INFO("Node " << i << " RSSI values: " << oss.str());
+        //     }
+        // }
+
     }
 
     int RSSIManager::SendRequest(Ptr<FANETApplication> app, uint32_t nodeId, Ipv4Address destAddress)
