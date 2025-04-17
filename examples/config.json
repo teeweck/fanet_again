@@ -4,12 +4,12 @@
   "nNodes": 10,
   "cycleDuration": 200,
   "filename": "hello.xml",
-  "simulationDuration": 40.0,
+  "simulationDuration": 6.5,
   "appData": {
     "gdtPort": 8080,
     "clusterPort": 8080,
-    "pktProcDelay": 100,
-    "pktSendDelay": 100
+    "pktProcDelay": 10,
+    "pktSendDelay": 10
   },
   "fanetDevices": {
     "chUpdateInterval": 5.0,
@@ -22,6 +22,10 @@
     "linkPropagationLossModel": "ns3::FriisPropagationLossModel",
     "linkMacType": "ns3::TdmaWifiMac"
   },
+  "mobility": {
+    "centerX": 300.0,
+    "centerY": 300.0
+  },
   "router": {
     "routingProtocol": "AODV"
   },
@@ -32,11 +36,11 @@
   },
   "networkStatistics": {
     "interval": 7.0,
-    "timeout": 3.0,
+    "timeout": 7,
     "maxRetries": 3,
     "txPower": 20.0,
     "congestionThreshold" : 10,
     "plrDataPktToSend" : 20,
-    "plrDataPktInterval" : 0.5
+    "plrDataPktInterval" : 0.05
   }
 }
