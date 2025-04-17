@@ -1,0 +1,38 @@
+#ifndef FANET_BYTE_TRACKER_H
+#define FANET_BYTE_TRACKER_H
+
+#include <stdint.h>
+#include <sstream>
+
+
+class BytesSent {
+    public:
+        uint32_t bytes;
+        uint32_t kilobytes;
+        uint32_t megabytes;
+        uint32_t gigabytes;
+
+        BytesSent();
+        ~BytesSent();
+
+        void AddBytes(uint32_t newBytes);
+        std::string GetBytesSentStr() const;
+        BytesSent operator+(const BytesSent& other) const;
+};
+
+
+class FANETByteTracker
+{
+    public:
+        static BytesSent PLRBytes;
+        static BytesSent LatencyBytes;
+        static BytesSent RSSIBytes;
+        static BytesSent CongestionBytes;
+
+        static BytesSent GetTotalBytesSent();
+        static std::string GetBytesSentStatistic();
+        static double GetPercentage(const BytesSent& categoryBytes);
+
+};
+
+#endif
