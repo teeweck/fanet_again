@@ -11,7 +11,22 @@ namespace ns3
         static TypeId tid =
             TypeId("ns3::FANETMobilityHelper")
                 .SetParent<ns3::Object>()
-                .AddConstructor<FANETMobilityHelper>();
+                .AddConstructor<FANETMobilityHelper>()
+                .AddAttribute(
+                    "centerX",
+                    "X coordinate of the point of origin of the FANET",
+                    DoubleValue(0.0),
+                    MakeDoubleAccessor(&FANETMobilityHelper::m_centerX),
+                    MakeDoubleChecker<double>()
+                )
+                .AddAttribute(
+                    "centerY",
+                    "Y coordinate of the point of origin of the FANET",
+                    DoubleValue(0.0),
+                    MakeDoubleAccessor(&FANETMobilityHelper::m_centerY),
+                    MakeDoubleChecker<double>()
+                );
+
         return tid;
     }
 
@@ -25,7 +40,7 @@ namespace ns3
     void FANETMobilityHelper::SetGDTMobility(NodeContainer& gdtNode) {
 
         Ptr<ListPositionAllocator> positionAlloc = CreateObject<ListPositionAllocator>();
-        positionAlloc->Add(Vector(0.0, 0.0, 0.0)); // Static GDT Node
+        positionAlloc->Add(Vector(m_centerX, m_centerY, 0.0)); // Static GDT Node
         mobility.SetPositionAllocator(positionAlloc);
 
         // mobility.SetPositionAllocator("ns3::ListPositionAllocator",
@@ -88,8 +103,8 @@ namespace ns3
 
         for (size_t i = 0; i < fanet->clusters.size(); i++) {
             double angleRad = (angleStep * i) * (M_PI / 180.0);
-            double xCH = radius * cos(angleRad);
-            double yCH = radius * sin(angleRad);
+            double xCH = m_centerX + radius * cos(angleRad);
+            double yCH = m_centerY + radius * sin(angleRad);
             
             // Set mobility for members of this cluster to be around the area of their assignment
             SetClusterMemberMobility(fanet->clusters[i], xCH, yCH);

@@ -91,7 +91,7 @@ namespace ns3
             Ptr<FANETDeviceHelper> fanetDevices;
 
             /// @brief Helper for handling FANET node mobility.
-            FANETMobilityHelper* mobility;
+            Ptr<FANETMobilityHelper> mobility;
 
             /// @brief Helper for setting up FANET routing protocols.
             Ptr<FANETRoutingHelper> router;

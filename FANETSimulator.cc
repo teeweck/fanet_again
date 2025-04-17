@@ -57,7 +57,7 @@ namespace ns3
 
     FANETSimulator::~FANETSimulator()
     {
-        delete this->mobility;
+        //delete this->mobility;
     }
 
     void FANETSimulator::Setup()
@@ -67,6 +67,7 @@ namespace ns3
         this->router = CreateObject<FANETRoutingHelper>();
         this->ipv4 = CreateObject<FANETAddressHelper>();
         this->appHelper = CreateObject<FANETAppHelper>();
+        this->mobility = CreateObject<FANETMobilityHelper>();
     }
 
     void FANETSimulator::GetNClusters()
@@ -132,7 +133,6 @@ namespace ns3
 
     void FANETSimulator::SetMobility()
     {
-        this->mobility = new FANETMobilityHelper();
         mobility->ApplyMobilityWireless(this->fanet);
     }
 
@@ -269,6 +269,11 @@ namespace ns3
         fanetDevices->SetAttribute("linkWifiChannelPropagationDelay", StringValue(config["fanetDevices"]["linkWifiChannelPropagationDelay"].get<std::string>()));
         fanetDevices->SetAttribute("linkPropagationLossModel", StringValue(config["fanetDevices"]["linkPropagationLossModel"].get<std::string>()));
         fanetDevices->SetAttribute("linkMacType", StringValue(config["fanetDevices"]["linkMacType"].get<std::string>()));
+
+        NS_LOG_UNCOND("Hello");
+        mobility->SetAttribute("centerX", DoubleValue(config["mobility"]["centerX"]));
+        mobility->SetAttribute("centerY", DoubleValue(config["mobility"]["centerY"]));
+        NS_LOG_UNCOND("Hello2");
 
         router->SetAttribute("routingProtocol", EnumValue(routingProtocolMap[config["router"]["routingProtocol"].get<std::string>()]));
         

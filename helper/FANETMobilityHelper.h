@@ -60,6 +60,9 @@ namespace ns3
 
         private:
             MobilityHelper mobility;
+            
+            double m_centerX;
+            double m_centerY;
     };
 }
 
