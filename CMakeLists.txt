@@ -21,6 +21,7 @@ build_lib(
     applications/add-client-server/add-client.cc
     applications/cluster-node-app/cluster-node-app.cc
     applications/gdt-app/gdt-app.cc
+    applications/fanet-byte-tracker.cc
     FANETHeader.cc
     FANETSimulator.cc
   HEADER_FILES
@@ -44,6 +45,7 @@ build_lib(
     applications/add-client-server/add-client.h
     applications/cluster-node-app/cluster-node-app.h
     applications/gdt-app/gdt-app.h
+    applications/fanet-byte-tracker.h
     FANETHeader.h
     FANETSimulator.h
     json.hpp

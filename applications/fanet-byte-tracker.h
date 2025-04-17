@@ -4,35 +4,41 @@
 #include <stdint.h>
 #include <sstream>
 
-
-class BytesSent {
-    public:
-        uint32_t bytes;
-        uint32_t kilobytes;
-        uint32_t megabytes;
-        uint32_t gigabytes;
-
-        BytesSent();
-        ~BytesSent();
-
-        void AddBytes(uint32_t newBytes);
-        std::string GetBytesSentStr() const;
-        BytesSent operator+(const BytesSent& other) const;
-};
-
-
-class FANETByteTracker
+namespace ns3
 {
-    public:
-        static BytesSent PLRBytes;
-        static BytesSent LatencyBytes;
-        static BytesSent RSSIBytes;
-        static BytesSent CongestionBytes;
+    class BytesSent {
+        public:
+            uint32_t bytes;
+            uint32_t kilobytes;
+            uint32_t megabytes;
+            uint32_t gigabytes;
 
-        static BytesSent GetTotalBytesSent();
-        static std::string GetBytesSentStatistic();
-        static double GetPercentage(const BytesSent& categoryBytes);
+            BytesSent();
+            ~BytesSent();
 
-};
+            void AddBytes(uint32_t newBytes);
+            std::string GetBytesSentStr() const;
+            BytesSent operator+(const BytesSent& other) const;
+    };
+
+
+    class FANETByteTracker
+    {
+        public:
+
+            FANETByteTracker();
+            virtual ~FANETByteTracker();
+            static BytesSent PLRBytes;
+            static BytesSent LatencyBytes;
+            static BytesSent RSSIBytes;
+            static BytesSent CongestionBytes;
+
+            static BytesSent GetTotalBytesSent();
+            static std::string GetBytesSentStatistic();
+            static double GetPercentage(const BytesSent& categoryBytes);
+
+    };
+}
+
 
 #endif
