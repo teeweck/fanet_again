@@ -8,6 +8,7 @@ namespace ns3
     NS_LOG_COMPONENT_DEFINE("FANETByteTracker");
 
     BytesSent::BytesSent()
+        : bytes(0), kilobytes(0), megabytes(0), gigabytes(0)
     {
 
     }
@@ -70,6 +71,7 @@ namespace ns3
     BytesSent FANETByteTracker::LatencyBytes;
     BytesSent FANETByteTracker::RSSIBytes;
     BytesSent FANETByteTracker::CongestionBytes;
+
     FANETByteTracker::FANETByteTracker()
     {
 

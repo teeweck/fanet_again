@@ -2,6 +2,8 @@
 #include "ns3/core-module.h"
 #include "ns3/gdt-app.h"
 #include "ns3/cluster-node-app.h"
+#include "ns3/FANETHeader.h"
+
 
 #include <functional>
 
@@ -16,6 +18,19 @@ namespace ns3
             NS_LOG_ERROR("Socket is NULL");
             return -1;
         }
+
+        FANETHeader header;
+        packet->PeekHeader(header);
+        ServiceType service = header.GetService();
+        if (service == PLR)
+            byteTracker.PLRBytes.AddBytes(packet->GetSize());
+        else if (service == LATENCY)
+            byteTracker.LatencyBytes.AddBytes(packet->GetSize());
+        else if (service == RSSI)
+            byteTracker.RSSIBytes.AddBytes(packet->GetSize());
+        else if (service == CONGESTION)
+            byteTracker.CongestionBytes.AddBytes(packet->GetSize());
+
 
         Ptr<Socket> socket = app->GetSocket();
         socket->Connect(InetSocketAddress(destAddr, app->GetPort()));

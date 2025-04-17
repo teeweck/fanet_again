@@ -2,12 +2,14 @@
 #define FANET_COMMUNICATION_H
 
 #include "ns3/fanet-application.h"
+#include "ns3/fanet-byte-tracker.h"
 
 namespace ns3 
 {
     class FANETCommunication
     {
         public:
+            static FANETByteTracker byteTracker;
             static int SendPacket(Ptr<FANETApplication> app, Ptr<Packet> packet, Ipv4Address destAddr);
             static void ReceivePacket(Ptr<FANETApplication> app, Ptr<Socket> socket);
             static bool HasReceivedNetworkBroadcast(Ptr<FANETApplication> app, FANETHeader* header);

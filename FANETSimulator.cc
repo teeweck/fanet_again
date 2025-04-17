@@ -244,6 +244,8 @@ namespace ns3
         Simulator::Stop(Seconds(simDuration));
         Simulator::Run();
         Simulator::Destroy();
+
+        NS_LOG_UNCOND(FANETCommunication::byteTracker.GetBytesSentStatistic());
     }
 
     void FANETSimulator::SetupSimulation(std::string jsonFilePath)
