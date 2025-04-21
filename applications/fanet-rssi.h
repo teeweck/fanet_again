@@ -10,6 +10,11 @@
 
 namespace ns3
 {
+    typedef struct _RSSIData{
+        std::vector<double> rssi;
+        double lastUpdated;
+    } RSSIData;
+
     class FANETApplication;
     class RSSIManager : public Object
     {
@@ -35,7 +40,7 @@ namespace ns3
         private:
             double m_txPower;
             std::vector<double> m_RSSI;
-            std::vector<std::vector<double>> m_RSSIStorage;
+            std::vector<RSSIData> m_networkRSSI;
             Ptr<PropagationLossModel> m_propModel;
             std::vector<uint32_t> m_retryCount;
             std::vector<EventId> m_timeoutEvent;
@@ -46,6 +51,7 @@ namespace ns3
 
             double CalculateRSSI(Ptr<Node> srcNode, Ptr<Node> targetNode);
             void HandleTimeout(Ptr<FANETApplication> app, uint32_t nodeId, Ipv4Address destAddress);
+            void StoreRSSI(uint32_t nodeId, std::vector<double> rssi, double time);
     };
 }
 

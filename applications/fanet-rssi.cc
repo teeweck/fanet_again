@@ -44,7 +44,7 @@ namespace ns3
 
         m_retryCount.assign(nNodes, 0);
         m_timeoutEvent.resize(nNodes);
-        m_RSSIStorage.resize(nNodes);
+        m_networkRSSI.resize(nNodes);
         m_timeout = timeout;
         m_maxRetries = maxRetries;
         m_fanet = fanet;
@@ -122,7 +122,9 @@ namespace ns3
             }
         }
 
-        m_RSSIStorage[header->GetNodeId()] = rssiList;
+        StoreRSSI(header->GetNodeId(), rssiList, Simulator::Now().GetSeconds());
+
+        //m_RSSIStorage[header->GetNodeId()] = rssiList;
 
         if (m_timeoutEvent[header->GetNodeId()].IsRunning())
         {
@@ -136,12 +138,12 @@ namespace ns3
             << " received RSSI from Node " << header->GetNodeId()
             << " : " << rssiString);   
 
-        // for (uint32_t i = 0; i < m_RSSIStorage.size(); ++i)
+        // for (uint32_t i = 0; i < m_networkRSSI.size(); ++i)
         // {
-        //     if (!m_RSSIStorage[i].empty())
+        //     if (!m_networkRSSI[i].rssi.empty())
         //     {
         //         std::ostringstream oss;
-        //         for (double val : m_RSSIStorage[i])
+        //         for (double val : m_networkRSSI[i].rssi)
         //         {
         //             oss << val << " ";
         //         }
@@ -274,6 +276,12 @@ namespace ns3
         {
             NS_LOG_ERROR("Max retries reached for Node " << nodeId << ". Giving up.");
         }
+    }
+
+    void RSSIManager::StoreRSSI(uint32_t nodeId, std::vector<double> rssi, double time)
+    {
+        m_networkRSSI[nodeId].rssi = rssi;
+        m_networkRSSI[nodeId].lastUpdated = time;
     }
 
 }
