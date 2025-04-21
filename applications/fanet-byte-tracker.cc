@@ -71,6 +71,7 @@ namespace ns3
     BytesSent FANETByteTracker::LatencyBytes;
     BytesSent FANETByteTracker::RSSIBytes;
     BytesSent FANETByteTracker::CongestionBytes;
+    uint32_t FANETByteTracker::timeoutCount = 0;
 
     FANETByteTracker::FANETByteTracker()
     {
@@ -129,6 +130,48 @@ namespace ns3
         if (totalBytes == 0) return 0.0;
 
         return (categoryTotal / totalBytes) * 100.0;
+    }
+
+    void FANETByteTracker::AppendStatisticToCSV(uint32_t nClusters, uint32_t nClusterNodes, const std::string& filename)
+    {
+        uint64_t totalPLRBytesSent = PLRBytes.megabytes * 1024 * 1024 + PLRBytes.kilobytes * 1024 + PLRBytes.bytes;
+        uint64_t totalLatencyBytesSent = LatencyBytes.megabytes * 1024 * 1024 + LatencyBytes.kilobytes * 1024 + LatencyBytes.bytes;
+        uint64_t totalRSSIBytesSent = RSSIBytes.megabytes * 1024 * 1024 + RSSIBytes.kilobytes * 1024 + RSSIBytes.bytes;
+        uint64_t totalCongestionBytesSent = CongestionBytes.megabytes * 1024 * 1024 + CongestionBytes.kilobytes * 1024 + CongestionBytes.bytes;
+
+        uint64_t totalBytesSent = totalPLRBytesSent + totalLatencyBytesSent + totalRSSIBytesSent + totalCongestionBytesSent;
+
+        // Check if file exists to decide whether to write headers
+        std::ifstream infile(filename);
+        bool writeHeader = !infile.good();
+        infile.close();
+
+        std::ofstream file(filename, std::ios::app);
+        if (!file.is_open()) {
+            NS_LOG_ERROR("Failed to open CSV file: " << filename);
+            return;
+        }
+
+        if (writeHeader) {
+            file << "nClusters,nClusterNodes,PLR_Bytes,PLR_%,Latency_Bytes,Latency_%,RSSI_Bytes,RSSI_%,Congestion_Bytes,Congestion_%,Timeout_Count,Total_Bytes\n";
+        }
+
+
+        file << nClusters << ","
+            << nClusterNodes << ","
+            << totalPLRBytesSent << ","
+            << GetPercentage(PLRBytes) << ","
+            << totalLatencyBytesSent << ","
+            << GetPercentage(LatencyBytes) << ","
+            << totalRSSIBytesSent << ","
+            << GetPercentage(RSSIBytes) << ","
+            << totalCongestionBytesSent << ","
+            << GetPercentage(CongestionBytes) << ","
+            << timeoutCount << ","
+            << totalBytesSent << "\n";
+
+
+        file.close();
     }
 
 }

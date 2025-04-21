@@ -11,8 +11,6 @@ namespace ns3
 {
     NS_LOG_COMPONENT_DEFINE("FANETCommunication");
 
-    uint32_t ns3::FANETCommunication::timeoutCount = 0;
-
     int FANETCommunication::SendPacket(Ptr<FANETApplication> app, Ptr<Packet> packet, Ipv4Address destAddr)
     {
         if (!app->GetSocket())

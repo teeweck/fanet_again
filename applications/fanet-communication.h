@@ -10,7 +10,6 @@ namespace ns3
     {
         public:
             static FANETByteTracker byteTracker;
-            static uint32_t timeoutCount;
             static int SendPacket(Ptr<FANETApplication> app, Ptr<Packet> packet, Ipv4Address destAddr);
             static void ReceivePacket(Ptr<FANETApplication> app, Ptr<Socket> socket);
             static bool HasReceivedNetworkBroadcast(Ptr<FANETApplication> app, FANETHeader* header);
