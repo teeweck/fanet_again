@@ -216,7 +216,8 @@ namespace ns3
 
         //  this->appHelper->InstallTestP2P(PLR, 0.0, 1, 0, 1, 2, 20, 0.15);
         //  this->appHelper->InstallTestP2P(PLR, 0.0, 1, 0, 1, 1, 20, 0.15);
-        //this->appHelper->InstallTestClusterBroadcast(PLR, 0.0, 1, 0, 20, 0.2);
+        this->appHelper->InstallTestClusterBroadcast(PLR, 0.0, 2, 0, 20, 0.2);
+        this->appHelper->InstallTestClusterBroadcast(PLR, 0.0, 1, 0, 20, 0.2);
         //this->appHelper->InstallTestNetworkBroadcast(PLR, 5.0, 0, 0, 20, 0.5);
         //this->appHelper->InstallTestP2P(LATENCY, 5.0, GDT_CLUSTER, 0, 1, 0);
         //this->appHelper->InstallTestClusterBroadcast(LATENCY, 5.0, 0, 0);

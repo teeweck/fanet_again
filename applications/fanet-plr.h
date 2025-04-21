@@ -7,6 +7,11 @@
 
 namespace ns3
 {
+    typedef struct _PLRData {
+        double plr;
+        double lastUpdated;
+    } PLRData;
+
     class FANETApplication;
     class PLRManager : public Object
     {
@@ -40,12 +45,14 @@ namespace ns3
 
             std::vector<uint32_t> m_retryCount;
             std::vector<EventId> m_timeoutEvent;
+            std::vector<PLRData> m_networkPLR;
 
             double m_timeout;
             uint32_t m_maxRetries;
             Ptr<FANETTopologyHelper> m_fanet;
 
             void HandleTimeout(Ptr<FANETApplication> app, uint32_t nodeId, Ipv4Address destAddress);
+            void StorePLR(uint32_t nodeId, double PLR, double time);
     };
 }
 
