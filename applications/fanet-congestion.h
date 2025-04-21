@@ -9,6 +9,11 @@
 
 namespace ns3
 {
+    typedef struct _CongestionData{
+        bool isCongested;
+        double lastUpdated;
+    } CongestionData;
+
     class FANETApplication;
     class CongestionManager : public Object
     {
@@ -32,6 +37,7 @@ namespace ns3
             bool m_isCongested;
             uint32_t m_congestionTreshold;
             std::vector<bool> m_congestionStatus;
+            std::vector<CongestionData> m_networkCongestionStatus;
 
             std::vector<uint32_t> m_retryCount;
             std::vector<EventId> m_timeoutEvent;
@@ -41,6 +47,7 @@ namespace ns3
             Ptr<FANETTopologyHelper> m_fanet;
 
             void HandleTimeout(Ptr<FANETApplication> app, uint32_t nodeId, Ipv4Address destAddress);
+            void StoreCongestionStatus(uint32_t nodeId, bool congestionStatus, double time);
     }; 
 }
 

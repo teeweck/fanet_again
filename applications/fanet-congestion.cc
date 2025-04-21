@@ -34,7 +34,8 @@ namespace ns3
         m_mac = mac;
         m_isCongested = false;
         m_congestionTreshold = congestionThreshold;
-        m_congestionStatus.assign(nNodes, false);
+        //m_congestionStatus.assign(nNodes, false);
+        m_networkCongestionStatus.resize(nNodes);
 
         m_retryCount.assign(nNodes, 0);
         m_timeoutEvent.resize(nNodes);
@@ -78,7 +79,8 @@ namespace ns3
         bool congestionStatus;
         packet->CopyData((uint8_t*) &congestionStatus, sizeof(bool));
 
-        m_congestionStatus[header->GetNodeId()] = congestionStatus;     
+        //m_congestionStatus[header->GetNodeId()] = congestionStatus;     
+        StoreCongestionStatus(header->GetNodeId(), congestionStatus, Simulator::Now().GetSeconds());
 
         if (m_timeoutEvent[header->GetNodeId()].IsRunning())
         {
@@ -180,5 +182,11 @@ namespace ns3
         {
             NS_LOG_ERROR("Max retries reached for Node " << nodeId << ". Giving up.");
         }
+    }
+
+    void CongestionManager::StoreCongestionStatus(uint32_t nodeId, bool congestionStatus, double time)
+    {
+        m_networkCongestionStatus[nodeId].isCongested = congestionStatus;
+        m_networkCongestionStatus[nodeId].lastUpdated = time;
     }
 }
