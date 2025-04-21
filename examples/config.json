@@ -1,7 +1,7 @@
 {
-  "nClusters": 5,
-  "nClusterNodes": "5",
-  "nNodes": 6,
+  "nClusters": 0,
+  "nClusterNodes": "",
+  "nNodes": 1,
   "cycleDuration": 200,
   "filename": "hello.xml",
   "simulationDuration": 6.5,
@@ -39,8 +39,8 @@
     "timeout": 7,
     "maxRetries": 3,
     "txPower": 20.0,
-    "congestionThreshold" : 10,
-    "plrDataPktToSend" : 20,
-    "plrDataPktInterval" : 0.05
+    "congestionThreshold": 10,
+    "plrDataPktToSend": 20,
+    "plrDataPktInterval": 0.2
   }
 }

@@ -46,4 +46,15 @@ def increment_clusters_and_run(filename):
 
 # Usage
 if __name__ == "__main__":
-    increment_clusters_and_run("/home/ninja/Documents/Internship/tar_files/ns-allinone-3.37/ns-3.37/scratch/config.json")
+
+    config_path = "/home/ninja/Documents/Internship/tar_files/ns-allinone-3.37/ns-3.37/scratch/config.json"
+
+    # Load current cluster count
+    with open(config_path, 'r') as f:
+        config = json.load(f)
+
+    start_clusters = config.get('nClusters', 0)
+    target_clusters = 40
+
+    for i in range(start_clusters, target_clusters):
+        increment_clusters_and_run(config_path)
