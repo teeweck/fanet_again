@@ -26,11 +26,11 @@ int main (int argc, char* argv[]){
         //LogComponentEnable ("FANETTopologyHelper", LOG_LEVEL_INFO);
         //LogComponentEnable ("FANETMobilityHelper", LOG_LEVEL_INFO);
         
-        LogComponentEnable ("FANETDeviceHelper", LOG_LEVEL_INFO);
-        LogComponentDisable("FANETDeviceHelper", LOG_LEVEL_DEBUG);
-        LogComponentEnable("LatencyManager", LOG_LEVEL_INFO);
-        LogComponentEnable("RSSIManager", LOG_LEVEL_INFO);
-        LogComponentEnable("CongestionManager", LOG_LEVEL_INFO);
+        // LogComponentEnable ("FANETDeviceHelper", LOG_LEVEL_INFO);
+        // LogComponentDisable("FANETDeviceHelper", LOG_LEVEL_DEBUG);
+        // LogComponentEnable("LatencyManager", LOG_LEVEL_INFO);
+        // LogComponentEnable("RSSIManager", LOG_LEVEL_INFO);
+        // LogComponentEnable("CongestionManager", LOG_LEVEL_INFO);
         
         //LogComponentEnable ("FANETDeviceHelper", LOG_LEVEL_DEBUG);
         //LogComponentEnable("FANETRoutingHelper", LOG_LEVEL_INFO);

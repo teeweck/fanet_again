@@ -1,7 +1,7 @@
 {
-  "nClusters": 3,
-  "nClusterNodes": "3 3 3",
-  "nNodes": 10,
+  "nClusters": 5,
+  "nClusterNodes": "5",
+  "nNodes": 6,
   "cycleDuration": 200,
   "filename": "hello.xml",
   "simulationDuration": 6.5,
