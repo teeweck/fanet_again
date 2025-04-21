@@ -36,6 +36,7 @@ namespace ns3
             std::vector<uint32_t> m_receivedPacketsPLR;
             std::vector<uint32_t> m_lostPacketsPLR;
             std::vector<uint32_t> m_packetsSentPLR;
+            std::vector<std::set<uint32_t>> m_seqNumRcv;
 
             std::vector<uint32_t> m_retryCount;
             std::vector<EventId> m_timeoutEvent;

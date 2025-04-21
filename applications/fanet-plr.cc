@@ -39,6 +39,7 @@ namespace ns3
         m_receivedPacketsPLR.assign(nNodes, 0);
         m_lostPacketsPLR.assign(nNodes, 0);
         m_packetsSentPLR.assign(nNodes, 0);
+        m_seqNumRcv.resize(nNodes);
 
         m_retryCount.assign(nNodes, 0);
         m_timeoutEvent.resize(nNodes);
@@ -69,15 +70,26 @@ namespace ns3
             m_lostPacketsPLR[nodeId] += (seqNum - m_expectedSeqPLR[nodeId]);
             m_receivedPacketsPLR[nodeId]++;
             m_expectedSeqPLR[nodeId] = seqNum + 1;
+            m_seqNumRcv[nodeId].insert(seqNum);
         } 
         // handling for incorrect sequence of plr packets e.g. receive seq 2->3->4->1
         //if this occured, it means that the other node has scheduled a new PLR test
         else 
         {
-            NS_LOG_INFO("New PLR test detected. Resetting counters.");
-            m_lostPacketsPLR[nodeId] = seqNum == 0 ? 0 : seqNum;  //reset and account for the packets that could have been lost at the start of new test
-            m_receivedPacketsPLR[nodeId] = 1;  // Start counting received packets
-            m_expectedSeqPLR[nodeId] = seqNum + 1;
+            if (m_seqNumRcv[nodeId].count(seqNum) == 0)
+            {
+                m_lostPacketsPLR[nodeId]--;
+                m_receivedPacketsPLR[nodeId]++;
+                m_seqNumRcv[nodeId].insert(seqNum);
+                NS_LOG_UNCOND("At time " << Simulator::Now().GetSeconds() << "s. Node " << app->GetNode()->GetId() << " received out of order seq no. " << seqNum << " from Node " << nodeId);
+            }
+            else
+            {
+                NS_LOG_INFO("At time " << Simulator::Now().GetSeconds() << "s. New PLR test detected for Node " << nodeId << ". Resetting counters.");
+                m_lostPacketsPLR[nodeId] = seqNum == 0 ? 0 : seqNum;  //reset and account for the packets that could have been lost at the start of new test
+                m_receivedPacketsPLR[nodeId] = 1;  // Start counting received packets
+                m_expectedSeqPLR[nodeId] = seqNum + 1;
+            }
         }
         
 
