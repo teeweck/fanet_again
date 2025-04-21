@@ -248,6 +248,7 @@ namespace ns3
         Simulator::Destroy();
 
         NS_LOG_UNCOND(FANETCommunication::byteTracker.GetBytesSentStatistic());
+        NS_LOG_UNCOND("Timeout count: " << FANETCommunication::timeoutCount);
     }
 
     void FANETSimulator::SetupSimulation(std::string jsonFilePath)
@@ -274,10 +275,8 @@ namespace ns3
         fanetDevices->SetAttribute("linkPropagationLossModel", StringValue(config["fanetDevices"]["linkPropagationLossModel"].get<std::string>()));
         fanetDevices->SetAttribute("linkMacType", StringValue(config["fanetDevices"]["linkMacType"].get<std::string>()));
 
-        NS_LOG_UNCOND("Hello");
         mobility->SetAttribute("centerX", DoubleValue(config["mobility"]["centerX"]));
         mobility->SetAttribute("centerY", DoubleValue(config["mobility"]["centerY"]));
-        NS_LOG_UNCOND("Hello2");
 
         router->SetAttribute("routingProtocol", EnumValue(routingProtocolMap[config["router"]["routingProtocol"].get<std::string>()]));
         

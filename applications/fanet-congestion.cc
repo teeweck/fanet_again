@@ -177,6 +177,7 @@ namespace ns3
                         << ". Retrying (" << m_retryCount[nodeId] << "/" << m_maxRetries << ")...");
 
             SendRequest(app, nodeId, destAddress);
+            FANETCommunication::timeoutCount++;
         }
         else
         {
