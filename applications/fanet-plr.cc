@@ -85,10 +85,11 @@ namespace ns3
             }
             else
             {
-                NS_LOG_INFO("At time " << Simulator::Now().GetSeconds() << "s. New PLR test detected for Node " << nodeId << ". Resetting counters.");
+                NS_LOG_INFO("At time " << Simulator::Now().GetSeconds() << "s. Node " << app->GetNode()->GetId() << " dectected new PLR test from Node " << nodeId << ". Resetting counters.");
                 m_lostPacketsPLR[nodeId] = seqNum == 0 ? 0 : seqNum;  //reset and account for the packets that could have been lost at the start of new test
                 m_receivedPacketsPLR[nodeId] = 1;  // Start counting received packets
                 m_expectedSeqPLR[nodeId] = seqNum + 1;
+                m_seqNumRcv[nodeId].clear();
             }
         }
         
