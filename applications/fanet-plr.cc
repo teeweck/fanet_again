@@ -210,10 +210,21 @@ namespace ns3
             Ptr<Packet> packet = Create<Packet>((uint8_t*) &m_sequenceNumberPLR[nodeId], sizeof(uint32_t));
             packet->AddHeader(header);
             
-            FANETCommunication::SendPacket(app, packet, destAddress);
-            NS_LOG_INFO("At time " << Simulator::Now().GetSeconds() << "s, Node " 
-                << app->GetNode()->GetId() << " sent PLR packet to destination (Seq No. = " 
-                << m_sequenceNumberPLR[nodeId] << ") Node " << nodeId);
+            int bytesSent = FANETCommunication::SendPacket(app, packet, destAddress);
+
+            if (bytesSent > 0)
+            {
+                NS_LOG_INFO("At time " << Simulator::Now().GetSeconds() << "s, Node " 
+                    << app->GetNode()->GetId() << " sent PLR packet to destination (Seq No. = " 
+                    << m_sequenceNumberPLR[nodeId] << ") Node " << nodeId);
+            }
+            else 
+            {
+                NS_LOG_INFO("At time " << Simulator::Now().GetSeconds() << "s, Node " 
+                    << app->GetNode()->GetId() << " failed to send PLR packet to destination (Seq No. = " 
+                    << m_sequenceNumberPLR[nodeId] << ") Node " << nodeId);
+            }
+
 
             if (destAddress.IsBroadcast())
             {
