@@ -279,6 +279,8 @@ namespace ns3
         fanetDevices->SetAttribute("linkWifiChannelPropagationDelay", StringValue(config["fanetDevices"]["linkWifiChannelPropagationDelay"].get<std::string>()));
         fanetDevices->SetAttribute("linkPropagationLossModel", StringValue(config["fanetDevices"]["linkPropagationLossModel"].get<std::string>()));
         fanetDevices->SetAttribute("linkMacType", StringValue(config["fanetDevices"]["linkMacType"].get<std::string>()));
+        fanetDevices->SetAttribute("txPowerStart", DoubleValue(config["fanetDevices"]["txPowerStart"]));
+        fanetDevices->SetAttribute("txPowerEnd", DoubleValue(config["fanetDevices"]["txPowerEnd"]));
 
         mobility->SetAttribute("centerX", DoubleValue(config["mobility"]["centerX"]));
         mobility->SetAttribute("centerY", DoubleValue(config["mobility"]["centerY"]));

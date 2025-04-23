@@ -85,7 +85,17 @@ namespace ns3
                                 "Seconds before checking if there is a need to change the cluster head",
                                 DoubleValue(5.0),
                                 MakeDoubleAccessor(&FANETDeviceHelper::m_CHUpdateInterval),
-                                MakeDoubleChecker<double>());              
+                                MakeDoubleChecker<double>())       
+                .AddAttribute(  "txPowerStart",
+                                "Minimum transmission power (in dBm) used by the WiFi PHY layer. This sets the lower bound of the possible transmit power range.",
+                                DoubleValue(20.0),
+                                MakeDoubleAccessor(&FANETDeviceHelper::m_txPowerStart),
+                                MakeDoubleChecker<double>()) 
+                .AddAttribute(  "txPowerEnd",
+                                "Maximum transmission power (in dBm) used by the WiFi PHY layer. This sets the upper bound of the possible transmit power range.",
+                                DoubleValue(20.0),
+                                MakeDoubleAccessor(&FANETDeviceHelper::m_txPowerEnd),
+                                MakeDoubleChecker<double>());        
         return tid;
     }
 
@@ -162,6 +172,10 @@ namespace ns3
             // Setup the PHY layer for this cluster with the unique channel
             YansWifiPhyHelper wifiPhyCluster;
             wifiPhyCluster.SetChannel(wifiChannelCM.Create());
+
+            // TODO: Change this to be able to be manually set by user
+            wifiPhyCluster.Set("TxPowerStart", DoubleValue(m_txPowerStart));
+            wifiPhyCluster.Set("TxPowerEnd", DoubleValue(m_txPowerEnd));
 
             // Configure SSID for the cluster
             std::ostringstream ssidStream;

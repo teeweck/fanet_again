@@ -1,10 +1,10 @@
 {
-  "nClusters": 0,
-  "nClusterNodes": "",
-  "nNodes": 1,
+  "nClusters": 3,
+  "nClusterNodes": "2 2 2",
+  "nNodes": 7,
   "cycleDuration": 200,
   "filename": "hello.xml",
-  "simulationDuration": 6.5,
+  "simulationDuration": 6.9,
   "appData": {
     "gdtPort": 8080,
     "clusterPort": 8080,
@@ -20,7 +20,9 @@
     "linkWifiStandard": "WIFI_STANDARD_80211b",
     "linkWifiChannelPropagationDelay": "ns3::ConstantSpeedPropagationDelayModel",
     "linkPropagationLossModel": "ns3::FriisPropagationLossModel",
-    "linkMacType": "ns3::TdmaWifiMac"
+    "linkMacType": "ns3::TdmaWifiMac",
+    "txPowerStart": 20.0,
+    "txPowerEnd": 20.0
   },
   "mobility": {
     "centerX": 300.0,

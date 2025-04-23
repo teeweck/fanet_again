@@ -22,6 +22,8 @@ namespace ns3
     private:
 
         double m_CHUpdateInterval;
+        double m_txPowerStart;
+        double m_txPowerEnd;
 
         WifiStandard clusterWifiStandard = WIFI_STANDARD_80211b; /**< WiFi standard used for clusters. */
         std::string clusterWifiChannelPropagationDelay; /**< Propagation delay model for cluster WiFi channels. */
