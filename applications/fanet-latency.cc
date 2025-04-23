@@ -196,6 +196,7 @@ namespace ns3
 
             SendRequest(app, nodeId, destAddress);
             FANETByteTracker::timeoutCount++;
+            NS_LOG_UNCOND(FANETByteTracker::timeoutCount);
         }
         else
         {

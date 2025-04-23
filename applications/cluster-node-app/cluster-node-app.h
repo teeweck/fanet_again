@@ -11,6 +11,12 @@
 
 namespace ns3
 {
+
+    typedef struct _ContactableNodesInfo {
+        uint32_t nodeId;
+        Ipv4Address addr;
+    } ContactableNodesInfo;
+
     class ClusterNodeApp : public FANETApplication
     {
         /**
@@ -33,7 +39,7 @@ namespace ns3
              * @param port The port number used for communication
              * @param clusterIndex The index of the cluster
              */
-            void SetUp(Ipv4Address gdtIp, uint16_t port, uint32_t clusterIndex, Ipv4Address clusterBaseIP);
+            void SetUp(Ipv4Address gdtIp, NodeContainer clusterNodes, Ipv4InterfaceContainer clusterInterfaces, uint16_t port, uint32_t clusterIndex, Ipv4Address clusterBaseIP);
 
             /// @brief Enable NS_LOG_INFO for this component
             void EnableInfoLog() override;
@@ -53,6 +59,8 @@ namespace ns3
             /// @brief Getter method to get the common GDT interface IP
             Ipv4Address GetGdtIp();
 
+            void PrintAddressBook();
+
         private:
 
             /// @brief Flag indication if the node is a cluster head
@@ -69,6 +77,8 @@ namespace ns3
 
             /// @brief Common GDT IP that all nodes in the network can send to
             Ipv4Address m_gdtIp;
+
+            std::vector<ContactableNodesInfo> m_addressBook;
 
             /// @brief Starts the application
             virtual void StartApplication() override;

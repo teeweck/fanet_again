@@ -137,7 +137,7 @@ namespace ns3
                 InstallApplication<ClusterNodeApp>(
                     m_fanet->clusters[i].Get(j), 0.0, simDuration,
                     [this, i](Ptr<ClusterNodeApp> app) {
-                        app->SetUp(m_ipv4->GDTInterface.GetAddress(0), m_clusterPort, i, m_ipv4->GetClusterBaseIP(i));
+                        app->SetUp(m_ipv4->GDTInterface.GetAddress(0), m_fanet->clusters[i], m_ipv4->clustersInterfaces[i], m_clusterPort, i, m_ipv4->GetClusterBaseIP(i));
                         //app->EnableInfoLog();
                         app->packetProcessor->SetAttribute("pktProcDelay", UintegerValue(m_pktProcDelay));
                         app->packetProcessor->SetAttribute("pktSendDelay", UintegerValue(m_pktSendDelay));

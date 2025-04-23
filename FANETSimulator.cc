@@ -237,6 +237,7 @@ namespace ns3
         // Ptr<FANETApplication> app2 = DynamicCast<FANETApplication>(node->GetApplication(0));
         // app2->netStatManager->StartNetStat(7.0);
 
+
         this->SetUpNetAnim();
 
         this->fanetDevices->AssignClusterHeads(this->fanet, this->ipv4, this->anim);
@@ -250,7 +251,9 @@ namespace ns3
         // NS_LOG_UNCOND(FANETCommunication::byteTracker.GetBytesSentStatistic());
         // NS_LOG_UNCOND("Timeout count: " << FANETCommunication::byteTracker.timeoutCount);
 
-        FANETCommunication::byteTracker.AppendStatisticToCSV(nClusters, nClusterNodes[0], "stats.csv");
+
+
+        //FANETCommunication::byteTracker.AppendStatisticToCSV(nClusters, nClusterNodes[0], "incrementClusterNodes.csv");
     }
 
     void FANETSimulator::SetupSimulation(std::string jsonFilePath)

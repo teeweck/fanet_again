@@ -21,13 +21,20 @@ namespace ns3
         }
     }
 
-    void ClusterNodeApp::SetUp(Ipv4Address gdtIp, uint16_t port, uint32_t clusterIndex, Ipv4Address clusterBaseIP)
+    void ClusterNodeApp::SetUp(Ipv4Address gdtIp, NodeContainer clusterNodes, Ipv4InterfaceContainer clusterInterfaces, uint16_t port, uint32_t clusterIndex, Ipv4Address clusterBaseIP)
     {
         m_destAddr = gdtIp;
         m_gdtIp = gdtIp;
         m_port = port;
         m_clusterIndex = clusterIndex;
         m_clusterBaseIP = clusterBaseIP;
+
+        m_addressBook.push_back(ContactableNodesInfo{ .nodeId = 0, .addr = gdtIp });
+        for (uint32_t i = 0; i < clusterNodes.GetN(); i++)
+        {
+            if (GetNode()->GetId() == clusterNodes.Get(i)->GetId()) continue;
+            m_addressBook.push_back(ContactableNodesInfo{ .nodeId = clusterNodes.Get(i)->GetId(), .addr = clusterInterfaces.GetAddress(i) });
+        }
 
         chPromoManager.Setup(gdtIp);
     }
@@ -88,4 +95,17 @@ namespace ns3
     Ipv4Address ClusterNodeApp::GetClusterBroadcastIP() { return Ipv4Address( m_clusterBaseIP.Get() | 0x000000FF); }
 
     Ipv4Address ClusterNodeApp::GetGdtIp() { return m_gdtIp; }
+
+    void ClusterNodeApp::PrintAddressBook()
+    {
+        std::cout << "========== Node " << GetNode()->GetId()
+                << " Address Book ==============" << std::endl;
+
+        for (size_t i = 0; i < m_addressBook.size(); i++)
+        {
+            std::cout << i << ") " << m_addressBook[i].nodeId << " : " << m_addressBook[i].addr << std::endl;
+        }
+
+        std::cout << "=============================================" << std::endl;
+    }
 }
