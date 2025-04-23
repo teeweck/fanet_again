@@ -4,13 +4,10 @@
 #include "ns3/internet-module.h"
 #include "ns3/FANETHeader.h"
 #include "ns3/FANETTopologyHelper.h"
+#include "ns3/fanet-network-statistic-info.h"
 
 namespace ns3
 {
-    typedef struct _PLRData {
-        double plr;
-        double lastUpdated;
-    } PLRData;
 
     class FANETApplication;
     class PLRManager : public Object

@@ -6,14 +6,10 @@
 #include "ns3/FANETHeader.h"
 #include "ns3/fanet-packet-processor.h"
 #include "ns3/FANETTopologyHelper.h"
+#include "ns3/fanet-network-statistic-info.h"
 
 namespace ns3
 {
-    typedef struct _CongestionData{
-        bool isCongested;
-        double lastUpdated;
-    } CongestionData;
-
     class FANETApplication;
     class CongestionManager : public Object
     {

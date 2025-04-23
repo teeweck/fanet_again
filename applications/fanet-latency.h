@@ -4,15 +4,11 @@
 #include "ns3/FANETHeader.h"
 #include "ns3/internet-module.h"
 #include "ns3/FANETTopologyHelper.h"
-
+#include "ns3/fanet-network-statistic-info.h"
 
 namespace ns3
 {
-    typedef struct _RTTData 
-    {
-        double RTT;
-        double lastUpdated;
-    } RTTData;
+
     class FANETApplication;
     class LatencyManager : public Object
     {
