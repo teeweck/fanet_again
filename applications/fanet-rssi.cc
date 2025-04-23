@@ -6,6 +6,7 @@
 #include "ns3/fanet-communication.h"
 #include "ns3/fanet-network-statistic.h"  
 #include "ns3/FANETAddressHelper.h"
+#include "ns3/FANETHeader.h"
 
 
 #include <sstream>   
@@ -13,7 +14,46 @@
 
 namespace ns3
 {
+
+static void RSSITraceForwarder(Ptr<RSSIManager> rssiManager, 
+                                Ptr<const Packet> packet, 
+                                uint16_t channelFreqMhz,
+                                WifiTxVector txVector, 
+                                MpduInfo aMpdu,
+                                SignalNoiseDbm signalNoise,
+                                uint16_t snapshot) // Added missing argument
+{
+    double rssi = signalNoise.signal;
+    Ptr<Node> receiverNode = rssiManager->GetObject<Node>();
+    uint32_t receiverId = receiverNode->GetId();
+
+    WifiMacHeader hdr;
+    Ptr<Packet> copy = packet->Copy();  // Make a copy to parse header
+    if (copy->PeekHeader(hdr)) {
+        Mac48Address sender = hdr.GetAddr2();  // Addr2 is the transmitter
+        NS_LOG_UNCOND("Node " << receiverId << " Received packet from: " << sender << " with RSSI: " << rssi);
+        // Forward it to your manager
+        //rssiManager->LogMeasuredRSSI(rssi, Simulator::Now().GetSeconds(), sender);
+    }
+}
+
+
     NS_LOG_COMPONENT_DEFINE("RSSIManager");
+
+void RSSIManager::SetupTrace(Ptr<FANETApplication> app)
+{
+    Ptr<NetDevice> dev = app->GetNode()->GetDevice(0);
+    Ptr<WifiNetDevice> wifiDev = DynamicCast<WifiNetDevice>(dev);
+    if (wifiDev)
+    {
+        Ptr<WifiPhy> phy = wifiDev->GetPhy();
+        // Use MakeCallback with the correct signature for the callback
+        phy->TraceConnectWithoutContext("MonitorSnifferRx",
+            MakeBoundCallback(&RSSITraceForwarder, this)); // Use member function reference
+    }
+}
+
+
 
     TypeId RSSIManager::GetTypeId()
     {

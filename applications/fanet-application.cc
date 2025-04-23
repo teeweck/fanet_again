@@ -67,6 +67,7 @@ namespace ns3
             m_socket->SetAllowBroadcast(true);
             m_socket->SetRecvCallback(MakeCallback(&FANETApplication::HandleRead, this));
             m_socket->SetAttribute("RcvBufSize", UintegerValue(65536));
+            netStatManager->m_rssiManager->SetupTrace(this);
         }
 
         Application::DoInitialize();

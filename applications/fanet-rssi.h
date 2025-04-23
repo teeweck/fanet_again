@@ -7,19 +7,17 @@
 #include "ns3/propagation-loss-model.h"
 #include "ns3/FANETTopologyHelper.h"
 #include "ns3/event-id.h"
+#include "ns3/fanet-network-statistic-info.h"
 
 namespace ns3
 {
-    typedef struct _RSSIData{
-        std::vector<double> rssi;
-        double lastUpdated;
-    } RSSIData;
-
     class FANETApplication;
     class RSSIManager : public Object
-    {
+    { 
         public:
             static TypeId GetTypeId();
+
+            void SetupTrace(Ptr<FANETApplication> app);
             RSSIManager();
             virtual ~RSSIManager();
             void Setup(double txPower, uint32_t nNodes, Ptr<FANETTopologyHelper> fanet, double timeout, uint32_t maxRetries);
