@@ -91,6 +91,11 @@ namespace ns3
 
     void NetworkStatisticManager::Setup(Ptr<Node> node, Ptr<FANETTopologyHelper> fanet)
     {
+        node->AggregateObject(m_rssiManager);
+        node->AggregateObject(m_congestionManager);
+        node->AggregateObject(m_plrManager);
+        node->AggregateObject(m_latencyManager);
+        
         m_plrManager->Setup(m_nNodes, fanet, m_timeout, m_maxRetries);
         m_latencyManager->Setup(m_nNodes, fanet, m_timeout, m_maxRetries);
         m_rssiManager->Setup(m_txPower, m_nNodes, fanet, m_timeout, m_maxRetries);
