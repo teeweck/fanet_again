@@ -7,7 +7,7 @@
 #include "ns3/fanet-network-statistic.h"  
 #include "ns3/FANETAddressHelper.h"
 #include "ns3/FANETHeader.h"
-
+#include "ns3/FANETDeviceHelper.h"
 
 #include <sstream>   
 #include <iomanip>   
@@ -27,14 +27,30 @@ namespace ns3
         Ptr<Node> receiverNode = rssiManager->GetObject<Node>();
         uint32_t receiverId = receiverNode->GetId();
 
+        
+
         WifiMacHeader hdr;
         Ptr<Packet> copy = packet->Copy();  // Make a copy to parse header
+
+
+
         if (copy->PeekHeader(hdr)) {
+            if (hdr.IsAck() || hdr.IsCts() || hdr.IsRts()) {
+            // Ignore control frames
+            return;
+        }
+
             Mac48Address sender = hdr.GetAddr2();  // Addr2 is the transmitter
-            NS_LOG_UNCOND("At time " << Simulator::Now().GetSeconds() <<", Node " << receiverId << " Received packet from: " << sender << " with RSSI: " << rssi);
+            int nodeId = FANETDeviceHelper::GetNodeIdFromMac(sender);
+
+            if (receiverId == 6)
+                NS_LOG_UNCOND("At time " << Simulator::Now().GetSeconds() <<", Node " << receiverId << " Received packet from: " << FANETDeviceHelper::GetNodeIdFromMac(sender) << " with RSSI: " << rssi);
+             
+            //
             // Forward it to your manager
             //rssiManager->LogMeasuredRSSI(rssi, Simulator::Now().GetSeconds(), sender);
         }
+
     }
 
 
@@ -42,15 +58,21 @@ namespace ns3
 
     void RSSIManager::SetupTrace(Ptr<FANETApplication> app)
     {
-        Ptr<NetDevice> dev = app->GetNode()->GetDevice(0);
-        Ptr<WifiNetDevice> wifiDev = DynamicCast<WifiNetDevice>(dev);
-        if (wifiDev)
+
+        Ptr<Node> node = app->GetNode();
+        for (uint32_t i = 0; i < node->GetNDevices(); i++)
         {
-            Ptr<WifiPhy> phy = wifiDev->GetPhy();
-            // Use MakeCallback with the correct signature for the callback
-            phy->TraceConnectWithoutContext("MonitorSnifferRx",
-                MakeBoundCallback(&RSSITraceForwarder, this)); // Use member function reference
+            Ptr<NetDevice> dev = app->GetNode()->GetDevice(i);
+            Ptr<WifiNetDevice> wifiDev = DynamicCast<WifiNetDevice>(dev);
+            if (wifiDev)
+            {
+                Ptr<WifiPhy> phy = wifiDev->GetPhy();
+                // Use MakeCallback with the correct signature for the callback
+                phy->TraceConnectWithoutContext("MonitorSnifferRx",
+                    MakeBoundCallback(&RSSITraceForwarder, this)); // Use member function reference
+            }
         }
+
     }
 
 
@@ -95,7 +117,7 @@ namespace ns3
         return m_RSSI[nodeId];
     }
 
-    std::vector<double> RSSIManager::GetAllRSSI()
+    std::vector<double> RSSIManager::GetAllRSSI() 
     {
         return m_RSSI;
     }
@@ -112,6 +134,11 @@ namespace ns3
         {
             Simulator::Schedule(Seconds(interval), &RSSIManager::UpdateRSSI, this, targetNode, nodes, interval, isRecursive);
         }
+    }
+
+    void RSSIManager::UpdateRSSIV2(uint32_t nodeId, double rssi, double time)
+    {
+
     }
 
     void RSSIManager::HandleRequest(Ptr<FANETApplication> app, FANETHeader* header, Ptr<Packet> packet, Address from)

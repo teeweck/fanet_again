@@ -25,6 +25,7 @@ namespace ns3
             double GetRSSI(uint32_t nodeId);
             std::vector<double> GetAllRSSI();
             void UpdateRSSI(Ptr<Node> targetNode, NodeContainer nodes, double interval = 0, bool isRecursive = false);
+            void UpdateRSSIV2(uint32_t nodeId, double rssi, double time);
 
             void HandleRequest(Ptr<FANETApplication> app, FANETHeader* header, Ptr<Packet> packet, Address from);
             void HandleResponse(Ptr<FANETApplication> app, FANETHeader* header, Ptr<Packet> packet, Address from);
