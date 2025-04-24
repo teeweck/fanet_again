@@ -142,6 +142,8 @@ namespace ns3
         this->fanetDevices->SetupClustersWifi(this->fanet->clusters);
         this->fanetDevices->SetUpLinksWifi(this->fanet);
         this->fanetDevices->AssignTdmaSlots(this->fanet->allNodes, MilliSeconds(this->cycleDuration));
+
+        FANETDeviceHelper::MapMacToNodeId(this->fanet->allNodes);
     }
 
     void FANETSimulator::SetRoutingProtocol()
@@ -214,7 +216,7 @@ namespace ns3
 
         this->appHelper->InstallRSSIUpdate(0.0, 5.0);
 
-        //  this->appHelper->InstallTestP2P(PLR, 0.0, 1, 0, 1, 2, 20, 0.15);
+        this->appHelper->InstallTestP2P(PLR, 0.0, 2, 0, 1, 2, 20, 0.15);
         //  this->appHelper->InstallTestP2P(PLR, 0.0, 1, 0, 1, 1, 20, 0.15);
         // this->appHelper->InstallTestClusterBroadcast(PLR, 0.0, 2, 0, 20, 0.2);
         // this->appHelper->InstallTestClusterBroadcast(PLR, 0.0, 1, 0, 20, 0.2);
@@ -237,12 +239,16 @@ namespace ns3
         // Ptr<FANETApplication> app2 = DynamicCast<FANETApplication>(node->GetApplication(0));
         // app2->netStatManager->StartNetStat(7.0);
 
+        //FANETDeviceHelper::PrintMacAddresses(fanet->GDTNode.Get(0));
+
 
         this->SetUpNetAnim();
 
         this->fanetDevices->AssignClusterHeads(this->fanet, this->ipv4, this->anim);
 
         this->anim->AnimateFANET(this->fanet);
+
+        //FANETDeviceHelper::PrintMacToNodeIdMap();
 
         Simulator::Stop(Seconds(simDuration));
         Simulator::Run();
