@@ -14,6 +14,9 @@
 
 namespace ns3 
 {
+
+    extern std::map<Mac48Address, uint32_t> g_macToNodeId;
+
     /**
      * @class FANETDeviceHelper
      * @brief Helper class for setting up FANET network devices.
@@ -112,6 +115,14 @@ namespace ns3
          * @param status New status of the node.
          */
         void NotifyCHStatusChange(Ptr<Node> node, std::string status);
+
+        static void MapMacToNodeId(NodeContainer allNodes);
+
+        static int GetNodeIdFromMac(Mac48Address mac);
+
+        static void PrintMacAddresses(Ptr<Node> node);
+
+        static void PrintMacToNodeIdMap();
     }; 
 }
 

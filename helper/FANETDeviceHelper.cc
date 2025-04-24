@@ -2,10 +2,13 @@
 #include "ns3/core-module.h"
 #include "ns3/FANETMobilityHelper.h"
 #include "ns3/FANETHeader.h"
+#include <iostream>
 
 namespace ns3
 {
     NS_LOG_COMPONENT_DEFINE("FANETDeviceHelper");
+
+    std::map<Mac48Address, uint32_t> g_macToNodeId;
 
     TypeId FANETDeviceHelper::GetTypeId()
     {
@@ -431,5 +434,56 @@ namespace ns3
 
         //NS_LOG_DEBUG("Node " << node->GetId() <<" notifying application of CH status change");
     }
+
+    void FANETDeviceHelper::MapMacToNodeId(NodeContainer allNodes)
+    {
+        for (uint32_t i = 0; i < allNodes.GetN(); i++)
+        {
+            Ptr<Node> node = allNodes.Get(i);
+            for (uint32_t j = 0; j < node->GetNDevices(); j++)
+            {
+                Ptr<NetDevice> device = node->GetDevice(j);
+                Ptr<WifiNetDevice> wifiDev = DynamicCast<WifiNetDevice>(device);
+                if (wifiDev)
+                {
+                    auto result = g_macToNodeId.insert({wifiDev->GetMac()->GetAddress(), node->GetId()});
+                    if(!result.second)
+                        NS_LOG_WARN("MAC address " << wifiDev->GetMac()->GetAddress() << " already mapped to Node ID " << result.first->second);
+                }
+            }
+        }
+    }
+
+    int FANETDeviceHelper::GetNodeIdFromMac (Mac48Address mac)
+    {
+        auto it = g_macToNodeId.find(mac);
+        if (it != g_macToNodeId.end()) {
+            return it->second;  // This is the node ID
+        } else {
+            NS_LOG_WARN("MAC address not found in g_macToNodeId!");
+            return -1;  // or some invalid value
+        }
+    }
+
+    void FANETDeviceHelper::PrintMacAddresses(Ptr<Node> node) { 
+        for (uint32_t i = 0; i < node->GetNDevices(); ++i) {
+            Ptr<NetDevice> device = node->GetDevice(i);
+            Ptr<WifiNetDevice> wifiDev = DynamicCast<WifiNetDevice>(device);
+            if (wifiDev) {
+                Mac48Address mac = wifiDev->GetMac()->GetAddress();
+                std::cout << "Device " << i << " on Node " << node->GetId()
+                        << " has MAC address: " << mac << std::endl;
+            }
+        }
+    }
+
+    void FANETDeviceHelper::PrintMacToNodeIdMap()
+    {
+        for (const auto& entry : g_macToNodeId)
+        {
+            std::cout << "Mac Address: " << entry.first << ", Node ID: " << entry.second << std::endl;
+        }
+    }
 }
+
 
