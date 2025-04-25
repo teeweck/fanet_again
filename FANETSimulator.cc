@@ -214,9 +214,9 @@ namespace ns3
         //this->appHelper->InstallRSSITestClusterBroadcast(5.0, 1, 0);
         //this->appHelper->InstallRSSITestNetworkBroadcast(5.0, GDT_CLUSTER, 0);
 
-        this->appHelper->InstallRSSIUpdate(0.0, 5.0);
+        //this->appHelper->InstallRSSIUpdate(0.0, 5.0);
 
-        this->appHelper->InstallTestP2P(PLR, 0.0, 2, 0, 1, 2, 20, 0.15);
+        //this->appHelper->InstallTestP2P(PLR, 0.0, GDT_CLUSTER, 0, 1, 2, 20, 0.15);
         //  this->appHelper->InstallTestP2P(PLR, 0.0, 1, 0, 1, 1, 20, 0.15);
         // this->appHelper->InstallTestClusterBroadcast(PLR, 0.0, 2, 0, 20, 0.2);
         // this->appHelper->InstallTestClusterBroadcast(PLR, 0.0, 1, 0, 20, 0.2);
@@ -249,6 +249,13 @@ namespace ns3
         this->anim->AnimateFANET(this->fanet);
 
         //FANETDeviceHelper::PrintMacToNodeIdMap();
+
+        for (uint32_t i = 0; i < fanet->allNodes.GetN(); i++)
+        {
+            Ptr<FANETApplication> app = DynamicCast<FANETApplication>(fanet->allNodes.Get(i)->GetApplication(0));
+            Simulator::Schedule(Seconds(6.4), &NetworkStatisticInfo::PrintRSSI, app->netStatManager->m_networkStatisticInfo);
+
+        }
 
         Simulator::Stop(Seconds(simDuration));
         Simulator::Run();
@@ -310,5 +317,21 @@ namespace ns3
         appHelper->SetAttribute("nNodes", UintegerValue(config["nNodes"]));
         appHelper->SetAttribute("plrDataPktToSend", UintegerValue(config["networkStatistics"]["plrDataPktToSend"]));
         appHelper->SetAttribute("plrDataPktInterval", DoubleValue(config["networkStatistics"]["plrDataPktInterval"]));
+    }
+}
+
+void PrintAllRSSI(const NodeContainer& nodes)
+{
+    for (uint32_t i = 0; i < nodes.GetN(); i++)
+    {
+        Ptr<FANETApplication> app = DynamicCast<FANETApplication>(nodes.Get(i)->GetApplication(0));
+        if (app && app->netStatManager && app->netStatManager->m_networkStatisticInfo)
+        {
+            app->netStatManager->m_networkStatisticInfo->PrintRSSI();
+        }
+        else
+        {
+            std::cout << "Null pointer at Node " << nodes.Get(i)->GetId() << std::endl;
+        }
     }
 }
