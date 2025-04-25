@@ -60,8 +60,8 @@ namespace ns3
             // "Speed", StringValue("ns3::UniformRandomVariable[Min=0.0|Max=200.0]"));
             // mobility.Install(fanet.clusters[1]);
         mobility.SetPositionAllocator("ns3::RandomRectanglePositionAllocator", 
-            "X", StringValue("ns3::UniformRandomVariable[Min=" + std::to_string(xCenter - 200.0) + "|Max=" + std::to_string(xCenter + 200.0) + "]"),
-            "Y", StringValue("ns3::UniformRandomVariable[Min=" + std::to_string(yCenter - 200.0) + "|Max=" + std::to_string(yCenter + 200.0) + "]"));
+            "X", StringValue("ns3::UniformRandomVariable[Min=" + std::to_string(xCenter - 100.0) + "|Max=" + std::to_string(xCenter + 100.0) + "]"),
+            "Y", StringValue("ns3::UniformRandomVariable[Min=" + std::to_string(yCenter - 100.0) + "|Max=" + std::to_string(yCenter + 100.0) + "]"));
 
         // Set the Mobility Model with larger bounds for Random Walk
         mobility.SetMobilityModel("ns3::RandomWalk2dMobilityModel", 
