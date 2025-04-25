@@ -1,9 +1,11 @@
 #include "fanet-network-statistic-info.h"
+#include "fanet-application.h"
 
 namespace ns3
 {
     NetworkStatisticInfo::NetworkStatisticInfo()
     {
+        //Simulator::Schedule(Seconds(6.4), &NetworkStatisticInfo::PrintRSSI, this);
 
     }
 
@@ -95,6 +97,24 @@ namespace ns3
     const std::map<uint32_t, CongestionData>& NetworkStatisticInfo::GetNetworkCongestionStatus(uint32_t nodeId) const
     {
         return m_networkCongestionStatus.at(nodeId);
+    }
+
+    void NetworkStatisticInfo::PrintRSSI()
+    {
+        
+        Ptr<Node> node = GetObject<Node>();
+
+        std::cout << "======== Node " << node->GetId() << " ==========" << std::endl;
+        for (const auto& entry : m_RSSI)
+        {
+            uint32_t nodeId = entry.first;
+            const RSSIData& data = entry.second;
+
+            std::cout << "NodeId: " << nodeId
+                      << "  RSSI: " << data.rssi
+                      << "  Last Updated: " << data.lastUpdated << std::endl;
+        }
+
     }
 
 }

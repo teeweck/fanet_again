@@ -2,6 +2,7 @@
 #define FANET_NETWORK_STATISTIC_INFO_H
 
 #include "ns3/core-module.h"
+#include "ns3/node.h"
 
 namespace ns3
 {
@@ -53,6 +54,8 @@ namespace ns3
             const std::map<uint32_t, PLRData>& GetNetworkTxPLR(uint32_t nodeId) const;
             const std::map<uint32_t, RTTData>& GetNetworkLatency(uint32_t nodeId) const;
             const std::map<uint32_t, CongestionData>& GetNetworkCongestionStatus(uint32_t nodeId) const;
+
+            void PrintRSSI();
         
         private:
             // Maps for nodes to store the Network Statistics they have gathered from their neighbours
