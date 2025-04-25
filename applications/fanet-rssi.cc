@@ -8,6 +8,7 @@
 #include "ns3/FANETAddressHelper.h"
 #include "ns3/FANETHeader.h"
 #include "ns3/FANETDeviceHelper.h"
+#include "ns3/fanet-network-statistic-info.h"
 
 #include <sstream>   
 #include <iomanip>   
@@ -21,7 +22,7 @@ namespace ns3
                                     WifiTxVector txVector, 
                                     MpduInfo aMpdu,
                                     SignalNoiseDbm signalNoise,
-                                    uint16_t snapshot) // Added missing argument
+                                    uint16_t snapshot) 
     {
         double rssi = signalNoise.signal;
         Ptr<Node> receiverNode = rssiManager->GetObject<Node>();
@@ -30,7 +31,7 @@ namespace ns3
         
 
         WifiMacHeader hdr;
-        Ptr<Packet> copy = packet->Copy();  // Make a copy to parse header
+        Ptr<Packet> copy = packet->Copy();
 
 
 
@@ -40,15 +41,17 @@ namespace ns3
             return;
         }
 
-            Mac48Address sender = hdr.GetAddr2();  // Addr2 is the transmitter
+            Mac48Address sender = hdr.GetAddr2(); 
             int nodeId = FANETDeviceHelper::GetNodeIdFromMac(sender);
 
-            if (receiverId == 6)
-                NS_LOG_UNCOND("At time " << Simulator::Now().GetSeconds() <<", Node " << receiverId << " Received packet from: " << FANETDeviceHelper::GetNodeIdFromMac(sender) << " with RSSI: " << rssi);
+            //NS_LOG_INFO("At time " << Simulator::Now().GetSeconds() <<", Node " << receiverId << " Received packet from: " << nodeId << " with RSSI: " << rssi);
              
             //
             // Forward it to your manager
             //rssiManager->LogMeasuredRSSI(rssi, Simulator::Now().GetSeconds(), sender);
+
+            Ptr<NetworkStatisticInfo> netStatInfo = receiverNode->GetObject<NetworkStatisticInfo>();
+            netStatInfo->StoreRSSI(nodeId, rssi, Simulator::Now().GetSeconds());
         }
 
     }
@@ -189,7 +192,7 @@ namespace ns3
             }
         }
 
-        StoreRSSI(header->GetNodeId(), rssiList, Simulator::Now().GetSeconds());
+        //StoreRSSI(header->GetNodeId(), rssiList, Simulator::Now().GetSeconds());
 
         //m_RSSIStorage[header->GetNodeId()] = rssiList;
 
@@ -346,10 +349,10 @@ namespace ns3
         }
     }
 
-    void RSSIManager::StoreRSSI(uint32_t nodeId, std::vector<double> rssi, double time)
-    {
-        m_networkRSSI[nodeId].rssi = rssi;
-        m_networkRSSI[nodeId].lastUpdated = time;
-    }
+    // void RSSIManager::StoreRSSI(uint32_t nodeId, std::vector<double> rssi, double time)
+    // {
+    //     m_networkRSSI[nodeId].rssi = rssi;
+    //     m_networkRSSI[nodeId].lastUpdated = time;
+    // }
 
 }
