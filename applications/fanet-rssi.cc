@@ -104,44 +104,13 @@ namespace ns3
     void RSSIManager::Setup(double txPower, uint32_t nNodes, Ptr<FANETTopologyHelper> fanet, double timeout, uint32_t maxRetries)
     {
         m_txPower = txPower;
-        m_RSSI.assign(nNodes, -1000);
         m_propModel = CreateObject<FriisPropagationLossModel>();
 
         m_retryCount.assign(nNodes, 0);
         m_timeoutEvent.resize(nNodes);
-        m_networkRSSI.resize(nNodes);
         m_timeout = timeout;
         m_maxRetries = maxRetries;
         m_fanet = fanet;
-    }
-
-    double RSSIManager::GetRSSI(uint32_t nodeId)
-    {
-        return m_RSSI[nodeId];
-    }
-
-    std::vector<double> RSSIManager::GetAllRSSI() 
-    {
-        return m_RSSI;
-    }
-
-    void RSSIManager::UpdateRSSI(Ptr<Node> targetNode, NodeContainer nodes, double interval, bool isRecursive)
-    {
-        Ptr<FANETApplication> targetApp = DynamicCast<FANETApplication>(targetNode->GetApplication(0));
-        for (uint32_t i = 0; i < nodes.GetN(); i++)
-        {
-            targetApp->netStatManager->m_rssiManager->m_RSSI[i] = targetNode->GetId() == nodes.Get(i)->GetId() ? 0.0 : CalculateRSSI(targetNode, nodes.Get(i));
-        }
-
-        if (isRecursive)
-        {
-            Simulator::Schedule(Seconds(interval), &RSSIManager::UpdateRSSI, this, targetNode, nodes, interval, isRecursive);
-        }
-    }
-
-    void RSSIManager::UpdateRSSIV2(uint32_t nodeId, double rssi, double time)
-    {
-
     }
 
     void RSSIManager::HandleRequest(Ptr<FANETApplication> app, FANETHeader* header, Ptr<Packet> packet, Address from)
@@ -313,12 +282,6 @@ namespace ns3
         
         return sentBytes;
     }
-
-    void RSSIManager::ScheduleRSSIUpdate(Ptr<FANETApplication> app, NodeContainer nodes, double startTime, double interval, bool isRecursive)
-    {
-        Ptr<Node> targetNode = app->GetNode();
-        Simulator::Schedule(Seconds(startTime), &RSSIManager::UpdateRSSI, this, targetNode, nodes, interval, isRecursive);
-    }
     
     void RSSIManager::StartTest(Ptr<FANETApplication> app, double startTime, uint32_t nodeId, Ipv4Address destAddress)
     {
@@ -348,11 +311,4 @@ namespace ns3
             NS_LOG_ERROR("Max retries reached for Node " << nodeId << ". Giving up.");
         }
     }
-
-    // void RSSIManager::StoreRSSI(uint32_t nodeId, std::vector<double> rssi, double time)
-    // {
-    //     m_networkRSSI[nodeId].rssi = rssi;
-    //     m_networkRSSI[nodeId].lastUpdated = time;
-    // }
-
 }
