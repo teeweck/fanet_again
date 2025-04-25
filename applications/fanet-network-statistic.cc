@@ -81,7 +81,7 @@ namespace ns3
         m_latencyManager = CreateObject<LatencyManager>();
         m_rssiManager = CreateObject<RSSIManager>();
         m_congestionManager = CreateObject<CongestionManager>();
-
+        m_networkStatisticInfo = CreateObject<NetworkStatisticInfo>();
     }
 
     NetworkStatisticManager::~NetworkStatisticManager()
@@ -95,6 +95,7 @@ namespace ns3
         node->AggregateObject(m_congestionManager);
         node->AggregateObject(m_plrManager);
         node->AggregateObject(m_latencyManager);
+        node->AggregateObject(m_networkStatisticInfo);
         
         m_plrManager->Setup(m_nNodes, fanet, m_timeout, m_maxRetries);
         m_latencyManager->Setup(m_nNodes, fanet, m_timeout, m_maxRetries);
