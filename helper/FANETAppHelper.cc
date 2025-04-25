@@ -279,7 +279,7 @@ namespace ns3
         for (uint32_t i = 0; i < m_fanet->allNodes.GetN(); i++)
         {
             Ptr<FANETApplication> app = DynamicCast<FANETApplication>(m_fanet->allNodes.Get(i)->GetApplication(0));
-            app->netStatManager->m_rssiManager->UpdateRSSI(m_fanet->allNodes.Get(i), m_fanet->allNodes, interval, true);
+            //app->netStatManager->m_rssiManager->UpdateRSSI(m_fanet->allNodes.Get(i), m_fanet->allNodes, interval, true);
         }
     }
 

@@ -149,17 +149,17 @@ namespace ns3
 
 
         // Parse the string into individual RSSI values
-        std::vector<double> rssiList;
-        std::istringstream ss(rssiString);
-        std::string rssiValue;
-        while (std::getline(ss, rssiValue, ' ')) {
-            try {
-                // Convert each space-separated value to double
-                rssiList.push_back(std::stod(rssiValue));
-            } catch (const std::invalid_argument& e) {
-                NS_LOG_WARN("Invalid RSSI value received: " << rssiValue);
-            }
-        }
+        // std::vector<double> rssiList;
+        // std::istringstream ss(rssiString);
+        // std::string rssiValue;
+        // while (std::getline(ss, rssiValue, ' ')) {
+        //     try {
+        //         // Convert each space-separated value to double
+        //         rssiList.push_back(std::stod(rssiValue));
+        //     } catch (const std::invalid_argument& e) {
+        //         NS_LOG_WARN("Invalid RSSI value received: " << rssiValue);
+        //     }
+        // }
 
         //StoreRSSI(header->GetNodeId(), rssiList, Simulator::Now().GetSeconds());
 
@@ -257,17 +257,11 @@ namespace ns3
         // Get RSSI data and convert to a space-separated string with 3 decimal places
         std::ostringstream oss;
         oss << std::fixed << std::setprecision(3); // Ensure 3 decimal places
-
-        for (size_t i = 0; i < m_RSSI.size(); ++i) {
-            oss << m_RSSI[i];
-            if (i != m_RSSI.size() - 1) {
-                oss << " ";  // Add space between values
-            }
-        }
-        std::string rssiString = oss.str();
+        Ptr<NetworkStatisticInfo> netStatInfo = app->netStatManager->m_networkStatisticInfo;
+        std::string rssiStr = netStatInfo->GetRSSIJsonStr();
 
         // Create a packet from the RSSI string
-        Ptr<Packet> packet = Create<Packet>((uint8_t*)rssiString.c_str(), rssiString.size());
+        Ptr<Packet> packet = Create<Packet>(reinterpret_cast<const uint8_t*>(rssiStr.data()),  rssiStr.size());
         packet->AddHeader(header);
 
         // Send the packet using FANETCommunication

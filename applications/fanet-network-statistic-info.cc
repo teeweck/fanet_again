@@ -1,5 +1,6 @@
 #include "fanet-network-statistic-info.h"
 #include "fanet-application.h"
+#include "ns3/json.hpp"
 
 namespace ns3
 {
@@ -36,7 +37,7 @@ namespace ns3
 
     void NetworkStatisticInfo::StoreRxPLR(uint32_t nodeId, double plr, double time)
     {
-        m_rxData[nodeId] = PLRData{ .plr = plr, .lastUpdated = time};
+        m_rxPLR[nodeId] = PLRData{ .plr = plr, .lastUpdated = time};
     }
 
     void NetworkStatisticInfo::StoreLatency(uint32_t nodeId, double latency, double time)
@@ -61,7 +62,7 @@ namespace ns3
 
     PLRData NetworkStatisticInfo::GetRxPLR(uint32_t nodeId)
     {
-        return m_rxData.at(nodeId);
+        return m_rxPLR.at(nodeId);
     }
 
     RTTData NetworkStatisticInfo::GetLatency(uint32_t nodeId)
@@ -72,6 +73,31 @@ namespace ns3
     CongestionData NetworkStatisticInfo::GetCongestionSatus(uint32_t nodeId)
     {
         return m_congestionStatus.at(nodeId);
+    }
+    
+    const std::map<uint32_t, RSSIData>& NetworkStatisticInfo::GetRSSI() const
+    {
+        return m_RSSI; 
+    }
+
+    const std::map<uint32_t, PLRData>& NetworkStatisticInfo::GetRxPLR() const
+    {
+        return m_rxPLR;
+    }
+
+    const std::map<uint32_t, PLRData>& NetworkStatisticInfo::GetTxPLR() const
+    {
+        return m_txPLR;
+    }
+
+    const std::map<uint32_t, RTTData>& NetworkStatisticInfo::GetLatency() const
+    {
+        return m_latency;
+    }
+
+    const std::map<uint32_t, CongestionData>& NetworkStatisticInfo::GetCongestionStatus() const
+    {
+        return m_congestionStatus;
     }
 
     const std::map<uint32_t, RSSIData>& NetworkStatisticInfo::GetNetworkRSSI(uint32_t nodeId) const
@@ -116,5 +142,83 @@ namespace ns3
         }
 
     }
+
+    json NetworkStatisticInfo::GetRSSIJson() const {
+        json j;
+        for (const auto& [nodeId, data] : m_RSSI) {
+            j[std::to_string(nodeId)] = data;
+        }
+        return j;
+    }
+
+    json NetworkStatisticInfo::GetTxPLRJson() const {
+        json j;
+        for (const auto& [nodeId, data] : m_txPLR) {
+            j[std::to_string(nodeId)] = data;
+        }
+        return j;
+    }
+
+    json NetworkStatisticInfo::GetRxPLRJson() const {
+        json j;
+        for (const auto& [nodeId, data] : m_rxPLR) {
+            j[std::to_string(nodeId)] = data;
+        }
+        return j;
+    }
+
+    json NetworkStatisticInfo::GetLatencyJson() const {
+        json j;
+        for (const auto& [nodeId, data] : m_latency) {
+            j[std::to_string(nodeId)] = data;
+        }
+        return j;
+    }
+
+    json NetworkStatisticInfo::GetCongestionJson() const {
+        json j;
+        for (const auto& [nodeId, data] : m_congestionStatus) {
+            j[std::to_string(nodeId)] = data;
+        }
+        return j;
+    }
+
+
+    void to_json(json& j, const ns3::RSSIData& d) {
+        j = json{{"rssi", d.rssi}, {"lastUpdated", d.lastUpdated}};
+    }
+
+    void to_json(json& j, const ns3::PLRData& d) {
+        j = json{{"plr", d.plr}, {"lastUpdated", d.lastUpdated}};
+    }
+
+    void to_json(json& j, const ns3::RTTData& d) {
+        j = json{{"RTT", d.RTT}, {"lastUpdated", d.lastUpdated}};
+    }
+
+    void to_json(json& j, const ns3::CongestionData& d) {
+        j = json{{"isCongested", d.isCongested}, {"lastUpdated", d.lastUpdated}};
+    }
+    
+    std::string NetworkStatisticInfo::GetRSSIJsonStr() const {
+        return GetRSSIJson().dump();
+    }
+
+    std::string NetworkStatisticInfo::GetTxPLRJsonStr() const {
+        return GetTxPLRJson().dump();
+    }
+
+    std::string NetworkStatisticInfo::GetRxPLRJsonStr() const {
+        return GetRxPLRJson().dump();
+    }
+
+    std::string NetworkStatisticInfo::GetLatencyJsonStr() const {
+        return GetLatencyJson().dump();
+    }
+
+    std::string NetworkStatisticInfo::GetCongestionJsonStr() const {
+        return GetCongestionJson().dump();
+    }
+
 
 }

@@ -3,9 +3,12 @@
 
 #include "ns3/core-module.h"
 #include "ns3/node.h"
+#include "ns3/json.hpp"
 
 namespace ns3
 {
+    using json = nlohmann::json;
+
     typedef struct _CongestionData{
         bool isCongested;
         double lastUpdated;
@@ -49,11 +52,33 @@ namespace ns3
             RTTData GetLatency(uint32_t nodeId);
             CongestionData GetCongestionSatus(uint32_t nodeId);
 
+            const std::map<uint32_t, RSSIData>& GetRSSI() const;
+            const std::map<uint32_t, PLRData>& GetRxPLR() const;
+            const std::map<uint32_t, PLRData>& GetTxPLR() const;
+            const std::map<uint32_t, RTTData>& GetLatency() const;
+            const std::map<uint32_t, CongestionData>& GetCongestionStatus() const;
+
             const std::map<uint32_t, RSSIData>& GetNetworkRSSI(uint32_t nodeId) const;
             const std::map<uint32_t, PLRData>& GetNetworkRxPLR(uint32_t nodeId) const;
             const std::map<uint32_t, PLRData>& GetNetworkTxPLR(uint32_t nodeId) const;
             const std::map<uint32_t, RTTData>& GetNetworkLatency(uint32_t nodeId) const;
             const std::map<uint32_t, CongestionData>& GetNetworkCongestionStatus(uint32_t nodeId) const;
+
+            json GetRSSIJson() const;
+            json GetTxPLRJson() const;
+            json GetRxPLRJson() const;
+            json GetLatencyJson() const;
+            json GetCongestionJson() const;
+
+            std::string GetRSSIJsonStr() const;
+            std::string GetTxPLRJsonStr() const ;
+
+            std::string GetRxPLRJsonStr() const ;
+            std::string GetLatencyJsonStr() const ;
+
+            std::string GetCongestionJsonStr() const ;
+
+
 
             void PrintRSSI();
         
@@ -61,7 +86,7 @@ namespace ns3
             // Maps for nodes to store the Network Statistics they have gathered from their neighbours
             std::map<uint32_t, RSSIData> m_RSSI;
             std::map<uint32_t, PLRData> m_txPLR;
-            std::map<uint32_t, PLRData> m_rxData;
+            std::map<uint32_t, PLRData> m_rxPLR;
             std::map<uint32_t, RTTData> m_latency;
             std::map<uint32_t, CongestionData> m_congestionStatus;
 
