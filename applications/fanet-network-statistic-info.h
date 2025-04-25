@@ -22,7 +22,7 @@ namespace ns3
     } PLRData;
 
     typedef struct _RSSIData{
-        std::vector<double> rssi;
+        double rssi;
         double lastUpdated;
     } RSSIData;
 
@@ -30,21 +30,42 @@ namespace ns3
     class NetStatInfo
     {
         public:
-            void SetRSSI(uint32_t nodeId, const std::map<uint32_t, RSSIData>& rssi);
-            void SetPLR(uint32_t nodeId, double plr);
-            void SetLatency(uint32_t nodeId, double latency);
-            void SetCongestionStatus(uint32_t nodeId, bool isCongested);
 
-            const std::map<uint32_t, double>& GetRSSI(uint32_t nodeId) const;
-            double GetPLR(uint32_t nodeId);
-            double GetLatency(uint32_t nodeId);
-            bool GetCongestionStatus(uint32_t nodeId);
+            NetStatInfo();
+            virtual ~NetStatInfo();
+
+            void StoreRSSI(uint32_t nodeId, double rssi, double time);
+            void StoreTxPLR(uint32_t nodeId, double plr, double time);
+            void StoreRxPLR(uint32_t nodeId, double latency, double time);
+            void StoreLatency(uint32_t nodeId, double latency, double time);
+            void StoreCongestionStatus(uint32_t nodeId, bool isCongested, double time);
+
+            RSSIData GetRSSI(uint32_t nodeId);
+            PLRData GetTxPLR(uint32_t nodeId);
+            PLRData GetRxPLR(uint32_t nodeId);
+            RTTData GetLatency(uint32_t nodeId);
+            CongestionData GetCongestionSatus(uint32_t nodeId);
+
+            const std::map<uint32_t, RSSIData>& GetNetworkRSSI(uint32_t nodeId) const;
+            const std::map<uint32_t, PLRData>& GetNetworkRxPLR(uint32_t nodeId) const;
+            const std::map<uint32_t, PLRData>& GetNetworkTxPLR(uint32_t nodeId) const;
+            const std::map<uint32_t, RTTData>& GetNetworkLatency(uint32_t nodeId) const;
+            const std::map<uint32_t, CongestionData>& GetNetworkCongestionStatus(uint32_t nodeId) const;
         
         private:
+            // Maps for nodes to store the Network Statistics they have gathered from their neighbours
+            std::map<uint32_t, RSSIData> m_RSSI;
+            std::map<uint32_t, PLRData> m_txPLR;
+            std::map<uint32_t, PLRData> m_rxData;
+            std::map<uint32_t, RTTData> m_latency;
+            std::map<uint32_t, CongestionData> m_congestionStatus;
+
+            // Maps for Cluster Heads/GDT to store all the NetStat information of many nodes
             std::map<uint32_t, std::map<uint32_t, RSSIData>> m_networkRSSI;
-            std::map<uint32_t, PLRData> m_networkPLR;
-            std::map<uint32_t, RTTData> m_networkLatency;
-            std::map<uint32_t, CongestionData> m_networkCongestionStatus;
+            std::map<uint32_t, std::map<uint32_t, PLRData>> m_networkTxPLR;
+            std::map<uint32_t, std::map<uint32_t, PLRData>> m_networkRxPLR;
+            std::map<uint32_t, std::map<uint32_t, RTTData>> m_networkLatency;
+            std::map<uint32_t, std::map<uint32_t, CongestionData>> m_networkCongestionStatus;
     };
 }
 
