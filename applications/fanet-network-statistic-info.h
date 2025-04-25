@@ -27,12 +27,14 @@ namespace ns3
     } RSSIData;
 
 
-    class NetStatInfo
+    class NetStatInfo : public Object
     {
         public:
 
             NetStatInfo();
             virtual ~NetStatInfo();
+
+            static TypeId GetTypeId();
 
             void StoreRSSI(uint32_t nodeId, double rssi, double time);
             void StoreTxPLR(uint32_t nodeId, double plr, double time);

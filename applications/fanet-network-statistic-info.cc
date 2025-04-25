@@ -12,6 +12,16 @@ namespace ns3
 
     }
 
+    TypeId NetStatInfo::GetTypeId()
+    {
+        static TypeId tid = 
+            TypeId("NetStatInfo")
+            .SetParent<ns3::Object>()
+            .AddConstructor<NetStatInfo>();
+
+        return tid;
+    }
+
     void NetStatInfo::StoreRSSI(uint32_t nodeId, double rssi, double time)
     {
         m_RSSI[nodeId] = RSSIData{ .rssi = rssi, .lastUpdated = time};
