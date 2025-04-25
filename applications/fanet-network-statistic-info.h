@@ -27,12 +27,12 @@ namespace ns3
     } RSSIData;
 
 
-    class NetStatInfo : public Object
+    class NetworkStatisticInfo : public Object
     {
         public:
 
-            NetStatInfo();
-            virtual ~NetStatInfo();
+            NetworkStatisticInfo();
+            virtual ~NetworkStatisticInfo();
 
             static TypeId GetTypeId();
 
