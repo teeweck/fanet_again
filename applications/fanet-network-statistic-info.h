@@ -10,26 +10,35 @@ namespace ns3
     using json = nlohmann::json;
 
     typedef struct _CongestionData{
-        bool isCongested;
-        double lastUpdated;
+        bool isCongested = false;
+        double lastUpdated = 0.0;
     } CongestionData;
 
     typedef struct _RTTData 
     {
-        double RTT;
-        double lastUpdated;
+        double RTT = 9999;
+        double lastUpdated = 0.0;
     } RTTData;
 
     typedef struct _PLRData {
-        double plr;
-        double lastUpdated;
+        double plr = 100;
+        double lastUpdated = 0.0;
     } PLRData;
 
     typedef struct _RSSIData{
-        double rssi;
-        double lastUpdated;
+        double rssi = -9999;
+        double lastUpdated = 0;
     } RSSIData;
 
+    void to_json(nlohmann::json& j, const ns3::RSSIData& d);
+    void to_json(nlohmann::json& j, const ns3::PLRData& d);
+    void to_json(nlohmann::json& j, const ns3::RTTData& d);
+    void to_json(nlohmann::json& j, const ns3::CongestionData& d);
+
+    void to_json(nlohmann::json& j, const std::map<uint32_t, ns3::RSSIData>& m);
+    void to_json(nlohmann::json& j, const std::map<uint32_t, ns3::PLRData>& m);
+    void to_json(nlohmann::json& j, const std::map<uint32_t, ns3::RTTData>& m);
+    void to_json(nlohmann::json& j, const std::map<uint32_t, ns3::CongestionData>& m);
 
     class NetworkStatisticInfo : public Object
     {
@@ -95,7 +104,8 @@ namespace ns3
             std::map<uint32_t, std::map<uint32_t, PLRData>> m_networkTxPLR;
             std::map<uint32_t, std::map<uint32_t, PLRData>> m_networkRxPLR;
             std::map<uint32_t, std::map<uint32_t, RTTData>> m_networkLatency;
-            std::map<uint32_t, std::map<uint32_t, CongestionData>> m_networkCongestionStatus;
+            std::map<uint32_t, std::map<uint32_t , CongestionData>> m_networkCongestionStatus;
+
     };
 }
 

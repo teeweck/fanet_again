@@ -144,43 +144,23 @@ namespace ns3
     }
 
     json NetworkStatisticInfo::GetRSSIJson() const {
-        json j;
-        for (const auto& [nodeId, data] : m_RSSI) {
-            j[std::to_string(nodeId)] = data;
-        }
-        return j;
+        return json(m_RSSI);
     }
 
     json NetworkStatisticInfo::GetTxPLRJson() const {
-        json j;
-        for (const auto& [nodeId, data] : m_txPLR) {
-            j[std::to_string(nodeId)] = data;
-        }
-        return j;
+        return json(m_txPLR);
     }
 
     json NetworkStatisticInfo::GetRxPLRJson() const {
-        json j;
-        for (const auto& [nodeId, data] : m_rxPLR) {
-            j[std::to_string(nodeId)] = data;
-        }
-        return j;
+        return json(m_rxPLR);
     }
 
     json NetworkStatisticInfo::GetLatencyJson() const {
-        json j;
-        for (const auto& [nodeId, data] : m_latency) {
-            j[std::to_string(nodeId)] = data;
-        }
-        return j;
+        return json(m_latency);
     }
 
     json NetworkStatisticInfo::GetCongestionJson() const {
-        json j;
-        for (const auto& [nodeId, data] : m_congestionStatus) {
-            j[std::to_string(nodeId)] = data;
-        }
-        return j;
+        return json(m_congestionStatus);
     }
 
 
@@ -199,6 +179,35 @@ namespace ns3
     void to_json(json& j, const ns3::CongestionData& d) {
         j = json{{"isCongested", d.isCongested}, {"lastUpdated", d.lastUpdated}};
     }
+
+    void to_json(json& j, const std::map<uint32_t, ns3::RSSIData>& m) {
+        j = json::object();
+        for (const auto& [key, value] : m) {
+            j[std::to_string(key)] = json(value);
+        }
+    }
+
+    void to_json(json& j, const std::map<uint32_t, ns3::PLRData>& m) {
+        j = json::object();
+        for (const auto& [key, value] : m) {
+            j[std::to_string(key)] = json(value);
+        }
+    }
+
+    void to_json(json& j, const std::map<uint32_t, ns3::RTTData>& m) {
+        j = json::object();
+        for (const auto& [key, value] : m) {
+            j[std::to_string(key)] = json(value);
+        }
+    }
+
+    void to_json(json& j, const std::map<uint32_t, ns3::CongestionData>& m) {
+        j = json::object();
+        for (const auto& [key, value] : m) {
+            j[std::to_string(key)] = json(value);
+        }
+    }
+
     
     std::string NetworkStatisticInfo::GetRSSIJsonStr() const {
         return GetRSSIJson().dump();

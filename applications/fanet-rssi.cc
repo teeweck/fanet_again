@@ -259,7 +259,6 @@ namespace ns3
         oss << std::fixed << std::setprecision(3); // Ensure 3 decimal places
         Ptr<NetworkStatisticInfo> netStatInfo = app->netStatManager->m_networkStatisticInfo;
         std::string rssiStr = netStatInfo->GetRSSIJsonStr();
-
         // Create a packet from the RSSI string
         Ptr<Packet> packet = Create<Packet>(reinterpret_cast<const uint8_t*>(rssiStr.data()),  rssiStr.size());
         packet->AddHeader(header);

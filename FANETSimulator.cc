@@ -225,7 +225,7 @@ namespace ns3
         //this->appHelper->InstallTestClusterBroadcast(LATENCY, 5.0, 0, 0);
         //this->appHelper->InstallTestNetworkBroadcast(LATENCY, 5.0, GDT_CLUSTER, 0);
         //this->appHelper->InstallTestP2P(RSSI, 5.0, GDT_CLUSTER, 0, 1, 0);
-        //this->appHelper->InstallTestClusterBroadcast(RSSI, 5.0, 0, 0);
+        this->appHelper->InstallTestClusterBroadcast(RSSI, 5.0, 0, 0);
         //this->appHelper->InstallTestNetworkBroadcast(RSSI, 5.0, GDT_CLUSTER, 0);
         //this->appHelper->InstallTestP2P(CONGESTION, 5.0, GDT_CLUSTER, 0, 1, 0);
         //this->appHelper->InstallTestClusterBroadcast(CONGESTION, 5.0, 0, 0);
@@ -250,12 +250,12 @@ namespace ns3
 
         //FANETDeviceHelper::PrintMacToNodeIdMap();
 
-        for (uint32_t i = 0; i < fanet->allNodes.GetN(); i++)
-        {
-            Ptr<FANETApplication> app = DynamicCast<FANETApplication>(fanet->allNodes.Get(i)->GetApplication(0));
-            Simulator::Schedule(Seconds(6.4), &NetworkStatisticInfo::PrintRSSI, app->netStatManager->m_networkStatisticInfo);
+        // for (uint32_t i = 0; i < fanet->allNodes.GetN(); i++)
+        // {
+        //     Ptr<FANETApplication> app = DynamicCast<FANETApplication>(fanet->allNodes.Get(i)->GetApplication(0));
+        //     Simulator::Schedule(Seconds(6.4), &NetworkStatisticInfo::PrintRSSI, app->netStatManager->m_networkStatisticInfo);
 
-        }
+        // }
 
         Simulator::Stop(Seconds(simDuration));
         Simulator::Run();
