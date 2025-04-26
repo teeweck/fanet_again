@@ -147,6 +147,18 @@ namespace ns3
         rssiString.resize(packetSize);  // Resize string to match the packet size
         packet->CopyData(reinterpret_cast<uint8_t*>(&rssiString[0]), packetSize);
 
+        json parsed = json::parse(rssiString);
+
+        // Store the received RSSI values obtained from the sender node in the apporiate index
+        std::map<uint32_t, RSSIData> nodeRSSI;
+        for (const auto& [nodeIdStr, rssiData] : parsed.items())
+        {
+            uint32_t nodeId = static_cast<uint32_t>(std::stoul(nodeIdStr));
+            nodeRSSI[nodeId] = RSSIData{.rssi = rssiData["rssi"], .lastUpdated = rssiData["lastUpdated"]};
+        }
+
+        app->netStatManager->m_networkStatisticInfo->StoreNetworkRSSI(header->GetNodeId(), nodeRSSI);
+
 
         // Parse the string into individual RSSI values
         // std::vector<double> rssiList;
@@ -174,8 +186,9 @@ namespace ns3
         // Log the received RSSI values
         NS_LOG_INFO("At time " << Simulator::Now().GetSeconds() 
             << "s, Node " << app->GetNode()->GetId() 
-            << " received RSSI from Node " << header->GetNodeId()
-            << " : " << rssiString);   
+            << " received RSSI from Node " << header->GetNodeId());
+    
+   
 
         // for (uint32_t i = 0; i < m_networkRSSI.size(); ++i)
         // {

@@ -250,12 +250,12 @@ namespace ns3
 
         //FANETDeviceHelper::PrintMacToNodeIdMap();
 
-        // for (uint32_t i = 0; i < fanet->allNodes.GetN(); i++)
-        // {
-        //     Ptr<FANETApplication> app = DynamicCast<FANETApplication>(fanet->allNodes.Get(i)->GetApplication(0));
-        //     Simulator::Schedule(Seconds(6.4), &NetworkStatisticInfo::PrintRSSI, app->netStatManager->m_networkStatisticInfo);
+        for (uint32_t i = 0; i < fanet->allNodes.GetN(); i++)
+        {
+            Ptr<FANETApplication> app = DynamicCast<FANETApplication>(fanet->allNodes.Get(i)->GetApplication(0));
+            Simulator::Schedule(Seconds(6.4), &NetworkStatisticInfo::PrintNetworkRSSI, app->netStatManager->m_networkStatisticInfo);
 
-        // }
+        }
 
         Simulator::Stop(Seconds(simDuration));
         Simulator::Run();
