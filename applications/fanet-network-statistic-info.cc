@@ -50,6 +50,31 @@ namespace ns3
         m_congestionStatus[nodeId] = CongestionData {.isCongested = isCongested, .lastUpdated = time };
     }
 
+    void NetworkStatisticInfo::StoreNetworkRSSI(uint32_t nodeId, std::map<uint32_t, RSSIData> nodeRSSI)
+    {
+        m_networkRSSI[nodeId] = nodeRSSI;
+    }
+
+    void NetworkStatisticInfo::StoreNetworkTxPLR(uint32_t nodeId, std::map<uint32_t, PLRData> nodeTxPLR)
+    {
+        m_networkTxPLR[nodeId] = nodeTxPLR;
+    }
+
+    void NetworkStatisticInfo::StoreNetworkRxPLR(uint32_t nodeId, std::map<uint32_t, PLRData> nodeRxPLR)
+    {
+        m_networkRxPLR[nodeId] = nodeRxPLR;
+    }
+
+    void NetworkStatisticInfo::StoreNetworkLatency(uint32_t nodeId, std::map<uint32_t, RTTData> nodeLatency)
+    {
+        m_networkLatency[nodeId] = nodeLatency;
+    }
+
+    void NetworkStatisticInfo::StoreNetworkCongestionStatus(uint32_t nodeId, std::map<uint32_t, CongestionData> nodeCongestionStatus)
+    {
+        m_networkCongestionStatus[nodeId] = nodeCongestionStatus;
+    }
+
     RSSIData NetworkStatisticInfo::GetRSSI(uint32_t nodeId)
     {
         return m_RSSI.at(nodeId);
@@ -140,7 +165,21 @@ namespace ns3
                       << "  RSSI: " << data.rssi
                       << "  Last Updated: " << data.lastUpdated << std::endl;
         }
+    }
 
+    void NetworkStatisticInfo::PrintNetworkRSSI()
+    {
+        for (const auto& [nodeId, rssiMap] : m_networkRSSI)
+        {
+            std::cout << "Node ID: " << nodeId << std::endl;
+            for (const auto& [targetNodeId, rssiData] : rssiMap)
+            {
+                std::cout << "  -> Target Node ID: " << targetNodeId
+                        << ", RSSI: " << rssiData.rssi
+                        << ", Last Updated: " << rssiData.lastUpdated
+                        << std::endl;
+            }
+        }
     }
 
     json NetworkStatisticInfo::GetRSSIJson() const {
@@ -173,7 +212,7 @@ namespace ns3
     }
 
     void to_json(json& j, const ns3::RTTData& d) {
-        j = json{{"RTT", d.RTT}, {"lastUpdated", d.lastUpdated}};
+        j = json{{"rtt", d.RTT}, {"lastUpdated", d.lastUpdated}};
     }
 
     void to_json(json& j, const ns3::CongestionData& d) {

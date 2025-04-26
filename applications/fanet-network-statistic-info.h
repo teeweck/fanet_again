@@ -55,6 +55,12 @@ namespace ns3
             void StoreLatency(uint32_t nodeId, double latency, double time);
             void StoreCongestionStatus(uint32_t nodeId, bool isCongested, double time);
 
+            void StoreNetworkRSSI(uint32_t nodeId, std::map<uint32_t, RSSIData> nodeRSSI);
+            void StoreNetworkTxPLR(uint32_t nodeId, std::map<uint32_t, PLRData> nodeTxPLR);
+            void StoreNetworkRxPLR(uint32_t nodeId, std::map<uint32_t, PLRData> nodeRxPLR);
+            void StoreNetworkLatency(uint32_t nodeId, std::map<uint32_t, RTTData> nodeLatency);
+            void StoreNetworkCongestionStatus(uint32_t nodeId, std::map<uint32_t, CongestionData> nodeCongestionStatus);
+            
             RSSIData GetRSSI(uint32_t nodeId);
             PLRData GetTxPLR(uint32_t nodeId);
             PLRData GetRxPLR(uint32_t nodeId);
@@ -90,6 +96,7 @@ namespace ns3
 
 
             void PrintRSSI();
+            void PrintNetworkRSSI();
         
         private:
             // Maps for nodes to store the Network Statistics they have gathered from their neighbours
