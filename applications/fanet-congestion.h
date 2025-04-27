@@ -10,6 +10,20 @@
 
 namespace ns3
 {
+
+    enum CongestionRequestType {
+        CONGESTION_STATUS,
+        NETWORK_CONGESTION_STATUS,
+        REQUEST_COMPLETED,
+        REQUEST_FAILED
+    };
+
+    typedef struct _CongestionRequestStatus {
+        CongestionRequestType reqType;
+        EventId eventId;
+    } CongestionRequestStatus;
+
+
     class FANETApplication;
     class CongestionManager : public Object
     {
@@ -24,26 +38,23 @@ namespace ns3
             void HandleRequest(Ptr<FANETApplication> app, FANETHeader* header, Ptr<Packet> packet, Address from);
             void HandleResponse(Ptr<FANETApplication> app, FANETHeader* header, Ptr<Packet> packet, Address from);
 
-            void SendRequest(Ptr<FANETApplication> app, uint32_t nodeId, Ipv4Address destAddress);
-            void SendResponse(Ptr<FANETApplication> app, uint32_t nodeId, Ipv4Address destAddress);
+            void SendRequest(Ptr<FANETApplication> app, uint32_t nodeId, Ipv4Address destAddress, CongestionRequestType reqType);
+            void SendResponse(Ptr<FANETApplication> app, uint32_t nodeId, Ipv4Address destAddress, CongestionRequestType reqType);
             bool isCongested(Ptr<FANETPacketProcessor> packetProcessor);
         
         private:
             Ptr<TdmaWifiMac> m_mac;
             bool m_isCongested;
             uint32_t m_congestionTreshold;
-            std::vector<bool> m_congestionStatus;
-            std::vector<CongestionData> m_networkCongestionStatus;
 
             std::vector<uint32_t> m_retryCount;
-            std::vector<EventId> m_timeoutEvent;
+            std::vector<CongestionRequestStatus> m_timeoutEvent;
 
             double m_timeout;
             uint32_t m_maxRetries;
             Ptr<FANETTopologyHelper> m_fanet;
 
             void HandleTimeout(Ptr<FANETApplication> app, uint32_t nodeId, Ipv4Address destAddress);
-            void StoreCongestionStatus(uint32_t nodeId, bool congestionStatus, double time);
     }; 
 }
 
