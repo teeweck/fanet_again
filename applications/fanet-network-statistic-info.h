@@ -30,15 +30,15 @@ namespace ns3
         double lastUpdated = 0;
     } RSSIData;
 
-    void to_json(nlohmann::json& j, const ns3::RSSIData& d);
-    void to_json(nlohmann::json& j, const ns3::PLRData& d);
-    void to_json(nlohmann::json& j, const ns3::RTTData& d);
-    void to_json(nlohmann::json& j, const ns3::CongestionData& d);
+    void to_json(json& j, const RSSIData& d);
+    void to_json(json& j, const PLRData& d);
+    void to_json(json& j, const RTTData& d);
+    void to_json(json& j, const CongestionData& d);
 
-    void to_json(nlohmann::json& j, const std::map<uint32_t, ns3::RSSIData>& m);
-    void to_json(nlohmann::json& j, const std::map<uint32_t, ns3::PLRData>& m);
-    void to_json(nlohmann::json& j, const std::map<uint32_t, ns3::RTTData>& m);
-    void to_json(nlohmann::json& j, const std::map<uint32_t, ns3::CongestionData>& m);
+    void to_json(json& j, const std::map<uint32_t, RSSIData>& m);
+    void to_json(json& j, const std::map<uint32_t, PLRData>& m);
+    void to_json(json& j, const std::map<uint32_t, RTTData>& m);
+    void to_json(json& j, const std::map<uint32_t, CongestionData>& m);
 
     class NetworkStatisticInfo : public Object
     {
