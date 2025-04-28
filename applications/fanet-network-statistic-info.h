@@ -93,6 +93,8 @@ namespace ns3
 
             void PrintRSSI();
             void PrintLatency();
+            void PrintRxPLR();
+            void PrintTxPLR();
 
             void PrintNetworkRSSI();
         

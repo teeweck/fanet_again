@@ -6,6 +6,7 @@
 #include "ns3/gdt-app.h"
 #include "ns3/cluster-node-app.h"
 #include "ns3/FANETAddressHelper.h"
+#include "ns3/fanet-network-statistic.h"
 
 
 namespace ns3
@@ -40,7 +41,6 @@ namespace ns3
         m_lostPacketsPLR.assign(nNodes, 0);
         m_packetsSentPLR.assign(nNodes, 0);
         m_seqNumRcv.resize(nNodes);
-        m_networkPLR.resize(nNodes);
 
         m_retryCount.assign(nNodes, 0);
         m_timeoutEvent.resize(nNodes);
@@ -96,7 +96,7 @@ namespace ns3
         
 
         NS_LOG_INFO("At time " << Simulator::Now().GetSeconds() << "s, Node " 
-            << app->GetNode()->GetId() << " received PLR packet from Node " << header->GetNodeId() << " (Seq no. = " << seqNum << ") . Current PLR: " << GetPLR(nodeId) * 100 << "%");
+            << app->GetNode()->GetId() << " received PLR packet from Node " << header->GetNodeId() << " (Seq no. = " << seqNum << ") . Current PLR: " << CalculatePLR(nodeId) * 100 << "%");
 
         //HandleNetworkBroadcast(app, header, packet, from);
         FANETCommunication::HandleNetworkBroadcast(app, header, packet, from);
@@ -142,18 +142,10 @@ namespace ns3
             m_retryCount[header->GetNodeId()] = 0;
         }
 
-        StorePLR(header->GetNodeId(), plr, Simulator::Now().GetSeconds());
+        app->netStatManager->m_networkStatisticInfo->StoreTxPLR(header->GetNodeId(), plr, Simulator::Now().GetSeconds());
 
         NS_LOG_INFO("At time " << Simulator::Now().GetSeconds() << "s, Node " 
             << app->GetNode()->GetId() << " received PLR from Node " << header->GetNodeId() << ". PLR: " << plr * 100.0 << "%");
-        
-        // NS_LOG_INFO("---- Current PLRData for all nodes ----");
-        // for (size_t i = 0; i < m_networkPLR.size(); ++i)
-        // {
-        //     const PLRData& data = m_networkPLR[i];
-        //     NS_LOG_INFO("Node " << i << ": PLR = " << data.plr * 100 << "%, LastUpdated = " << data.lastUpdated << "s");
-        // }
-        // NS_LOG_INFO("---- End of PLRData ----");
     }
 
     void PLRManager::SendRequest(Ptr<FANETApplication> app, uint32_t nodeId, Ipv4Address destAddress)
@@ -211,7 +203,7 @@ namespace ns3
             << " sent PLR request to " << nodeId);
     }
 
-    double PLRManager::GetPLR(uint32_t nodeId) { return (double) m_lostPacketsPLR[nodeId] / (m_receivedPacketsPLR[nodeId] + m_lostPacketsPLR[nodeId]); }
+    double PLRManager::CalculatePLR(uint32_t nodeId) { return (double) m_lostPacketsPLR[nodeId] / (m_receivedPacketsPLR[nodeId] + m_lostPacketsPLR[nodeId]); }
 
     void PLRManager::SendData(Ptr<FANETApplication> app, uint32_t nodeId, Ipv4Address destAddress, uint32_t pktsToSend, double interval)
     {
@@ -300,8 +292,9 @@ namespace ns3
         // else if (Ptr<ClusterNodeApp> clusterNodeApp = DynamicCast<ClusterNodeApp>(app)) header.SetClusterId(clusterNodeApp->GetClusterIndex());
         // header.SetNodeId(app->GetNode()->GetId());
 
-        double plr = GetPLR(nodeId);
-        StorePLR(nodeId, plr, Simulator::Now().GetSeconds());
+        double plr = CalculatePLR(nodeId);
+        app->netStatManager->m_networkStatisticInfo->StoreRxPLR(nodeId, plr, Simulator::Now().GetSeconds());
+
         Ptr<Packet> packet = Create<Packet>((uint8_t*) &plr, sizeof(double));
         packet->AddHeader(header);
         
@@ -327,11 +320,5 @@ namespace ns3
         {
             NS_LOG_ERROR("Max retries reached for Node " << nodeId << ". Giving up.");
         }
-    }
-
-    void PLRManager::StorePLR(uint32_t nodeId, double PLR, double time)
-    {
-        m_networkPLR[nodeId].plr = PLR;
-        m_networkPLR[nodeId].lastUpdated = time;
     }
 }
