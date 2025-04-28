@@ -47,7 +47,7 @@ namespace ns3
             uint32_t m_maxRetries;
             Ptr<FANETTopologyHelper> m_fanet;
 
-            void HandleTimeout(Ptr<FANETApplication> app, uint32_t nodeId, Ipv4Address destAddress);
+            void HandleTimeout(Ptr<FANETApplication> app, uint32_t nodeId);
     };
 }
 
