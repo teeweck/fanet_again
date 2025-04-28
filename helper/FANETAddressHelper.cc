@@ -3,6 +3,8 @@
 namespace ns3
 {
     NS_LOG_COMPONENT_DEFINE("FANETAddressHelper");
+
+    std::map<uint32_t, Ipv4Address> g_ipv4ToNodeId;
     
     FANETAddressHelper::FANETAddressHelper(){
 
@@ -166,5 +168,60 @@ namespace ns3
         if (lastOctet == 0xFF) return true;
 
         return false;
+    }
+
+    void FANETAddressHelper::MapNodeIdtoIpv4(NodeContainer allNodes)
+    {
+        for (NodeContainer::Iterator it = allNodes.Begin(); it != allNodes.End(); ++it)
+        {
+            Ptr<Node> node = *it;
+            uint32_t nodeId = node->GetId();
+            
+            Ptr<Ipv4> ipv4 = node->GetObject<Ipv4>();
+            if (ipv4)
+            {
+                // Assuming you want the first non-loopback address
+                for (uint32_t i = 0; i < ipv4->GetNInterfaces(); ++i)
+                {
+                    for (uint32_t j = 0; j < ipv4->GetNAddresses(i); ++j)
+                    {
+                        Ipv4Address addr = ipv4->GetAddress(i, j).GetLocal();
+                        if (addr != Ipv4Address("127.0.0.1"))
+                        {
+                            g_ipv4ToNodeId[nodeId] = addr;
+                            break;
+                        }
+                    }
+                    if (g_ipv4ToNodeId.find(nodeId) != g_ipv4ToNodeId.end())
+                        break; // address already found
+                }
+            }
+        }
+    }
+
+    void FANETAddressHelper::PrintNodeIdToIpv4Map()
+    {
+        NS_LOG_UNCOND("================== NodeId to IPv4 Map ==================");
+        for (const auto& entry : g_ipv4ToNodeId)
+        {
+            uint32_t nodeId = entry.first;
+            Ipv4Address addr = entry.second;
+            NS_LOG_UNCOND("NodeId: " << nodeId << " -> IP Address: " << addr);
+        }
+        NS_LOG_UNCOND("=========================================================");
+    }
+
+    Ipv4Address FANETAddressHelper::GetIpv4FromNodeId(uint32_t nodeId)
+    {
+        auto it = g_ipv4ToNodeId.find(nodeId);
+        if (it != g_ipv4ToNodeId.end())
+        {
+            return it->second;
+        }
+        else
+        {
+            NS_LOG_ERROR("GetIpv4FromNodeId: NodeId " << nodeId << " not found in g_ipv4ToNodeId map!");
+            return Ipv4Address("0.0.0.0"); // Return an invalid address if not found
+        }
     }
 }

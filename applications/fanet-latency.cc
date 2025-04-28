@@ -5,6 +5,7 @@
 #include "ns3/inet-socket-address.h"
 #include "ns3/FANETAddressHelper.h"
 #include "ns3/fanet-network-statistic.h"
+#include "ns3/FANETAddressHelper.h"
 
 
 namespace ns3
@@ -128,7 +129,7 @@ namespace ns3
             for (uint32_t i = 0; i < m_fanet->allNodes.GetN(); i++)
             {
                 if (app->GetNode()->GetId() == m_fanet->allNodes.Get(i)->GetId()) continue;
-                m_timeoutEvent[i] = Simulator::Schedule(Seconds(m_timeout), &LatencyManager::HandleTimeout, this, app, m_fanet->allNodes.Get(i)->GetId(), destAddress);
+                m_timeoutEvent[i] = Simulator::Schedule(Seconds(m_timeout), &LatencyManager::HandleTimeout, this, app, m_fanet->allNodes.Get(i)->GetId());
             }
         }
         else if (FANETAddressHelper::IsClusterBroadcast(destAddress))
@@ -141,12 +142,12 @@ namespace ns3
                 {
                     if (app->GetNode()->GetId() == cluster.Get(i)->GetId()) continue;
 
-                    m_timeoutEvent[cluster.Get(i)->GetId()] = Simulator::Schedule(Seconds(m_timeout), &LatencyManager::HandleTimeout, this, app, cluster.Get(i)->GetId(), destAddress);
+                    m_timeoutEvent[cluster.Get(i)->GetId()] = Simulator::Schedule(Seconds(m_timeout), &LatencyManager::HandleTimeout, this, app, cluster.Get(i)->GetId());
                 }
             }
         }
         else
-            m_timeoutEvent[nodeId] = Simulator::Schedule(Seconds(m_timeout), &LatencyManager::HandleTimeout, this, app, nodeId, destAddress);
+            m_timeoutEvent[nodeId] = Simulator::Schedule(Seconds(m_timeout), &LatencyManager::HandleTimeout, this, app, nodeId);
         
         NS_LOG_INFO("At time " << simTime << "s, Node " 
             << app->GetNode()->GetId() << " sent Latency request to Node " << nodeId);
@@ -181,7 +182,7 @@ namespace ns3
 
     double LatencyManager::CalculateLatency(double sentTime, double rcvTime) { return rcvTime - sentTime; }
 
-    void LatencyManager::HandleTimeout(Ptr<FANETApplication> app, uint32_t nodeId, Ipv4Address destAddress)
+    void LatencyManager::HandleTimeout(Ptr<FANETApplication> app, uint32_t nodeId)
     {
         if (m_retryCount[nodeId] < m_maxRetries)
         {
@@ -189,9 +190,8 @@ namespace ns3
             NS_LOG_UNCOND("At time " << Simulator::Now().GetSeconds() << ", Timeout waiting for latency response from Node " << nodeId 
                         << ". Retrying (" << m_retryCount[nodeId] << "/" << m_maxRetries << ")...");
 
-            SendRequest(app, nodeId, destAddress);
+            SendRequest(app, nodeId, FANETAddressHelper::GetIpv4FromNodeId(nodeId));
             FANETByteTracker::timeoutCount++;
-            NS_LOG_UNCOND(FANETByteTracker::timeoutCount);
         }
         else
         {
