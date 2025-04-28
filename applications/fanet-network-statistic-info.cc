@@ -155,9 +155,9 @@ namespace ns3
         
         Ptr<Node> node = GetObject<Node>();
 
-        std::cout << "======== Node " << node->GetId() << " ==========" << std::endl;
         for (const auto& entry : m_RSSI)
         {
+            std::cout << "======== Node " << node->GetId() << " ==========" << std::endl;
             uint32_t nodeId = entry.first;
             const RSSIData& data = entry.second;
 
@@ -171,9 +171,9 @@ namespace ns3
     {
         Ptr<Node> node = GetObject<Node>();
 
-        std::cout << "======== Node " << node->GetId() << " ==========" << std::endl;
         for (const auto& entry : m_latency)
         {
+            std::cout << "======== Node " << node->GetId() << " ==========" << std::endl;
             uint32_t nodeId = entry.first;
             const RTTData& data = entry.second;
 
@@ -187,9 +187,9 @@ namespace ns3
     {
         Ptr<Node> node = GetObject<Node>();
 
-        std::cout << "======== Node " << node->GetId() << " ==========" << std::endl;
         for (const auto& entry : m_rxPLR)
         {
+            std::cout << "======== Node " << node->GetId() << " ==========" << std::endl;
             uint32_t nodeId = entry.first;
             const PLRData& data = entry.second;
 
@@ -203,9 +203,10 @@ namespace ns3
     {
         Ptr<Node> node = GetObject<Node>();
 
-        std::cout << "======== Node " << node->GetId() << " ==========" << std::endl;
+
         for (const auto& entry : m_txPLR)
         {
+            std::cout << "======== Node " << node->GetId() << " ==========" << std::endl;
             uint32_t nodeId = entry.first;
             const PLRData& data = entry.second;
 
@@ -213,6 +214,23 @@ namespace ns3
                       << "  txPLR: " << data.plr
                       << "  Last Updated: " << data.lastUpdated << std::endl;
         }
+    }
+
+    void NetworkStatisticInfo::PrintCongestionStatus()
+    {
+        Ptr<Node> node = GetObject<Node>();
+
+        
+        for (const auto& entry : m_congestionStatus)
+        {
+            std::cout << "======== Node " << node->GetId() << " ==========" << std::endl;
+            uint32_t nodeId = entry.first;
+            const CongestionData& data = entry.second;
+
+            std::cout << "NodeId: " << nodeId
+                      << "  Congestion Status: " << (data.isCongested ? "Congested" : "Not Congested")
+                      << "  Last Updated: " << data.lastUpdated << std::endl;
+        }        
     }
 
     void NetworkStatisticInfo::PrintNetworkRSSI()
@@ -229,6 +247,56 @@ namespace ns3
             }
         }
     }
+
+    void NetworkStatisticInfo::PrintStatistics()
+    {
+        Ptr<Node> node = GetObject<Node>();
+
+        std::cout << "\n========= STATISTICS FOR Node " << node->GetId() << " =========\n";
+
+        std::cout << "\n--- RSSI ---\n";
+        for (const auto& entry : m_RSSI)
+        {
+            uint32_t nodeId = entry.first;
+            const RSSIData& data = entry.second;
+            std::cout << "NodeId " << nodeId << ": RSSI = " << data.rssi << ", Last Updated = " << data.lastUpdated << "\n";
+        }
+
+        std::cout << "\n--- Latency (RTT) ---\n";
+        for (const auto& entry : m_latency)
+        {
+            uint32_t nodeId = entry.first;
+            const RTTData& data = entry.second;
+            std::cout << "NodeId " << nodeId << ": RTT = " << data.RTT << ", Last Updated = " << data.lastUpdated << "\n";
+        }
+
+        std::cout << "\n--- Rx Packet Loss Ratio (PLR) ---\n";
+        for (const auto& entry : m_rxPLR)
+        {
+            uint32_t nodeId = entry.first;
+            const PLRData& data = entry.second;
+            std::cout << "NodeId " << nodeId << ": RxPLR = " << data.plr << ", Last Updated = " << data.lastUpdated << "\n";
+        }
+
+        std::cout << "\n--- Tx Packet Loss Ratio (PLR) ---\n";
+        for (const auto& entry : m_txPLR)
+        {
+            uint32_t nodeId = entry.first;
+            const PLRData& data = entry.second;
+            std::cout << "NodeId " << nodeId << ": TxPLR = " << data.plr << ", Last Updated = " << data.lastUpdated << "\n";
+        }
+
+        std::cout << "\n--- Congestion Status ---\n";
+        for (const auto& entry : m_congestionStatus)
+        {
+            uint32_t nodeId = entry.first;
+            const CongestionData& data = entry.second;
+            std::cout << "NodeId " << nodeId << ": " 
+                    << (data.isCongested ? "Congested" : "Not Congested")
+                    << ", Last Updated = " << data.lastUpdated << "\n";
+        }
+    }
+
 
     json NetworkStatisticInfo::GetRSSIJson() const {
         return json(m_RSSI);

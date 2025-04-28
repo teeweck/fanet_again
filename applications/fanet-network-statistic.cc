@@ -145,6 +145,6 @@ namespace ns3
         m_plrManager->StartTest(m_app, 0.0, nodeId, clusterBroadcastAddress, m_plrDataPktToSend, m_plrDataPktInterval);
         m_congestionManager->StartTest(m_app, 0.0, nodeId, clusterBroadcastAddress);
         m_latencyManager->StartTest(m_app, 0.0, nodeId, clusterBroadcastAddress);
-        m_rssiManager->StartTest(m_app, 0.0, nodeId, clusterBroadcastAddress);
+        //m_rssiManager->StartTest(m_app, 0.0, nodeId, clusterBroadcastAddress);
     }
 }

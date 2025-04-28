@@ -219,7 +219,7 @@ namespace ns3
         //this->appHelper->InstallTestP2P(PLR, 0.0, GDT_CLUSTER, 0, 1, 2, 20, 0.15);
         //  this->appHelper->InstallTestP2P(PLR, 0.0, 1, 0, 1, 1, 20, 0.15);
         // this->appHelper->InstallTestClusterBroadcast(PLR, 0.0, 2, 0, 20, 0.2);
-        this->appHelper->InstallTestClusterBroadcast(PLR, 0.0, 1, 0, 20, 0.2);
+        //this->appHelper->InstallTestClusterBroadcast(PLR, 0.0, 1, 0, 20, 0.2);
         //this->appHelper->InstallTestNetworkBroadcast(PLR, 5.0, 0, 0, 20, 0.5);
         //this->appHelper->InstallTestP2P(LATENCY, 5.0, GDT_CLUSTER, 0, 1, 0);
         //this->appHelper->InstallTestClusterBroadcast(LATENCY, 2.0, 0, 0);
@@ -230,7 +230,8 @@ namespace ns3
         //this->appHelper->InstallTestClusterBroadcast(RSSI, 5.0, 0, 0);
         //this->appHelper->InstallTestNetworkBroadcast(RSSI, 5.0, GDT_CLUSTER, 0);
         //this->appHelper->InstallTestP2P(CONGESTION, 5.0, GDT_CLUSTER, 0, 1, 0);
-        //this->appHelper->InstallTestClusterBroadcast(CONGESTION, 5.0, 0, 0);
+        // this->appHelper->InstallTestClusterBroadcast(CONGESTION, 2.0, 0, 0);
+        // this->appHelper->InstallTestClusterBroadcast(CONGESTION, 4.0, 0, 0);
         //this->appHelper->InstallTestNetworkBroadcast(CONGESTION, 5.0, 0, 0);
 
         // Ptr<Node> node = this->fanet->clusters[0].Get(0);
@@ -255,7 +256,7 @@ namespace ns3
         for (uint32_t i = 0; i < fanet->allNodes.GetN(); i++)
         {
             Ptr<FANETApplication> app = DynamicCast<FANETApplication>(fanet->allNodes.Get(i)->GetApplication(0));
-            Simulator::Schedule(Seconds(6.4), &NetworkStatisticInfo::PrintRxPLR, app->netStatManager->m_networkStatisticInfo);
+            Simulator::Schedule(Seconds(13.5), &NetworkStatisticInfo::PrintStatistics, app->netStatManager->m_networkStatisticInfo);
 
         }
 
@@ -263,8 +264,8 @@ namespace ns3
         Simulator::Run();
         Simulator::Destroy();
 
-        // NS_LOG_UNCOND(FANETCommunication::byteTracker.GetBytesSentStatistic());
-        // NS_LOG_UNCOND("Timeout count: " << FANETCommunication::byteTracker.timeoutCount);
+        NS_LOG_UNCOND(FANETCommunication::byteTracker.GetBytesSentStatistic());
+        NS_LOG_UNCOND("Timeout count: " << FANETCommunication::byteTracker.timeoutCount);
 
 
 

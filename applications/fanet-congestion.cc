@@ -4,6 +4,7 @@
 #include "ns3/fanet-communication.h"
 #include "ns3/fanet-packet-processor.h"
 #include "ns3/FANETAddressHelper.h"
+#include "ns3/fanet-network-statistic.h"
 
 namespace ns3
 {
@@ -34,8 +35,6 @@ namespace ns3
         m_mac = mac;
         m_isCongested = false;
         m_congestionTreshold = congestionThreshold;
-        //m_congestionStatus.assign(nNodes, false);
-        m_networkCongestionStatus.resize(nNodes);
 
         m_retryCount.assign(nNodes, 0);
         m_timeoutEvent.resize(nNodes);
@@ -76,11 +75,10 @@ namespace ns3
 
     void CongestionManager::HandleResponse(Ptr<FANETApplication> app, FANETHeader* header, Ptr<Packet> packet, Address from)
     {
-        bool congestionStatus;
-        packet->CopyData((uint8_t*) &congestionStatus, sizeof(bool));
-
-        //m_congestionStatus[header->GetNodeId()] = congestionStatus;     
-        StoreCongestionStatus(header->GetNodeId(), congestionStatus, Simulator::Now().GetSeconds());
+        CongestionData data;
+        packet->CopyData((uint8_t*) &data, sizeof(CongestionData));
+   
+        app->netStatManager->m_networkStatisticInfo->StoreCongestionStatus(header->GetNodeId(), data.isCongested, data.lastUpdated);
 
         if (m_timeoutEvent[header->GetNodeId()].IsRunning())
         {
@@ -91,7 +89,7 @@ namespace ns3
         NS_LOG_INFO("At time " << Simulator::Now().GetSeconds()
             << "s, Node " << app->GetNode()->GetId() 
             << " received congestion response from Node " << header->GetNodeId()
-            << " with congestion status: " << (congestionStatus ? "Congested" : "Not Congested"));
+            << " with congestion status: " << (data.isCongested ? "Congested" : "Not Congested"));
     }
 
     void CongestionManager::SendRequest(Ptr<FANETApplication> app, uint32_t nodeId, Ipv4Address destAddress)
@@ -146,7 +144,9 @@ namespace ns3
         FANETHeader header = app->CreateHeader(RESPONSE, CONGESTION, destAddress);
 
         bool results = isCongested(app->packetProcessor);
-        Ptr<Packet> packet = Create<Packet>((uint8_t*) &results, sizeof(bool));
+        CongestionData data = CongestionData { .isCongested = results, .lastUpdated = Simulator::Now().GetSeconds()};
+
+        Ptr<Packet> packet = Create<Packet>((uint8_t*) &data, sizeof(CongestionData));
         packet->AddHeader(header);
         
         int sentBytes = FANETCommunication::SendPacket(app, packet, destAddress);
@@ -183,11 +183,5 @@ namespace ns3
         {
             NS_LOG_ERROR("Max retries reached for Node " << nodeId << ". Giving up.");
         }
-    }
-
-    void CongestionManager::StoreCongestionStatus(uint32_t nodeId, bool congestionStatus, double time)
-    {
-        m_networkCongestionStatus[nodeId].isCongested = congestionStatus;
-        m_networkCongestionStatus[nodeId].lastUpdated = time;
     }
 }
