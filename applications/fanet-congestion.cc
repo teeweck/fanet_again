@@ -181,7 +181,7 @@ namespace ns3
         }
         else
         {
-            NS_LOG_ERROR("Max retries reached for Node " << nodeId << ". Giving up.");
+            NS_LOG_ERROR("Max retries for congestion request reached for Node " << app->GetNode()->GetId() << " to " << nodeId << ". Giving up.");
         }
     }
 }
