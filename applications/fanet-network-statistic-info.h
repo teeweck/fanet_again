@@ -95,6 +95,7 @@ namespace ns3
             void PrintLatency();
             void PrintRxPLR();
             void PrintTxPLR();
+            void PrintCongestionStatus();
 
             void PrintNetworkRSSI();
         

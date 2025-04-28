@@ -215,6 +215,22 @@ namespace ns3
         }
     }
 
+    void NetworkStatisticInfo::PrintCongestionStatus()
+    {
+        Ptr<Node> node = GetObject<Node>();
+
+        std::cout << "======== Node " << node->GetId() << " ==========" << std::endl;
+        for (const auto& entry : m_congestionStatus)
+        {
+            uint32_t nodeId = entry.first;
+            const CongestionData& data = entry.second;
+
+            std::cout << "NodeId: " << nodeId
+                      << "  Congestion Status: " << (data.isCongested ? "Congested" : "Not Congested")
+                      << "  Last Updated: " << data.lastUpdated << std::endl;
+        }        
+    }
+
     void NetworkStatisticInfo::PrintNetworkRSSI()
     {
         for (const auto& [nodeId, rssiMap] : m_networkRSSI)
