@@ -31,7 +31,6 @@ namespace ns3
             double CalculateLatency(double sentTime, double rcvTime);
  
         private:
-            //std::vector<RTTData> m_RTT;
             std::vector<uint32_t> m_retryCount;
             std::vector<EventId> m_timeoutEvent;
 

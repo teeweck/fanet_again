@@ -32,10 +32,6 @@ namespace ns3
 
     void LatencyManager::Setup(uint32_t nNodes, Ptr<FANETTopologyHelper> fanet, double timeout, uint32_t maxRetries)
     {
-        RTTData dummy;
-        dummy.lastUpdated = -9999;
-        dummy.RTT = -9999;
-        //m_RTT.assign(nNodes, dummy);
         m_fanet = fanet;
 
         m_retryCount.assign(nNodes, 0);
