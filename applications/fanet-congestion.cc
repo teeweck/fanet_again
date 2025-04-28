@@ -106,7 +106,7 @@ namespace ns3
             for (uint32_t i = 0; i < m_fanet->allNodes.GetN(); i++)
             {
                 if (app->GetNode()->GetId() == m_fanet->allNodes.Get(i)->GetId()) continue;
-                m_timeoutEvent[i] = Simulator::Schedule(Seconds(m_timeout), &CongestionManager::HandleTimeout, this, app, m_fanet->allNodes.Get(i)->GetId(), destAddress);
+                m_timeoutEvent[i] = Simulator::Schedule(Seconds(m_timeout), &CongestionManager::HandleTimeout, this, app, m_fanet->allNodes.Get(i)->GetId());
             }
         }
         else if (FANETAddressHelper::IsClusterBroadcast(destAddress))
@@ -119,12 +119,12 @@ namespace ns3
                 {
                     if (app->GetNode()->GetId() == cluster.Get(i)->GetId()) continue;
 
-                    m_timeoutEvent[cluster.Get(i)->GetId()] = Simulator::Schedule(Seconds(m_timeout), &CongestionManager::HandleTimeout, this, app, cluster.Get(i)->GetId(), destAddress);
+                    m_timeoutEvent[cluster.Get(i)->GetId()] = Simulator::Schedule(Seconds(m_timeout), &CongestionManager::HandleTimeout, this, app, cluster.Get(i)->GetId());
                 }
             }
         }
         else
-            m_timeoutEvent[nodeId] = Simulator::Schedule(Seconds(m_timeout), &CongestionManager::HandleTimeout, this, app, nodeId, destAddress);
+            m_timeoutEvent[nodeId] = Simulator::Schedule(Seconds(m_timeout), &CongestionManager::HandleTimeout, this, app, nodeId);
         
         if (sentBytes > 0)
         {
@@ -168,15 +168,15 @@ namespace ns3
         return m_mac->GetQueueSize() > m_congestionTreshold || packetProcessor->GetAddressQueue().size() > m_congestionTreshold;
     }
 
-    void CongestionManager::HandleTimeout(Ptr<FANETApplication> app, uint32_t nodeId, Ipv4Address destAddress)
+    void CongestionManager::HandleTimeout(Ptr<FANETApplication> app, uint32_t nodeId)
     {
         if (m_retryCount[nodeId] < m_maxRetries)
         {
             m_retryCount[nodeId] = m_retryCount[nodeId] + 1;
-            NS_LOG_INFO("At time " << Simulator::Now().GetSeconds() << ", Timeout waiting for congestion response from Node " << nodeId 
+            NS_LOG_INFO("At time " << Simulator::Now().GetSeconds() << ", Timeout waiting for congestion response from Node " << app->GetNode()->GetId() << " to "<< nodeId 
                         << ". Retrying (" << m_retryCount[nodeId] << "/" << m_maxRetries << ")...");
 
-            SendRequest(app, nodeId, destAddress);
+            SendRequest(app, nodeId, FANETAddressHelper::GetIpv4FromNodeId(nodeId));
             FANETByteTracker::timeoutCount++;
         }
         else
