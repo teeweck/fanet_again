@@ -12,6 +12,8 @@
 
 namespace ns3
 {
+
+    extern std::map<uint32_t, Ipv4Address> g_ipv4ToNodeId;
     /**
      * @class FANETAddressHelper
      * @brief Manages the allocation of IP addresses for FANET networks.
@@ -90,6 +92,13 @@ namespace ns3
             Ipv4Address GetBroadcastIP(Ipv4Address addr);
 
             static bool IsClusterBroadcast(Ipv4Address addr);
+
+            static void MapNodeIdtoIpv4(NodeContainer allNodes);
+
+            static Ipv4Address GetIpv4FromNodeId(uint32_t nodeId);
+
+            static void PrintNodeIdToIpv4Map();
+
         };
 }
 
