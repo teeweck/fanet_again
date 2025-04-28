@@ -183,6 +183,38 @@ namespace ns3
         }        
     }
 
+    void NetworkStatisticInfo::PrintRxPLR()
+    {
+        Ptr<Node> node = GetObject<Node>();
+
+        std::cout << "======== Node " << node->GetId() << " ==========" << std::endl;
+        for (const auto& entry : m_rxPLR)
+        {
+            uint32_t nodeId = entry.first;
+            const PLRData& data = entry.second;
+
+            std::cout << "NodeId: " << nodeId
+                      << "  RxPLR: " << data.plr
+                      << "  Last Updated: " << data.lastUpdated << std::endl;
+        }
+    }
+
+    void NetworkStatisticInfo::PrintTxPLR()
+    {
+        Ptr<Node> node = GetObject<Node>();
+
+        std::cout << "======== Node " << node->GetId() << " ==========" << std::endl;
+        for (const auto& entry : m_txPLR)
+        {
+            uint32_t nodeId = entry.first;
+            const PLRData& data = entry.second;
+
+            std::cout << "NodeId: " << nodeId
+                      << "  txPLR: " << data.plr
+                      << "  Last Updated: " << data.lastUpdated << std::endl;
+        }
+    }
+
     void NetworkStatisticInfo::PrintNetworkRSSI()
     {
         for (const auto& [nodeId, rssiMap] : m_networkRSSI)
