@@ -4,6 +4,7 @@
 #include "ns3/fanet-communication.h"
 #include "ns3/inet-socket-address.h"
 #include "ns3/FANETAddressHelper.h"
+#include "ns3/fanet-network-statistic.h"
 
 
 namespace ns3
@@ -34,7 +35,7 @@ namespace ns3
         RTTData dummy;
         dummy.lastUpdated = -9999;
         dummy.RTT = -9999;
-        m_RTT.assign(nNodes, dummy);
+        //m_RTT.assign(nNodes, dummy);
         m_fanet = fanet;
 
         m_retryCount.assign(nNodes, 0);
@@ -68,6 +69,7 @@ namespace ns3
             << "s, Node " << app->GetNode()->GetId() 
             << " received latency request from Node " << header->GetNodeId());
 
+        // Sent back the time the packet was sent from the sender node for it to calculate the RTT
         double sentTime;
         packet->CopyData((uint8_t*) &sentTime, sizeof(double));
 
@@ -86,9 +88,8 @@ namespace ns3
         packet->CopyData((uint8_t*) &sentTime, sizeof(double));
 
         double RTT = CalculateLatency(sentTime, rcvTime);
-        
-        m_RTT[header->GetNodeId()] = RTTData{ .RTT = RTT,
-                                              .lastUpdated = rcvTime};
+
+        app->netStatManager->m_networkStatisticInfo->StoreLatency(header->GetNodeId(), RTT, rcvTime);
 
         if (m_timeoutEvent[header->GetNodeId()].IsRunning())
         {
@@ -181,8 +182,6 @@ namespace ns3
             << "s, Node " << app->GetNode()->GetId() 
             << " sent latency response to Node " << nodeId);
     }
-
-    RTTData LatencyManager::GetLatency(uint32_t nodeId) { return m_RTT[nodeId]; }
 
     double LatencyManager::CalculateLatency(double sentTime, double rcvTime) { return rcvTime - sentTime; }
 

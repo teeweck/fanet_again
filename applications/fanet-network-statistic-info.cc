@@ -167,6 +167,22 @@ namespace ns3
         }
     }
 
+    void NetworkStatisticInfo::PrintLatency()
+    {
+        Ptr<Node> node = GetObject<Node>();
+
+        std::cout << "======== Node " << node->GetId() << " ==========" << std::endl;
+        for (const auto& entry : m_latency)
+        {
+            uint32_t nodeId = entry.first;
+            const RTTData& data = entry.second;
+
+            std::cout << "NodeId: " << nodeId
+                      << "  RTT: " << data.RTT
+                      << "  Last Updated: " << data.lastUpdated << std::endl;
+        }        
+    }
+
     void NetworkStatisticInfo::PrintNetworkRSSI()
     {
         for (const auto& [nodeId, rssiMap] : m_networkRSSI)
