@@ -41,7 +41,7 @@ namespace ns3
             Ptr<FANETTopologyHelper> m_fanet;
 
             double CalculateRSSI(Ptr<Node> srcNode, Ptr<Node> targetNode);
-            void HandleTimeout(Ptr<FANETApplication> app, uint32_t nodeId, Ipv4Address destAddress);
+            void HandleTimeout(Ptr<FANETApplication> app, uint32_t nodeId);
     };
 }
 
