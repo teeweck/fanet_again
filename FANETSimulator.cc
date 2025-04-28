@@ -155,6 +155,7 @@ namespace ns3
     void FANETSimulator::AssignAddress()
     {
         this->ipv4->SetBases(this->fanetDevices->GDTDevice,  this->fanetDevices->clustersDevices, this->fanetDevices->clustersLinkDevices);
+        FANETAddressHelper::MapNodeIdtoIpv4(fanet->allNodes);
     }
 
     void FANETSimulator::SetUpNetAnim()
@@ -253,12 +254,12 @@ namespace ns3
 
         //FANETDeviceHelper::PrintMacToNodeIdMap();
 
-        for (uint32_t i = 0; i < fanet->allNodes.GetN(); i++)
-        {
-            Ptr<FANETApplication> app = DynamicCast<FANETApplication>(fanet->allNodes.Get(i)->GetApplication(0));
-            Simulator::Schedule(Seconds(13.5), &NetworkStatisticInfo::PrintStatistics, app->netStatManager->m_networkStatisticInfo);
+        // for (uint32_t i = 0; i < fanet->allNodes.GetN(); i++)
+        // {
+        //     Ptr<FANETApplication> app = DynamicCast<FANETApplication>(fanet->allNodes.Get(i)->GetApplication(0));
+        //     Simulator::Schedule(Seconds(13.5), &NetworkStatisticInfo::PrintStatistics, app->netStatManager->m_networkStatisticInfo);
 
-        }
+        // }
 
         Simulator::Stop(Seconds(simDuration));
         Simulator::Run();
