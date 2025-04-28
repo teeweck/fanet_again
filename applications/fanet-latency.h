@@ -28,12 +28,9 @@ namespace ns3
             void SendRequest(Ptr<FANETApplication> app, uint32_t nodeId, Ipv4Address destAddress);
             void SendResponse(Ptr<FANETApplication> app, uint32_t nodeId, Ipv4Address destAddress, double sentTime);
 
-            RTTData GetLatency(uint32_t nodeId);
-
             double CalculateLatency(double sentTime, double rcvTime);
  
         private:
-            std::vector<RTTData> m_RTT;
             std::vector<uint32_t> m_retryCount;
             std::vector<EventId> m_timeoutEvent;
 

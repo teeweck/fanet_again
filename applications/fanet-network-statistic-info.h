@@ -87,15 +87,13 @@ namespace ns3
 
             std::string GetRSSIJsonStr() const;
             std::string GetTxPLRJsonStr() const ;
-
             std::string GetRxPLRJsonStr() const ;
             std::string GetLatencyJsonStr() const ;
-
             std::string GetCongestionJsonStr() const ;
 
-
-
             void PrintRSSI();
+            void PrintLatency();
+
             void PrintNetworkRSSI();
         
         private:
