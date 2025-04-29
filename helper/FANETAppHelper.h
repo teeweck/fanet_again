@@ -86,7 +86,8 @@ namespace ns3
             Ptr<FANETTopologyHelper> m_fanet;
             Ptr<FANETAddressHelper> m_ipv4;
             void RunPLRTest(Ptr<Node> node, double startTime, uint32_t destNodeId, Ipv4Address destAddr, uint32_t pktsToSend, double interval);
-            void RunLatencyTest(Ptr<Node> node, double startTime, uint32_t destNodeId, Ipv4Address destAddr);
+            void RunLatencyUpdate(Ptr<Node> node, double startTime, uint32_t destNodeId, Ipv4Address destAddr);
+            void RunLatencyQuery(Ptr<Node> node, double startTime, uint32_t destNodeId, Ipv4Address destAddr);
             void RunRSSIRetrival(Ptr<Node> node, double startTime, uint32_t destNodeId, Ipv4Address destAddr);
             void RunCongestionStatusRetrival(Ptr<Node> node, double startTime, uint32_t destNodeId, Ipv4Address destAddr);
 
