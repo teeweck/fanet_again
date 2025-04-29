@@ -21,6 +21,8 @@ namespace ns3
         PLR,
         CH_PROMO,
         LATENCY,
+        LATENCY_UPDATE,
+        LATENCY_QUERY,
         RSSI,
         CONGESTION,
         OTHER_SERVICE
