@@ -79,7 +79,8 @@ namespace ns3
         {
             if (m_seqNumRcv[nodeId].count(seqNum) == 0)
             {
-                m_lostPacketsPLR[nodeId]--;
+                if (m_lostPacketsPLR[nodeId] != 0)
+                    m_lostPacketsPLR[nodeId]--;
                 m_receivedPacketsPLR[nodeId]++;
                 m_seqNumRcv[nodeId].insert(seqNum);
                 NS_LOG_UNCOND("At time " << Simulator::Now().GetSeconds() << "s. Node " << app->GetNode()->GetId() << " received out of order seq no. " << seqNum << " from Node " << nodeId);
@@ -91,6 +92,7 @@ namespace ns3
                 m_receivedPacketsPLR[nodeId] = 1;  // Start counting received packets
                 m_expectedSeqPLR[nodeId] = seqNum + 1;
                 m_seqNumRcv[nodeId].clear();
+                m_seqNumRcv[seqNum];
             }
         }
         
@@ -117,6 +119,10 @@ namespace ns3
         }
         else
             senderIp = InetSocketAddress::ConvertFrom(from).GetIpv4();
+
+        m_seqNumRcv[header->GetNodeId()].clear();
+        m_expectedSeqPLR[header->GetNodeId()] = 0;
+        
         
         NS_LOG_INFO("At time " << Simulator::Now().GetSeconds() 
             << "s, Node " << app->GetNode()->GetId() 
