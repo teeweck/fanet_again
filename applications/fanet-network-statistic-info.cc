@@ -248,6 +248,92 @@ namespace ns3
         }
     }
 
+    void NetworkStatisticInfo::PrintNetworkLatency()
+    {
+        Ptr<Node> node = GetObject<Node>();
+        std::cout << "============================ Node " << node->GetId() << " ============================" << std::endl;
+        for (const auto& [nodeId, latencyMap] : m_networkLatency)
+        {
+            std::cout << "Node ID: " << nodeId << std::endl;
+            for (const auto& [targetNodeId, latencyData] : latencyMap)
+            {
+                std::cout << "  -> Target Node ID: " << targetNodeId
+                        << ", RTT: " << latencyData.RTT
+                        << ", Last Updated: " << latencyData.lastUpdated
+                        << std::endl;
+            }
+        }
+    }
+
+    void NetworkStatisticInfo::PrintNetworkStatistics()
+    {
+        Ptr<Node> node = GetObject<Node>();
+        std::cout << "\n========== Aggregated Network Statistics for Node " << node->GetId() << " ==========\n";
+
+        std::cout << "\n--- Network RSSI ---\n";
+        if (m_networkRSSI.size() == 0)
+            std::cout << "\n{ No Data }\n";
+        for (const auto& [nodeId, rssiMap] : m_networkRSSI)
+        {
+            std::cout << "Node ID: " << nodeId << std::endl;
+            for (const auto& [targetNodeId, rssiData] : rssiMap)
+            {
+                std::cout << "  -> Target Node ID: " << targetNodeId
+                        << ", RSSI: " << rssiData.rssi
+                        << ", Last Updated: " << rssiData.lastUpdated
+                        << std::endl;
+            }
+        }
+
+        std::cout << "\n--- Network Latency (RTT) ---\n";
+        if (m_networkLatency.size() == 0)
+            std::cout << "\n{ No Data }\n";
+        for (const auto& [nodeId, latencyMap] : m_networkLatency)
+        {
+            std::cout << "Node ID: " << nodeId << std::endl;
+            for (const auto& [targetNodeId, latencyData] : latencyMap)
+            {
+                std::cout << "  -> Target Node ID: " << targetNodeId
+                        << ", RTT: " << latencyData.RTT
+                        << ", Last Updated: " << latencyData.lastUpdated
+                        << std::endl;
+            }
+        }
+
+        std::cout << "\n--- Network Packet Loss Ratio (PLR) ---\n";
+        if (m_networkTxPLR.size() == 0)
+            std::cout << "\n{ No Data }\n";
+        for (const auto& [nodeId, plrMap] : m_networkTxPLR)
+        {
+            std::cout << "Node ID: " << nodeId << std::endl;
+            for (const auto& [targetNodeId, plrData] : plrMap)
+            {
+                std::cout << "  -> Target Node ID: " << targetNodeId
+                        << ", TxPLR: " << plrData.plr
+                        << ", Last Updated: " << plrData.lastUpdated
+                        << std::endl;
+            }
+        }
+
+        std::cout << "\n--- Congestion Status ---\n";
+        if (m_networkCongestionStatus.size() == 0)
+            std::cout << "\n{ No Data }\n";
+        for (const auto& [nodeId, congestionStatusMap] : m_networkCongestionStatus)
+        {
+            std::cout << "Node ID: " << nodeId << std::endl;
+            for (const auto& [targetNodeId, congestionData] : congestionStatusMap)
+            {
+                std::cout << "  -> Target Node ID: " << targetNodeId
+                        << ", TxPLR: " << congestionData.isCongested
+                        << ", Last Updated: " << congestionData.lastUpdated
+                        << std::endl;
+            }
+        }
+
+        std::cout << "\n==============================================================\n" << std::endl;
+    }
+
+
     void NetworkStatisticInfo::PrintStatistics()
     {
         Ptr<Node> node = GetObject<Node>();

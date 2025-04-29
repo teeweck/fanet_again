@@ -5,6 +5,7 @@
 #include "ns3/internet-module.h"
 #include "ns3/FANETTopologyHelper.h"
 #include "ns3/fanet-network-statistic-info.h"
+#include "ns3/fanet-application.h"
 
 namespace ns3
 {
@@ -21,18 +22,19 @@ namespace ns3
             void Setup(uint32_t nNodes, Ptr<FANETTopologyHelper> fanet, double timeout, uint32_t maxRetries);
 
             void MeasureLatencyToNode(Ptr<FANETApplication> app, double startTime, uint32_t nodeId, Ipv4Address destAddress);
+            void QueryNodeLatencyData(double startTime, uint32_t nodeId, Ipv4Address destAddress);
             
             void HandleRequest(Ptr<FANETApplication> app, FANETHeader* header, Ptr<Packet> packet, Address from);
             void HandleResponse(Ptr<FANETApplication> app, FANETHeader* header, Ptr<Packet> packet, Address from);
  
-            void SendRequest(Ptr<FANETApplication> app, uint32_t nodeId, Ipv4Address destAddress);
-            void SendResponse(Ptr<FANETApplication> app, uint32_t nodeId, Ipv4Address destAddress, double sentTime);
+            void SendRequest(Ptr<FANETApplication> app, uint32_t nodeId, Ipv4Address destAddress, RequestType type);
+            void SendResponse(Ptr<FANETApplication> app, uint32_t nodeId, Ipv4Address destAddress, RequestType type, double sentTime);
 
             double CalculateLatency(double sentTime, double rcvTime);
  
         private:
             std::vector<uint32_t> m_retryCount;
-            std::vector<EventId> m_timeoutEvent;
+            std::vector<RequestEvent> m_timeoutEvent;
 
             double m_timeout;
             uint32_t m_maxRetries;

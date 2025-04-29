@@ -99,6 +99,8 @@ namespace ns3
             void PrintStatistics();
 
             void PrintNetworkRSSI();
+            void PrintNetworkLatency();
+            void PrintNetworkStatistics();
         
         private:
             // Maps for nodes to store the Network Statistics they have gathered from their neighbours
