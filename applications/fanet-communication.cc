@@ -24,7 +24,7 @@ namespace ns3
         ServiceType service = header.GetService();
         if (service == PLR)
             byteTracker.PLRBytes.AddBytes(packet->GetSize());
-        else if (service == LATENCY)
+        else if (service == LATENCY || service == LATENCY_UPDATE || service == LATENCY_QUERY)
             byteTracker.LatencyBytes.AddBytes(packet->GetSize());
         else if (service == RSSI)
             byteTracker.RSSIBytes.AddBytes(packet->GetSize());
