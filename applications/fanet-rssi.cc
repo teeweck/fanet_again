@@ -289,7 +289,7 @@ namespace ns3
         return sentBytes;
     }
     
-    void RSSIManager::StartTest(Ptr<FANETApplication> app, double startTime, uint32_t nodeId, Ipv4Address destAddress)
+    void RSSIManager::QueryNodeRssiData(Ptr<FANETApplication> app, double startTime, uint32_t nodeId, Ipv4Address destAddress)
     {
         Simulator::Schedule(Seconds(startTime), &RSSIManager::SendRequest, this, app, nodeId, destAddress);
     }

@@ -142,9 +142,9 @@ namespace ns3
         uint32_t nodeId = m_app->GetNode()->GetId();
         Ipv4Address clusterBroadcastAddress = DynamicCast<ClusterNodeApp>(m_app)->GetClusterBroadcastIP();
 
-        m_plrManager->StartTest(m_app, 0.0, nodeId, clusterBroadcastAddress, m_plrDataPktToSend, m_plrDataPktInterval);
-        m_congestionManager->StartTest(m_app, 0.0, nodeId, clusterBroadcastAddress);
-        m_latencyManager->StartTest(m_app, 0.0, nodeId, clusterBroadcastAddress);
+        m_plrManager->StartPLRTest(m_app, 0.0, nodeId, clusterBroadcastAddress, m_plrDataPktToSend, m_plrDataPktInterval);
+        m_congestionManager->QueryNodeCongestionStatus(m_app, 0.0, nodeId, clusterBroadcastAddress);
+        m_latencyManager->MeasureLatencyToNode(m_app, 0.0, nodeId, clusterBroadcastAddress);
         //m_rssiManager->StartTest(m_app, 0.0, nodeId, clusterBroadcastAddress);
     }
 }

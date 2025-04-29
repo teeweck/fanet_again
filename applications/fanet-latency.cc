@@ -41,7 +41,7 @@ namespace ns3
         m_maxRetries = maxRetries;
     }
 
-    void LatencyManager::StartTest(Ptr<FANETApplication> app, double startTime, uint32_t nodeId, Ipv4Address destAddress)
+    void LatencyManager::MeasureLatencyToNode(Ptr<FANETApplication> app, double startTime, uint32_t nodeId, Ipv4Address destAddress)
     {
         Simulator::Schedule(Seconds(startTime), &LatencyManager::SendRequest, this, app, nodeId, destAddress);
     }

@@ -43,7 +43,7 @@ namespace ns3
         m_fanet = fanet;
     }
 
-    void CongestionManager::StartTest(Ptr<FANETApplication> app, double startTime, uint32_t nodeId, Ipv4Address destAddress)
+    void CongestionManager::QueryNodeCongestionStatus(Ptr<FANETApplication> app, double startTime, uint32_t nodeId, Ipv4Address destAddress)
     {
         Simulator::Schedule(Seconds(startTime), &CongestionManager::SendRequest, this, app, nodeId, destAddress);
     }

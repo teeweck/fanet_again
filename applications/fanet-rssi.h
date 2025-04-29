@@ -28,7 +28,7 @@ namespace ns3
             int SendRequest(Ptr<FANETApplication> app, uint32_t nodeId, Ipv4Address destAddress);
             int SendResponse(Ptr<FANETApplication> app, uint32_t nodeId, Ipv4Address destAddress);
 
-            void StartTest(Ptr<FANETApplication> app, double startTime, uint32_t nodeId, Ipv4Address destAddress);
+            void QueryNodeRssiData(Ptr<FANETApplication> app, double startTime, uint32_t nodeId, Ipv4Address destAddress);
 
         private:
             double m_txPower;
