@@ -40,7 +40,6 @@ namespace ns3
                                 StringValue("animation.xml"),
                                 MakeStringAccessor(&FANETSimulator::fileName),
                                 MakeStringChecker())
-
                 .AddAttribute(  "simulationDuration",
                                 "Duration of simulation",
                                 DoubleValue(0.0),
@@ -218,18 +217,19 @@ namespace ns3
         //this->appHelper->InstallRSSIUpdate(0.0, 5.0);
 
         //this->appHelper->InstallTestP2P(PLR, 0.0, GDT_CLUSTER, 0, 1, 2, 20, 0.15);
-        //  this->appHelper->InstallTestP2P(PLR, 0.0, 1, 0, 1, 1, 20, 0.15);
+        //this->appHelper->InstallTestP2P(PLR_QUERY, 7.0, 0, 0, 0, 2);
         // this->appHelper->InstallTestClusterBroadcast(PLR, 0.0, 2, 0, 20, 0.2);
-        //this->appHelper->InstallTestClusterBroadcast(PLR, 0.0, 1, 0, 20, 0.2);
-        //this->appHelper->InstallTestNetworkBroadcast(PLR, 5.0, 0, 0, 20, 0.5);
+        
+        //this->appHelper->InstallTestNetworkBroadcast(PLR, 0.0, 0, 0, 20, 0.1);
+        //this->appHelper->InstallTestNetworkBroadcast(PLR_QUERY, 7, 0, 0, 20, 0.1);
         //this->appHelper->InstallTestP2P(LATENCY_QUERY, 5.0, 0, 0, 0, 2);
         //this->appHelper->InstallTestClusterBroadcast(LATENCY, 2.0, 0, 0);
         // this->appHelper->InstallTestClusterBroadcast(LATENCY, 2.0, 0, 1);
-        //this->appHelper->InstallTestClusterBroadcast(LATENCY_UPDATE, 1.0, 0, 2);
-        this->appHelper->InstallTestClusterBroadcast(LATENCY_QUERY, 5.0, 0, 2);
+        //
+        
         //this->appHelper->InstallTestNetworkBroadcast(LATENCY, 5.0, GDT_CLUSTER, 0);
         //this->appHelper->InstallTestP2P(RSSI, 5.0, GDT_CLUSTER, 0, 1, 0);
-        this->appHelper->InstallTestClusterBroadcast(RSSI, 5.0, 0, 2);
+        
         //this->appHelper->InstallTestNetworkBroadcast(RSSI, 5.0, GDT_CLUSTER, 0);
         //this->appHelper->InstallTestP2P(CONGESTION, 5.0, GDT_CLUSTER, 0, 1, 0);
         // this->appHelper->InstallTestClusterBroadcast(CONGESTION, 2.0, 0, 0);
@@ -246,6 +246,15 @@ namespace ns3
 
         //FANETDeviceHelper::PrintMacAddresses(fanet->GDTNode.Get(0));
 
+        // this->appHelper->InstallTestClusterBroadcast(PLR, 0.0, 0, 0, 20, 0.2);
+        // this->appHelper->InstallTestClusterBroadcast(PLR, 0.0, 0, 1, 20, 0.2);
+        // this->appHelper->InstallTestClusterBroadcast(PLR, 0.0, 0, 2, 20, 0.2);
+        this->appHelper->InstallTestClusterBroadcast(PLR_QUERY, 15.5, 0, 2);
+        // this->appHelper->InstallTestClusterBroadcast(LATENCY_UPDATE, 1.0, 0, 0);
+        // this->appHelper->InstallTestClusterBroadcast(LATENCY_UPDATE, 1.0, 0, 1);
+        // this->appHelper->InstallTestClusterBroadcast(LATENCY_UPDATE, 1.0, 0, 2);
+        this->appHelper->InstallTestClusterBroadcast(LATENCY_QUERY, 15.5, 0, 2);
+        this->appHelper->InstallTestClusterBroadcast(RSSI, 15.5, 0, 2);
 
         this->SetUpNetAnim();
 
@@ -254,14 +263,15 @@ namespace ns3
         this->anim->AnimateFANET(this->fanet);
 
         //FANETDeviceHelper::PrintMacToNodeIdMap();
+        Ptr<FANETApplication> app = DynamicCast<FANETApplication>(fanet->clusters[0].Get(2)->GetApplication(0));
+        Simulator::Schedule(Seconds(19.5), &NetworkStatisticInfo::PrintNetworkStatistics, app->netStatManager->m_networkStatisticInfo);
+        // for (uint32_t i = 0; i < fanet->allNodes.GetN(); i++)
+        // {
+        //     Ptr<FANETApplication> app = DynamicCast<FANETApplication>(fanet->allNodes.Get(i)->GetApplication(0));
+        //     Simulator::Schedule(Seconds(6.5), &NetworkStatisticInfo::PrintNetworkStatistics, app->netStatManager->m_networkStatisticInfo);
+        //     //Simulator::Schedule(Seconds(6.5), &NetworkStatisticInfo::PrintLatency, app->netStatManager->m_networkStatisticInfo);
 
-        for (uint32_t i = 0; i < fanet->allNodes.GetN(); i++)
-        {
-            Ptr<FANETApplication> app = DynamicCast<FANETApplication>(fanet->allNodes.Get(i)->GetApplication(0));
-            Simulator::Schedule(Seconds(6.5), &NetworkStatisticInfo::PrintNetworkStatistics, app->netStatManager->m_networkStatisticInfo);
-            //Simulator::Schedule(Seconds(6.5), &NetworkStatisticInfo::PrintLatency, app->netStatManager->m_networkStatisticInfo);
-
-        }
+        // }
 
         Simulator::Stop(Seconds(simDuration));
         Simulator::Run();
