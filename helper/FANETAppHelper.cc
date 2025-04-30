@@ -138,7 +138,7 @@ namespace ns3
                     m_fanet->clusters[i].Get(j), 0.0, simDuration,
                     [this, i](Ptr<ClusterNodeApp> app) {
                         app->SetUp(m_ipv4->GDTInterface.GetAddress(0), m_fanet->clusters[i], m_ipv4->clustersInterfaces[i], m_clusterPort, i, m_ipv4->GetClusterBaseIP(i));
-                        app->EnableInfoLog();
+                        //app->EnableInfoLog();
                         app->packetProcessor->SetAttribute("pktProcDelay", UintegerValue(m_pktProcDelay));
                         app->packetProcessor->SetAttribute("pktSendDelay", UintegerValue(m_pktSendDelay));
                         app->netStatManager->SetAttribute("interval", DoubleValue(m_interval));
@@ -150,7 +150,7 @@ namespace ns3
                         app->netStatManager->SetAttribute("txPower", DoubleValue(m_txPower));
                         app->netStatManager->SetAttribute("congestionThreshold", UintegerValue(m_congestionThreshold));
                         app->netStatManager->Setup(app->GetNode(), m_fanet);
-                        app->netStatManager->StartNetStat(7.0);
+                        app->netStatManager->StartNetStat(20.0);
                     }
                 ); 
             }
@@ -342,6 +342,12 @@ namespace ns3
         if (app) app->netStatManager->m_plrManager->StartPLRTest(app, startTime, destNodeId, destAddr, pktsToSend, interval);
     }
 
+    void FANETAppHelper::RunPLRQuery(Ptr<Node> node, double startTime, uint32_t destNodeId, Ipv4Address destAddr)
+    {
+        Ptr<FANETApplication> app = DynamicCast<FANETApplication>(node->GetApplication(0));
+        if (app) app->netStatManager->m_plrManager->QueryNodePLRData(app, startTime, destNodeId, destAddr);
+    }
+
     void FANETAppHelper::RunLatencyUpdate(Ptr<Node> node, double startTime, uint32_t destNodeId, Ipv4Address destAddr)
     {
         Ptr<FANETApplication> app = DynamicCast<FANETApplication>(node->GetApplication(0));
@@ -373,6 +379,11 @@ namespace ns3
         {
             case PLR: {
                 RunPLRTest(node, startTime, destNodeId, destAddr, pktsToSend, interval);
+                break;
+            }
+
+            case PLR_QUERY: {
+                RunPLRQuery(node, startTime, destNodeId, destAddr);
                 break;
             }
             
