@@ -22,7 +22,7 @@ namespace ns3
         FANETHeader header;
         packet->PeekHeader(header);
         ServiceType service = header.GetService();
-        if (service == PLR)
+        if (service == PLR || service == PLR_QUERY || service == PLR_UPDATE)
             byteTracker.PLRBytes.AddBytes(packet->GetSize());
         else if (service == LATENCY || service == LATENCY_UPDATE || service == LATENCY_QUERY)
             byteTracker.LatencyBytes.AddBytes(packet->GetSize());
