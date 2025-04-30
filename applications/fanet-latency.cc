@@ -210,24 +210,22 @@ namespace ns3
         {
             header = app->CreateHeader(RESPONSE, LATENCY_UPDATE, destAddress);
             packet = Create<Packet>((uint8_t*) &sentTime, sizeof(sentTime));
-            NS_LOG_INFO("At time " << Simulator::Now().GetSeconds()
-                << "s, Node " << app->GetNode()->GetId() 
-                << " sent latency update response to Node " << nodeId);
         }
         else
         {
             header = app->CreateHeader(RESPONSE, LATENCY_QUERY, destAddress);
             std::string latencyJsonStr = app->netStatManager->m_networkStatisticInfo->GetLatencyJsonStr();
             packet = Create<Packet>(reinterpret_cast<const uint8_t*>(latencyJsonStr.data()),  latencyJsonStr.size());
-            NS_LOG_INFO("At time " << Simulator::Now().GetSeconds()
-                << "s, Node " << app->GetNode()->GetId() 
-                << " sent latency query response to Node " << nodeId);
         }
              
         packet->AddHeader(header);
 
         FANETCommunication::SendPacket(app, packet, Ipv4Address::ConvertFrom(destAddress));
 
+        NS_LOG_INFO("At time " << Simulator::Now().GetSeconds() 
+            << "s, Node " << app->GetNode()->GetId() 
+            << " sent latency " << (req == RequestType::NETSTAT_UPDATE ? "update" : "query") 
+            << " response to Node " << nodeId);
 
     }
 
