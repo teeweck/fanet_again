@@ -19,6 +19,8 @@ namespace ns3
     enum ServiceType {
         GENERAL,
         PLR,
+        PLR_UPDATE,
+        PLR_QUERY,
         CH_PROMO,
         LATENCY,
         LATENCY_UPDATE,
