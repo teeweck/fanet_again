@@ -78,7 +78,7 @@ namespace ns3
         CongestionData data;
         packet->CopyData((uint8_t*) &data, sizeof(CongestionData));
    
-        app->netStatManager->m_networkStatisticInfo->StoreCongestionStatus(header->GetNodeId(), data.isCongested, data.lastUpdated);
+        app->netStatManager->m_networkStatisticInfo->StoreNetworkCongestionStatus(header->GetNodeId(), data);
 
         if (m_timeoutEvent[header->GetNodeId()].IsRunning())
         {
@@ -94,7 +94,7 @@ namespace ns3
 
     void CongestionManager::SendRequest(Ptr<FANETApplication> app, uint32_t nodeId, Ipv4Address destAddress)
     {
-        FANETHeader header = app->CreateHeader(REQUEST, CONGESTION, destAddress);
+        FANETHeader header = app->CreateHeader(REQUEST, CONGESTION_QUERY, destAddress);
 
         Ptr<Packet> packet = Create<Packet>();
         packet->AddHeader(header);
@@ -141,10 +141,13 @@ namespace ns3
     void CongestionManager::SendResponse(Ptr<FANETApplication> app, uint32_t nodeId, Ipv4Address destAddress)
     {
         
-        FANETHeader header = app->CreateHeader(RESPONSE, CONGESTION, destAddress);
+        FANETHeader header = app->CreateHeader(RESPONSE, CONGESTION_QUERY, destAddress);
 
         bool results = isCongested(app->packetProcessor);
-        CongestionData data = CongestionData { .isCongested = results, .lastUpdated = Simulator::Now().GetSeconds()};
+        double time = Simulator::Now().GetSeconds();
+        app->netStatManager->m_networkStatisticInfo->StoreCongestionStatus(results, time);
+        
+        CongestionData data = app->netStatManager->m_networkStatisticInfo->GetCongestionSatus();
 
         Ptr<Packet> packet = Create<Packet>((uint8_t*) &data, sizeof(CongestionData));
         packet->AddHeader(header);
