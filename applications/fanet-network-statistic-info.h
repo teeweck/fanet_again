@@ -53,31 +53,30 @@ namespace ns3
             void StoreTxPLR(uint32_t nodeId, double plr, double time);
             void StoreRxPLR(uint32_t nodeId, double latency, double time);
             void StoreLatency(uint32_t nodeId, double latency, double time);
-            void StoreCongestionStatus(uint32_t nodeId, bool isCongested, double time);
+            void StoreCongestionStatus(bool isCongested, double time);
 
             void StoreNetworkRSSI(uint32_t nodeId, std::map<uint32_t, RSSIData> nodeRSSI);
             void StoreNetworkTxPLR(uint32_t nodeId, std::map<uint32_t, PLRData> nodeTxPLR);
             void StoreNetworkRxPLR(uint32_t nodeId, std::map<uint32_t, PLRData> nodeRxPLR);
             void StoreNetworkLatency(uint32_t nodeId, std::map<uint32_t, RTTData> nodeLatency);
-            void StoreNetworkCongestionStatus(uint32_t nodeId, std::map<uint32_t, CongestionData> nodeCongestionStatus);
+            void StoreNetworkCongestionStatus(uint32_t nodeId, CongestionData nodeCongestionStatus);
             
             RSSIData GetRSSI(uint32_t nodeId);
             PLRData GetTxPLR(uint32_t nodeId);
             PLRData GetRxPLR(uint32_t nodeId);
             RTTData GetLatency(uint32_t nodeId);
-            CongestionData GetCongestionSatus(uint32_t nodeId);
+            CongestionData GetCongestionSatus();
 
             const std::map<uint32_t, RSSIData>& GetRSSI() const;
             const std::map<uint32_t, PLRData>& GetRxPLR() const;
             const std::map<uint32_t, PLRData>& GetTxPLR() const;
             const std::map<uint32_t, RTTData>& GetLatency() const;
-            const std::map<uint32_t, CongestionData>& GetCongestionStatus() const;
 
             const std::map<uint32_t, RSSIData>& GetNetworkRSSI(uint32_t nodeId) const;
             const std::map<uint32_t, PLRData>& GetNetworkRxPLR(uint32_t nodeId) const;
             const std::map<uint32_t, PLRData>& GetNetworkTxPLR(uint32_t nodeId) const;
             const std::map<uint32_t, RTTData>& GetNetworkLatency(uint32_t nodeId) const;
-            const std::map<uint32_t, CongestionData>& GetNetworkCongestionStatus(uint32_t nodeId) const;
+            CongestionData GetNetworkCongestionStatus(uint32_t nodeId);
 
             json GetRSSIJson() const;
             json GetTxPLRJson() const;
@@ -103,19 +102,21 @@ namespace ns3
             void PrintNetworkStatistics();
         
         private:
+            // Store the congestion status of node
+            CongestionData m_congestionStatus;
+
             // Maps for nodes to store the Network Statistics they have gathered from their neighbours
             std::map<uint32_t, RSSIData> m_RSSI;
             std::map<uint32_t, PLRData> m_txPLR;
             std::map<uint32_t, PLRData> m_rxPLR;
             std::map<uint32_t, RTTData> m_latency;
-            std::map<uint32_t, CongestionData> m_congestionStatus;
 
             // Maps for Cluster Heads/GDT to store all the NetStat information of many nodes
             std::map<uint32_t, std::map<uint32_t, RSSIData>> m_networkRSSI;
             std::map<uint32_t, std::map<uint32_t, PLRData>> m_networkTxPLR;
             std::map<uint32_t, std::map<uint32_t, PLRData>> m_networkRxPLR;
             std::map<uint32_t, std::map<uint32_t, RTTData>> m_networkLatency;
-            std::map<uint32_t, std::map<uint32_t , CongestionData>> m_networkCongestionStatus;
+            std::map<uint32_t , CongestionData> m_networkCongestionStatus;
 
     };
 }

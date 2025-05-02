@@ -45,9 +45,9 @@ namespace ns3
         m_latency[nodeId] = RTTData {.RTT = latency, .lastUpdated = time};
     }
 
-    void NetworkStatisticInfo::StoreCongestionStatus(uint32_t nodeId, bool isCongested, double time)
+    void NetworkStatisticInfo::StoreCongestionStatus(bool isCongested, double time)
     {
-        m_congestionStatus[nodeId] = CongestionData {.isCongested = isCongested, .lastUpdated = time };
+        m_congestionStatus = CongestionData {.isCongested = isCongested, .lastUpdated = time };
     }
 
     void NetworkStatisticInfo::StoreNetworkRSSI(uint32_t nodeId, std::map<uint32_t, RSSIData> nodeRSSI)
@@ -70,7 +70,7 @@ namespace ns3
         m_networkLatency[nodeId] = nodeLatency;
     }
 
-    void NetworkStatisticInfo::StoreNetworkCongestionStatus(uint32_t nodeId, std::map<uint32_t, CongestionData> nodeCongestionStatus)
+    void NetworkStatisticInfo::StoreNetworkCongestionStatus(uint32_t nodeId, CongestionData nodeCongestionStatus)
     {
         m_networkCongestionStatus[nodeId] = nodeCongestionStatus;
     }
@@ -95,9 +95,9 @@ namespace ns3
         return m_latency.at(nodeId);
     }
 
-    CongestionData NetworkStatisticInfo::GetCongestionSatus(uint32_t nodeId)
+    CongestionData NetworkStatisticInfo::GetCongestionSatus()
     {
-        return m_congestionStatus.at(nodeId);
+        return m_congestionStatus;
     }
     
     const std::map<uint32_t, RSSIData>& NetworkStatisticInfo::GetRSSI() const
@@ -120,11 +120,6 @@ namespace ns3
         return m_latency;
     }
 
-    const std::map<uint32_t, CongestionData>& NetworkStatisticInfo::GetCongestionStatus() const
-    {
-        return m_congestionStatus;
-    }
-
     const std::map<uint32_t, RSSIData>& NetworkStatisticInfo::GetNetworkRSSI(uint32_t nodeId) const
     {
         return m_networkRSSI.at(nodeId); // .at() gives const access and throws if not found
@@ -145,7 +140,7 @@ namespace ns3
         return m_networkLatency.at(nodeId);
     }
 
-    const std::map<uint32_t, CongestionData>& NetworkStatisticInfo::GetNetworkCongestionStatus(uint32_t nodeId) const
+    CongestionData NetworkStatisticInfo::GetNetworkCongestionStatus(uint32_t nodeId) 
     {
         return m_networkCongestionStatus.at(nodeId);
     }
@@ -220,17 +215,9 @@ namespace ns3
     {
         Ptr<Node> node = GetObject<Node>();
 
-        
-        for (const auto& entry : m_congestionStatus)
-        {
-            std::cout << "======== Node " << node->GetId() << " ==========" << std::endl;
-            uint32_t nodeId = entry.first;
-            const CongestionData& data = entry.second;
-
-            std::cout << "NodeId: " << nodeId
-                      << "  Congestion Status: " << (data.isCongested ? "Congested" : "Not Congested")
-                      << "  Last Updated: " << data.lastUpdated << std::endl;
-        }        
+        std::cout << "======== Node " << node->GetId() << " ==========" << std::endl;
+        std::cout << "Congestion Status: " << (m_congestionStatus.isCongested ? "Congested" : "Not Congested")
+                    << "  Last Updated: " << m_congestionStatus.lastUpdated << std::endl;
     }
 
     void NetworkStatisticInfo::PrintNetworkRSSI()
@@ -318,16 +305,13 @@ namespace ns3
         std::cout << "\n--- Congestion Status ---\n";
         if (m_networkCongestionStatus.size() == 0)
             std::cout << "\n{ No Data }\n";
-        for (const auto& [nodeId, congestionStatusMap] : m_networkCongestionStatus)
+        for (const auto& [nodeId, congestionData] : m_networkCongestionStatus)
         {
             std::cout << "Node ID: " << nodeId << std::endl;
-            for (const auto& [targetNodeId, congestionData] : congestionStatusMap)
-            {
-                std::cout << "  -> Target Node ID: " << targetNodeId
+            std::cout << "  -> "
                         << ", TxPLR: " << congestionData.isCongested
                         << ", Last Updated: " << congestionData.lastUpdated
                         << std::endl;
-            }
         }
 
         std::cout << "\n==============================================================\n" << std::endl;
@@ -373,14 +357,9 @@ namespace ns3
         }
 
         std::cout << "\n--- Congestion Status ---\n";
-        for (const auto& entry : m_congestionStatus)
-        {
-            uint32_t nodeId = entry.first;
-            const CongestionData& data = entry.second;
-            std::cout << "NodeId " << nodeId << ": " 
-                    << (data.isCongested ? "Congested" : "Not Congested")
-                    << ", Last Updated = " << data.lastUpdated << "\n";
-        }
+        std::cout << "Congestion Status: " 
+                << (m_congestionStatus.isCongested ? "Congested" : "Not Congested")
+                << ", Last Updated = " << m_congestionStatus.lastUpdated << "\n";
     }
 
 
