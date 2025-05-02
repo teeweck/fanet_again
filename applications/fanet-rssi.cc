@@ -207,7 +207,7 @@ namespace ns3
 
     int RSSIManager::SendRequest(Ptr<FANETApplication> app, uint32_t nodeId, Ipv4Address destAddress)
     {
-        FANETHeader header = app->CreateHeader(REQUEST, RSSI, destAddress);
+        FANETHeader header = app->CreateHeader(REQUEST, RSSI_QUERY, destAddress);
         // FANETHeader header;
         // header.SetType(REQUEST);
         // header.SetService(RSSI); 
@@ -259,7 +259,7 @@ namespace ns3
 
     int RSSIManager::SendResponse(Ptr<FANETApplication> app, uint32_t nodeId, Ipv4Address destAddress)
     {
-        FANETHeader header = app->CreateHeader(RESPONSE, RSSI, destAddress);
+        FANETHeader header = app->CreateHeader(RESPONSE, RSSI_QUERY, destAddress);
         // FANETHeader header;
         // header.SetType(RESPONSE);
         // header.SetService(RSSI);

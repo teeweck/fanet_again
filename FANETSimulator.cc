@@ -254,7 +254,8 @@ namespace ns3
         // this->appHelper->InstallTestClusterBroadcast(LATENCY_UPDATE, 1.0, 0, 1);
         // this->appHelper->InstallTestClusterBroadcast(LATENCY_UPDATE, 1.0, 0, 2);
         this->appHelper->InstallTestClusterBroadcast(LATENCY_QUERY, 15.5, 0, 2);
-        this->appHelper->InstallTestClusterBroadcast(RSSI, 15.5, 0, 2);
+        this->appHelper->InstallTestClusterBroadcast(RSSI_QUERY, 15.5, 0, 2);
+        this->appHelper->InstallTestClusterBroadcast(CONGESTION_QUERY, 15.5, 0, 2);
 
         this->SetUpNetAnim();
 

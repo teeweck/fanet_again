@@ -119,10 +119,10 @@ namespace ns3
         pktProcessor->RegisterHandler(app->serviceHandlers, RESPONSE, LATENCY_UPDATE, [this, app] (FANETHeader* header, Ptr<Packet> packet, Address from) { this->m_latencyManager->HandleResponse(app, header, packet, from ); });
         pktProcessor->RegisterHandler(app->serviceHandlers, REQUEST, LATENCY_QUERY, [this, app] (FANETHeader* header, Ptr<Packet> packet, Address from) { this->m_latencyManager->HandleRequest(app, header, packet, from ); });
         pktProcessor->RegisterHandler(app->serviceHandlers, RESPONSE, LATENCY_QUERY, [this, app] (FANETHeader* header, Ptr<Packet> packet, Address from) { this->m_latencyManager->HandleResponse(app, header, packet, from ); });
-        pktProcessor->RegisterHandler(app->serviceHandlers, REQUEST, RSSI, [this, app] (FANETHeader* header, Ptr<Packet> packet, Address from) { this->m_rssiManager->HandleRequest(app, header, packet, from ); });
-        pktProcessor->RegisterHandler(app->serviceHandlers, RESPONSE, RSSI, [this, app] (FANETHeader* header, Ptr<Packet> packet, Address from) { this->m_rssiManager->HandleResponse(app, header, packet, from ); });
-        pktProcessor->RegisterHandler(app->serviceHandlers, REQUEST, CONGESTION, [this, app] (FANETHeader* header, Ptr<Packet> packet, Address from) { this->m_congestionManager->HandleRequest(app, header, packet, from); });
-        pktProcessor->RegisterHandler(app->serviceHandlers, RESPONSE, CONGESTION, [this, app] (FANETHeader* header, Ptr<Packet> packet, Address from) { this->m_congestionManager->HandleResponse(app, header, packet, from); });
+        pktProcessor->RegisterHandler(app->serviceHandlers, REQUEST, RSSI_QUERY, [this, app] (FANETHeader* header, Ptr<Packet> packet, Address from) { this->m_rssiManager->HandleRequest(app, header, packet, from ); });
+        pktProcessor->RegisterHandler(app->serviceHandlers, RESPONSE, RSSI_QUERY, [this, app] (FANETHeader* header, Ptr<Packet> packet, Address from) { this->m_rssiManager->HandleResponse(app, header, packet, from ); });
+        pktProcessor->RegisterHandler(app->serviceHandlers, REQUEST, CONGESTION_QUERY, [this, app] (FANETHeader* header, Ptr<Packet> packet, Address from) { this->m_congestionManager->HandleRequest(app, header, packet, from); });
+        pktProcessor->RegisterHandler(app->serviceHandlers, RESPONSE, CONGESTION_QUERY, [this, app] (FANETHeader* header, Ptr<Packet> packet, Address from) { this->m_congestionManager->HandleResponse(app, header, packet, from); });
     }
 
     void NetworkStatisticManager::StartNetStat(double interval)
@@ -147,7 +147,7 @@ namespace ns3
         Ipv4Address clusterBroadcastAddress = DynamicCast<ClusterNodeApp>(m_app)->GetClusterBroadcastIP();
 
         m_plrManager->StartPLRTest(m_app, 0.0, nodeId, clusterBroadcastAddress, m_plrDataPktToSend, m_plrDataPktInterval);
-        m_congestionManager->QueryNodeCongestionStatus(m_app, 0.0, nodeId, clusterBroadcastAddress);
+        //m_congestionManager->QueryNodeCongestionStatus(m_app, 0.0, nodeId, clusterBroadcastAddress);
         m_latencyManager->MeasureLatencyToNode(m_app, 0.0, nodeId, clusterBroadcastAddress);
         //m_rssiManager->StartTest(m_app, 0.0, nodeId, clusterBroadcastAddress);
     }

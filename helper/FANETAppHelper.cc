@@ -150,7 +150,7 @@ namespace ns3
                         app->netStatManager->SetAttribute("txPower", DoubleValue(m_txPower));
                         app->netStatManager->SetAttribute("congestionThreshold", UintegerValue(m_congestionThreshold));
                         app->netStatManager->Setup(app->GetNode(), m_fanet);
-                        app->netStatManager->StartNetStat(20.0);
+                        app->netStatManager->StartNetStat(7.0);
                     }
                 ); 
             }
@@ -397,12 +397,12 @@ namespace ns3
                 break;
             }
 
-            case RSSI: {
+            case RSSI_QUERY: {
                 RunRSSIRetrival(node, startTime, destNodeId, destAddr);
                 break;
             }
 
-            case CONGESTION: {
+            case CONGESTION_QUERY: {
                 RunCongestionStatusRetrival(node, startTime, destNodeId, destAddr);
             }
 

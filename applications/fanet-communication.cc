@@ -26,9 +26,9 @@ namespace ns3
             byteTracker.PLRBytes.AddBytes(packet->GetSize());
         else if (service == LATENCY || service == LATENCY_UPDATE || service == LATENCY_QUERY)
             byteTracker.LatencyBytes.AddBytes(packet->GetSize());
-        else if (service == RSSI)
+        else if (service == RSSI_QUERY)
             byteTracker.RSSIBytes.AddBytes(packet->GetSize());
-        else if (service == CONGESTION)
+        else if (service == CONGESTION_QUERY)
             byteTracker.CongestionBytes.AddBytes(packet->GetSize());
 
 

@@ -25,8 +25,8 @@ namespace ns3
         LATENCY,
         LATENCY_UPDATE,
         LATENCY_QUERY,
-        RSSI,
-        CONGESTION,
+        RSSI_QUERY,
+        CONGESTION_QUERY,
         OTHER_SERVICE
     };
 
