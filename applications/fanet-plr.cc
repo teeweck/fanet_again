@@ -124,9 +124,11 @@ namespace ns3
         else
             senderIp = InetSocketAddress::ConvertFrom(from).GetIpv4();
 
+        app->netStatManager->m_networkStatisticInfo->StoreRxPLR(header->GetNodeId(), CalculatePLR(header->GetNodeId()), Simulator::Now().GetSeconds());
         m_seqNumRcv[header->GetNodeId()].clear();
         m_expectedSeqPLR[header->GetNodeId()] = 0;
-        
+        m_lostPacketsPLR[header->GetNodeId()] = 0;
+        m_receivedPacketsPLR[header->GetNodeId()] = 0;
         
         NS_LOG_INFO("At time " << Simulator::Now().GetSeconds() 
             << "s, Node " << app->GetNode()->GetId() 
@@ -150,6 +152,7 @@ namespace ns3
 
             m_packetsSentPLR[header->GetNodeId()] = 0;
             m_sequenceNumberPLR[header->GetNodeId()] = 0;
+            
 
             app->netStatManager->m_networkStatisticInfo->StoreTxPLR(header->GetNodeId(), plr, Simulator::Now().GetSeconds());
         }
@@ -406,8 +409,9 @@ namespace ns3
         if (type == RequestType::NETSTAT_UPDATE)
         {
             header = app->CreateHeader(PacketType::RESPONSE, ServiceType::PLR_UPDATE, destAddress);
-            double plr = CalculatePLR(nodeId);
-            app->netStatManager->m_networkStatisticInfo->StoreRxPLR(nodeId, plr, Simulator::Now().GetSeconds());
+            std::map<uint32_t, PLRData> rxPLR = app->netStatManager->m_networkStatisticInfo->GetRxPLR();
+            double plr = rxPLR.at(nodeId).plr;
+            //app->netStatManager->m_networkStatisticInfo->StoreRxPLR(nodeId, plr, Simulator::Now().GetSeconds());
             packet = Create<Packet>(reinterpret_cast<const uint8_t*>(&plr), sizeof(double));
         }
         else
