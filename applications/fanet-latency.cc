@@ -214,8 +214,11 @@ namespace ns3
         {
             Ptr<ClusterNodeApp> clusterNodeApp = DynamicCast<ClusterNodeApp>(app);
 
-            if (clusterNodeApp->chPromoManager.GetCHStatus())
+            if (type == RequestType::NETSTAT_UPDATE && clusterNodeApp->chPromoManager.GetCHStatus())
+            {
+                NS_LOG_UNCOND("HELLO");
                 FANETCommunication::SendPacket(app, packet, clusterNodeApp->GetGdtIp());
+            }
             
             if (clusterNodeApp)
             {
