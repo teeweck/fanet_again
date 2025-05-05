@@ -334,7 +334,7 @@ namespace ns3
         {
             std::cout << "Node ID: " << nodeId << std::endl;
             std::cout << "  -> "
-                        << ", Congestion Status: " << (congestionData.isCongested ? "Congested" : "Not Congested")
+                        << "Congestion Status: " << (congestionData.isCongested ? "Congested" : "Not Congested")
                         << ", Last Updated: " << congestionData.lastUpdated
                         << std::endl;
         }

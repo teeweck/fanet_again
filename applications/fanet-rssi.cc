@@ -213,6 +213,21 @@ namespace ns3
         Ptr<Packet> packet = Create<Packet>();
         packet->AddHeader(header);
 
+        if (nodeId == 0 && destAddress == Ipv4Address("0.0.0.0"))
+        {
+            Ptr<GDTApp> gdtApp = DynamicCast<GDTApp>(app);
+            gdtApp->SendPacketToClusterHeads(packet);
+            NS_LOG_INFO("At time " << Simulator::Now().GetSeconds() << "s, GDT Node " 
+                << app->GetNode()->GetId() << " sent RSSI request to Cluster Heads");
+
+            for (size_t i = 0; i < gdtApp->CHAddresses.size(); i++)
+            {
+                m_timeoutEvent[FANETAddressHelper::GetNodeIdFromIpv4(gdtApp->CHAddresses[i])];
+            }
+            return 1;
+        }
+
+
         int sentBytes = FANETCommunication::SendPacket(app, packet, destAddress);
 
         if (destAddress.IsBroadcast())

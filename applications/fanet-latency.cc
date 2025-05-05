@@ -178,7 +178,7 @@ namespace ns3
             Ptr<GDTApp> gdtApp = DynamicCast<GDTApp>(app);
             gdtApp->SendPacketToClusterHeads(packet);
             NS_LOG_INFO("At time " << Simulator::Now().GetSeconds() << "s, GDT Node " 
-                << app->GetNode()->GetId() << " sent Congestion request to Cluster Heads");
+                << app->GetNode()->GetId() << " sent Latency request to Cluster Heads");
 
             for (size_t i = 0; i < gdtApp->CHAddresses.size(); i++)
             {
