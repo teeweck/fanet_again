@@ -191,6 +191,10 @@ namespace ns3
         else if (FANETAddressHelper::IsClusterBroadcast(destAddress))
         {
             Ptr<ClusterNodeApp> clusterNodeApp = DynamicCast<ClusterNodeApp>(app);
+
+            if (clusterNodeApp->chPromoManager.GetCHStatus())
+                FANETCommunication::SendPacket(app, packet, clusterNodeApp->GetGdtIp());
+            
             if (clusterNodeApp)
             {
                 NodeContainer cluster = m_fanet->clusters[clusterNodeApp->GetClusterIndex()];

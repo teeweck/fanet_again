@@ -228,6 +228,9 @@ namespace ns3
         else if (FANETAddressHelper::IsClusterBroadcast(destAddress))
         {
             Ptr<ClusterNodeApp> clusterNodeApp = DynamicCast<ClusterNodeApp>(app);
+            if (clusterNodeApp->chPromoManager.GetCHStatus())
+                FANETCommunication::SendPacket(app, packet, clusterNodeApp->GetGdtIp());
+        
             if (clusterNodeApp)
             {
                 NodeContainer cluster = m_fanet->clusters[clusterNodeApp->GetClusterIndex()];
@@ -323,17 +326,19 @@ namespace ns3
             else if (FANETAddressHelper::IsClusterBroadcast(destAddress))
             {
                 Ptr<ClusterNodeApp> clusterNodeApp = DynamicCast<ClusterNodeApp>(app);
-
-                    uint32_t clusterId = clusterNodeApp->GetClusterIndex();
-                    NodeContainer cluster = m_fanet->clusters[clusterId];
-                    for (uint32_t i = 0; i < cluster.GetN(); i++)
-                    {
-                        // if (app->GetNode()->GetId() == cluster.Get(i)->GetId()){
-                        //     continue;
-                        // }
-                        m_sequenceNumberPLR[cluster.Get(i)->GetId()]++;
-                        m_packetsSentPLR[cluster.Get(i)->GetId()]++;
-                    }
+                if (clusterNodeApp->chPromoManager.GetCHStatus())
+                    FANETCommunication::SendPacket(app, packet, clusterNodeApp->GetGdtIp());
+                
+                uint32_t clusterId = clusterNodeApp->GetClusterIndex();
+                NodeContainer cluster = m_fanet->clusters[clusterId];
+                for (uint32_t i = 0; i < cluster.GetN(); i++)
+                {
+                    // if (app->GetNode()->GetId() == cluster.Get(i)->GetId()){
+                    //     continue;
+                    // }
+                    m_sequenceNumberPLR[cluster.Get(i)->GetId()]++;
+                    m_packetsSentPLR[cluster.Get(i)->GetId()]++;
+                }
             }
             else 
             {
