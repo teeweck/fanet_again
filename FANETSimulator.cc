@@ -155,6 +155,7 @@ namespace ns3
     {
         this->ipv4->SetBases(this->fanetDevices->GDTDevice,  this->fanetDevices->clustersDevices, this->fanetDevices->clustersLinkDevices);
         FANETAddressHelper::MapNodeIdtoIpv4(fanet->allNodes);
+        FANETAddressHelper::MapIpv4ToNodeId(fanet->allNodes);
     }
 
     void FANETSimulator::SetUpNetAnim()
@@ -249,6 +250,12 @@ namespace ns3
         // this->appHelper->InstallTestP2P(LATENCY_UPDATE, 5.0, 0, 0, 0, 2);
         // this->appHelper->InstallTestClusterBroadcast(LATENCY_UPDATE, 1.0, 0, 2);
 
+        // Ptr<GDTApp> gdtApp = DynamicCast<GDTApp>(fanet->GDTNode.Get(0)->GetApplication(0));
+        // Simulator::Schedule(Seconds(20.5), &GDTApp::SendPacketToClusterHeads, gdtApp, ipv4->CHAddresses);
+
+        Ptr<GDTApp> gdtApp = DynamicCast<GDTApp>(fanet->GDTNode.Get(0)->GetApplication(0));
+        Ptr<FANETApplication> app =  DynamicCast<FANETApplication>(fanet->GDTNode.Get(0)->GetApplication(0));
+        gdtApp->netStatManager->m_congestionManager->QueryNodeCongestionStatus(app, 3.5, 0, Ipv4Address("0.0.0.0"));
         
         this->appHelper->InstallTestClusterBroadcast(PLR_QUERY, 19.5, 0, 2);
         this->appHelper->InstallTestClusterBroadcast(LATENCY_QUERY, 19.5, 0, 2);
@@ -262,7 +269,7 @@ namespace ns3
         this->anim->AnimateFANET(this->fanet);
 
         //FANETDeviceHelper::PrintMacToNodeIdMap();
-        Ptr<FANETApplication> app = DynamicCast<FANETApplication>(fanet->clusters[0].Get(2)->GetApplication(0));
+        //Ptr<FANETApplication> app = DynamicCast<FANETApplication>(fanet->GDTNode.Get(0)->GetApplication(0));
         Simulator::Schedule(Seconds(20.0), &NetworkStatisticInfo::PrintNetworkStatistics, app->netStatManager->m_networkStatisticInfo);
         // for (uint32_t i = 0; i < fanet->allNodes.GetN(); i++)
         // {

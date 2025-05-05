@@ -61,7 +61,6 @@ namespace ns3
     { 
         for (size_t i = 0; i < CHAddresses.size(); i++)
         {
-            NS_LOG_UNCOND("HELLO");
             Ptr<FANETApplication> app = DynamicCast<FANETApplication>(Ptr<Object>(this));
 
             FANETCommunication::SendPacket(app, packet, CHAddresses[i]);

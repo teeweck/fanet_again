@@ -5,6 +5,7 @@
 #include "ns3/fanet-packet-processor.h"
 #include "ns3/FANETAddressHelper.h"
 #include "ns3/fanet-network-statistic.h"
+#include "ns3/gdt-app.h"
 
 namespace ns3
 {
@@ -99,6 +100,20 @@ namespace ns3
 
         Ptr<Packet> packet = Create<Packet>();
         packet->AddHeader(header);
+
+        if (nodeId == 0 && destAddress == Ipv4Address("0.0.0.0"))
+        {
+            Ptr<GDTApp> gdtApp = DynamicCast<GDTApp>(app);
+            gdtApp->SendPacketToClusterHeads(packet);
+            NS_LOG_INFO("At time " << Simulator::Now().GetSeconds() << "s, GDT Node " 
+                << app->GetNode()->GetId() << " sent Congestion request to Cluster Heads");
+
+            for (size_t i = 0; i < gdtApp->CHAddresses.size(); i++)
+            {
+                m_timeoutEvent[i] = Simulator::Schedule(Seconds(m_timeout), &CongestionManager::HandleTimeout, this, app, FANETAddressHelper::GetNodeIdFromIpv4(gdtApp->CHAddresses[i]));
+            }
+            return;
+        }
 
         int sentBytes = FANETCommunication::SendPacket(app, packet, destAddress);
 
