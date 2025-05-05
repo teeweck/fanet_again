@@ -204,6 +204,27 @@ namespace ns3
         Ptr<Packet> packet = Create<Packet>();
         packet->AddHeader(header);
 
+        if (nodeId == 0 && destAddress == Ipv4Address("0.0.0.0"))
+        {
+            Ptr<GDTApp> gdtApp = DynamicCast<GDTApp>(app);
+            gdtApp->SendPacketToClusterHeads(packet);
+            NS_LOG_INFO("At time " << Simulator::Now().GetSeconds() << "s, GDT Node " 
+                << app->GetNode()->GetId() << " sent PLR " << (type == RequestType::NETSTAT_UPDATE ? "update" : "query") << " request to Cluster Heads");
+
+            for (size_t i = 0; i < gdtApp->CHAddresses.size(); i++)
+            {
+                uint64_t reqId = GenerateRequestId();
+                uint32_t id = FANETAddressHelper::GetNodeIdFromIpv4(gdtApp->CHAddresses[i]);
+                m_timeoutEvent[id].push_back(RequestEvent {
+                    .timeoutEvent = Simulator::Schedule(Seconds(m_timeout), &PLRManager::HandleTimeout, this, app, id, reqId),
+                    .type = type,
+                    .status = RequestStatus::IN_PROGRESS,
+                    .requestId = reqId
+                });
+            }
+            return;
+        }
+
         FANETCommunication::SendPacket(app, packet, destAddress);
 
         NS_LOG_INFO("At time " << Simulator::Now().GetSeconds() 
@@ -298,6 +319,26 @@ namespace ns3
 
             Ptr<Packet> packet = Create<Packet>((uint8_t*) &m_sequenceNumberPLR[nodeId], sizeof(uint32_t));
             packet->AddHeader(header);
+
+            if (nodeId == 0 && destAddress == Ipv4Address("0.0.0.0"))
+            {
+                Ptr<GDTApp> gdtApp = DynamicCast<GDTApp>(app);
+                gdtApp->SendPacketToClusterHeads(packet);
+                NS_LOG_INFO("At time " << Simulator::Now().GetSeconds() << "s, GDT Node " 
+                    << " sent PLR packet to Cluster Heads (Seq No. = " 
+                    << m_sequenceNumberPLR[nodeId] << ")");
+
+                m_sequenceNumberPLR[0]++;
+                m_packetsSentPLR[0]++;
+                for (size_t i = 0; i < gdtApp->CHAddresses.size(); i++)
+                {
+                    m_sequenceNumberPLR[FANETAddressHelper::GetNodeIdFromIpv4(gdtApp->CHAddresses[i])]++;
+                    m_packetsSentPLR[FANETAddressHelper::GetNodeIdFromIpv4(gdtApp->CHAddresses[i])]++;
+                }
+
+                Simulator::Schedule(Seconds(interval), &PLRManager::SendData, this, app, nodeId, destAddress, pktsToSend, interval);
+                return;
+            }
             
             int bytesSent = FANETCommunication::SendPacket(app, packet, destAddress);
 
