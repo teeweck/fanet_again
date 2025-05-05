@@ -208,18 +208,6 @@ namespace ns3
     int RSSIManager::SendRequest(Ptr<FANETApplication> app, uint32_t nodeId, Ipv4Address destAddress)
     {
         FANETHeader header = app->CreateHeader(REQUEST, RSSI_QUERY, destAddress);
-        // FANETHeader header;
-        // header.SetType(REQUEST);
-        // header.SetService(RSSI); 
-        // if (Ptr<GDTApp> gdtapp = DynamicCast<GDTApp>(app)) header.SetClusterId(9999);
-        // else if (Ptr<ClusterNodeApp> clusterNodeApp = DynamicCast<ClusterNodeApp>(app)) header.SetClusterId(clusterNodeApp->GetClusterIndex());
-        // header.SetNodeId(app->GetNode()->GetId());
-        // if (destAddress.IsBroadcast()) {
-        //     header.SetIsBroadcast(true);
-        //     Ptr<Ipv4> ipv4 = app->GetNode()->GetObject<Ipv4>();
-        //     header.SetBroadcastFrom(ipv4->GetAddress(1, 0).GetLocal());
-        //     if (Ptr<GDTApp> gdtapp = DynamicCast<GDTApp>(app)) header.SetIsBroadcastForwarding(true);
-        // }
 
         Ptr<Packet> packet = Create<Packet>();
         packet->AddHeader(header);
@@ -260,12 +248,6 @@ namespace ns3
     int RSSIManager::SendResponse(Ptr<FANETApplication> app, uint32_t nodeId, Ipv4Address destAddress)
     {
         FANETHeader header = app->CreateHeader(RESPONSE, RSSI_QUERY, destAddress);
-        // FANETHeader header;
-        // header.SetType(RESPONSE);
-        // header.SetService(RSSI);
-        // if (Ptr<GDTApp> gdtapp = DynamicCast<GDTApp>(app)) header.SetClusterId(9999);
-        // else if (Ptr<ClusterNodeApp> clusterNodeApp = DynamicCast<ClusterNodeApp>(app)) header.SetClusterId(clusterNodeApp->GetClusterIndex());
-        // header.SetNodeId(app->GetNode()->GetId());
 
         // Get RSSI data and convert to a space-separated string with 3 decimal places
         std::ostringstream oss;

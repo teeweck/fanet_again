@@ -277,13 +277,11 @@ namespace ns3
 
     void LatencyManager::HandleTimeout(Ptr<FANETApplication> app, uint32_t nodeId, uint64_t reqId)
     {
-        NS_LOG_UNCOND(nodeId);        
         auto &requests = m_timeoutEvent[nodeId];
         auto it = std::find_if(requests.begin(), requests.end(), [reqId](const RequestEvent& event){ return event.requestId == reqId; });
 
         if (it != requests.end())
         {
-            RequestEvent &event = *it;
             if (it->retryCount < m_maxRetries)
             {
                 it->retryCount++;
