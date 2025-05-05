@@ -158,6 +158,7 @@ namespace ns3
         }
 
         app->netStatManager->m_networkStatisticInfo->StoreNetworkRSSI(header->GetNodeId(), nodeRSSI);
+        app->netStatManager->m_networkStatisticInfo->StoreNetworkRSSI(app->GetNode()->GetId(), app->netStatManager->m_networkStatisticInfo->GetOwnRSSI());
 
 
         // Parse the string into individual RSSI values

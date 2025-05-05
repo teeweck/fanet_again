@@ -145,6 +145,31 @@ namespace ns3
         return m_networkCongestionStatus.at(nodeId);
     }
 
+    const std::map<uint32_t, RSSIData>& NetworkStatisticInfo::GetOwnRSSI() const
+    {
+        return m_RSSI; 
+    }
+
+    const std::map<uint32_t, PLRData>& NetworkStatisticInfo::GetOwnRxPLR() const
+    {
+        return m_txPLR;
+    }
+
+    const std::map<uint32_t, PLRData>& NetworkStatisticInfo::GetOwnTxPLR() const
+    {
+        return m_txPLR;
+    }
+
+    const std::map<uint32_t, RTTData>& NetworkStatisticInfo::GetOwnLatency() const
+    {
+        return m_latency;
+    }
+
+    CongestionData NetworkStatisticInfo::GetOwnCongestionStatus() 
+    {
+        return m_congestionStatus;
+    }
+
     void NetworkStatisticInfo::PrintRSSI()
     {
         

@@ -78,6 +78,12 @@ namespace ns3
             const std::map<uint32_t, RTTData>& GetNetworkLatency(uint32_t nodeId) const;
             CongestionData GetNetworkCongestionStatus(uint32_t nodeId);
 
+            const std::map<uint32_t, RSSIData>& GetOwnRSSI() const;
+            const std::map<uint32_t, PLRData>& GetOwnRxPLR() const;
+            const std::map<uint32_t, PLRData>& GetOwnTxPLR() const;
+            const std::map<uint32_t, RTTData>& GetOwnLatency() const;
+            CongestionData GetOwnCongestionStatus();
+
             json GetRSSIJson() const;
             json GetTxPLRJson() const;
             json GetRxPLRJson() const;

@@ -167,6 +167,7 @@ namespace ns3
                 nodePLR[nodeId] = PLRData{.plr = plrData["plr"], .lastUpdated = plrData["lastUpdated"]};
             }
             app->netStatManager->m_networkStatisticInfo->StoreNetworkTxPLR(header->GetNodeId(), nodePLR);
+            app->netStatManager->m_networkStatisticInfo->StoreNetworkTxPLR(app->GetNode()->GetId(), app->netStatManager->m_networkStatisticInfo->GetOwnTxPLR());
         }
 
         NS_LOG_INFO("At time " << Simulator::Now().GetSeconds() << "s, Node " 

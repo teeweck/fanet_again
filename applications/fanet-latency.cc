@@ -123,6 +123,7 @@ namespace ns3
                 nodeLatency[nodeId] = RTTData{.RTT = rttData["rtt"], .lastUpdated = rttData["lastUpdated"]};
             }
             app->netStatManager->m_networkStatisticInfo->StoreNetworkLatency(header->GetNodeId(), nodeLatency);
+            app->netStatManager->m_networkStatisticInfo->StoreNetworkLatency(app->GetNode()->GetId(), app->netStatManager->m_networkStatisticInfo->GetOwnLatency());
 
             NS_LOG_INFO("At time " << Simulator::Now().GetSeconds()
                 << "s, Node " << app->GetNode()->GetId() 
