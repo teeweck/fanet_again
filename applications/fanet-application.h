@@ -30,6 +30,8 @@ namespace ns3
         EventId timeoutEvent;
         RequestType type;
         RequestStatus status;
+        uint32_t retryCount = 0;
+        uint64_t requestId;
     } RequestEvent;
 
 
