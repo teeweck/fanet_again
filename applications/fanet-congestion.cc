@@ -79,6 +79,7 @@ namespace ns3
         packet->CopyData((uint8_t*) &data, sizeof(CongestionData));
    
         app->netStatManager->m_networkStatisticInfo->StoreNetworkCongestionStatus(header->GetNodeId(), data);
+        app->netStatManager->m_networkStatisticInfo->StoreNetworkCongestionStatus(app->GetNode()->GetId(), CongestionData{.isCongested = isCongested(app->packetProcessor), .lastUpdated = Simulator::Now().GetSeconds()});
 
         if (m_timeoutEvent[header->GetNodeId()].IsRunning())
         {
