@@ -172,6 +172,28 @@ namespace ns3
         }
 
         packet->AddHeader(header);
+
+        if (nodeId == 0 && destAddress == Ipv4Address("0.0.0.0"))
+        {
+            Ptr<GDTApp> gdtApp = DynamicCast<GDTApp>(app);
+            gdtApp->SendPacketToClusterHeads(packet);
+            NS_LOG_INFO("At time " << Simulator::Now().GetSeconds() << "s, GDT Node " 
+                << app->GetNode()->GetId() << " sent Congestion request to Cluster Heads");
+
+            for (size_t i = 0; i < gdtApp->CHAddresses.size(); i++)
+            {
+                uint64_t reqId = GenerateRequestId();
+                uint32_t id = FANETAddressHelper::GetNodeIdFromIpv4(gdtApp->CHAddresses[i]);
+                m_timeoutEvent[id].push_back(RequestEvent {
+                    .timeoutEvent = Simulator::Schedule(Seconds(m_timeout), &LatencyManager::HandleTimeout, this, app, id, reqId),
+                    .type = type,
+                    .status = RequestStatus::IN_PROGRESS,
+                    .requestId = reqId
+                });
+            }
+            return;
+        }
+
         int result = FANETCommunication::SendPacket(app, packet, destAddress);
 
         if (destAddress.IsBroadcast())

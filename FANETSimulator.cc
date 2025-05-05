@@ -256,6 +256,8 @@ namespace ns3
         Ptr<GDTApp> gdtApp = DynamicCast<GDTApp>(fanet->GDTNode.Get(0)->GetApplication(0));
         Ptr<FANETApplication> app =  DynamicCast<FANETApplication>(fanet->GDTNode.Get(0)->GetApplication(0));
         gdtApp->netStatManager->m_congestionManager->QueryNodeCongestionStatus(app, 3.5, 0, Ipv4Address("0.0.0.0"));
+        gdtApp->netStatManager->m_latencyManager->MeasureLatencyToNode(app, 4.0, 0, Ipv4Address("0.0.0.0"));
+        gdtApp->netStatManager->m_latencyManager->QueryNodeLatencyData(5.0, 0, Ipv4Address("0.0.0.0"));
         
         this->appHelper->InstallTestClusterBroadcast(PLR_QUERY, 19.5, 0, 2);
         this->appHelper->InstallTestClusterBroadcast(LATENCY_QUERY, 19.5, 0, 2);
