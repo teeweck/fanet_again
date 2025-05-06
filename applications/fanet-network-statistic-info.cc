@@ -553,6 +553,55 @@ namespace ns3
         j.at("lastUpdated").get_to(d.lastUpdated);
     }
 
+    void from_json(const json& j, _RSSIData& data) {
+        j.at("rssi").get_to(data.rssi);
+        j.at("lastUpdated").get_to(data.lastUpdated);
+    }
+
+    void from_json(const json& j, _PLRData& data)
+    {
+        j.at("plr").get_to(data.plr);
+        j.at("lastUpdated").get_to(data.lastUpdated); 
+    }
+
+    void from_json(const json& j, _RTTData& data)
+    {
+        j.at("rtt").get_to(data.RTT);
+        j.at("lastUpdated").get_to(data.lastUpdated); 
+    }
+
+    void from_json(const json& j, std::map<uint32_t, ns3::PLRData>& m) {
+        for (auto it = j.begin(); it != j.end(); ++it) {
+            uint32_t key = static_cast<uint32_t>(std::stoul(it.key()));
+            ns3::PLRData value = it.value().get<ns3::PLRData>();
+            m[key] = value;
+            }
+    }
+
+    void from_json(const json& j, std::map<uint32_t, ns3::RTTData>& m) {
+        for (auto it = j.begin(); it != j.end(); ++it) {
+            uint32_t key = static_cast<uint32_t>(std::stoul(it.key()));
+            ns3::RTTData value = it.value().get<ns3::RTTData>();
+            m[key] = value;
+        }
+    }
+
+    void from_json(const json& j, std::map<uint32_t, ns3::CongestionData>& m) {
+        for (auto it = j.begin(); it != j.end(); ++it) {
+            uint32_t key = static_cast<uint32_t>(std::stoul(it.key()));
+            ns3::CongestionData value = it.value().get<ns3::CongestionData>();
+            m[key] = value;
+        }
+    }
+
+    void from_json(const json& j, std::map<uint32_t, ns3::RSSIData>& m) {
+        for (auto it = j.begin(); it != j.end(); ++it) {
+            uint32_t key = static_cast<uint32_t>(std::stoul(it.key()));
+            ns3::RSSIData value = it.value().get<ns3::RSSIData>();
+            m[key] = value;
+        }
+    }
+
     
     std::string NetworkStatisticInfo::GetRSSIJsonStr() const {
         return GetRSSIJson().dump();

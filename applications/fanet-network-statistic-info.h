@@ -39,7 +39,16 @@ namespace ns3
     void to_json(nlohmann::json& j, const std::map<uint32_t, ns3::PLRData>& m);
     void to_json(nlohmann::json& j, const std::map<uint32_t, ns3::RTTData>& m);
     void to_json(nlohmann::json& j, const std::map<uint32_t, ns3::CongestionData>& m);
+
+    void from_json(const json& j, _RSSIData& d);
+    void from_json(const json& j, _PLRData& d);
+    void from_json(const json& j, _RTTData& d);
     void from_json(const json& j, CongestionData& d);
+
+    void from_json(const json& j, std::map<uint32_t, RSSIData>& m);
+    void from_json(const json& j, std::map<uint32_t, PLRData>& m);
+    void from_json(const json& j, std::map<uint32_t, RTTData>& m);
+    void from_json(const json& j, std::map<uint32_t, CongestionData>& m);
 
     class NetworkStatisticInfo : public Object
     {
