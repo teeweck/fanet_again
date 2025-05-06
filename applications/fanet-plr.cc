@@ -252,7 +252,7 @@ namespace ns3
         else if (FANETAddressHelper::IsClusterBroadcast(destAddress))
         {
             Ptr<ClusterNodeApp> clusterNodeApp = DynamicCast<ClusterNodeApp>(app);
-            if (clusterNodeApp->chPromoManager.GetCHStatus())
+            if (clusterNodeApp->chPromoManager.GetCHStatus() && type == RequestType::NETSTAT_UPDATE)
                 FANETCommunication::SendPacket(app, packet, clusterNodeApp->GetGdtIp());
         
             if (clusterNodeApp)

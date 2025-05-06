@@ -300,7 +300,6 @@ namespace ns3
             << "s, Node " << app->GetNode()->GetId() 
             << " sent latency " << (req == RequestType::NETSTAT_UPDATE ? "update" : "query") 
             << " response to Node " << nodeId);
-
     }
 
     double LatencyManager::CalculateLatency(double sentTime, double rcvTime) { return rcvTime - sentTime; }
