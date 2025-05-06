@@ -83,6 +83,7 @@ namespace ns3
         m_rssiManager = CreateObject<RSSIManager>();
         m_congestionManager = CreateObject<CongestionManager>();
         m_networkStatisticInfo = CreateObject<NetworkStatisticInfo>();
+        m_netstatCollectionManager = CreateObject<NetstatCollectionManager>();
     }
 
     NetworkStatisticManager::~NetworkStatisticManager()
@@ -97,10 +98,12 @@ namespace ns3
         node->AggregateObject(m_plrManager);
         node->AggregateObject(m_latencyManager);
         node->AggregateObject(m_networkStatisticInfo);
+        node->AggregateObject(m_netstatCollectionManager);
         
         m_plrManager->Setup(m_nNodes, fanet, m_timeout, m_maxRetries);
         m_latencyManager->Setup(m_nNodes, fanet, m_timeout, m_maxRetries);
         m_rssiManager->Setup(m_txPower, m_nNodes, fanet, m_timeout, m_maxRetries);
+        m_netstatCollectionManager->Setup(m_timeout, m_maxRetries, 5);
         Ptr<WifiNetDevice> netDevice = DynamicCast<WifiNetDevice>(node->GetDevice(0));
         Ptr<TdmaWifiMac> mac;
         if (netDevice) mac = DynamicCast<TdmaWifiMac>(netDevice->GetMac());
@@ -124,6 +127,9 @@ namespace ns3
         pktProcessor->RegisterHandler(app->serviceHandlers, RESPONSE, RSSI_QUERY, [this, app] (FANETHeader* header, Ptr<Packet> packet, Address from) { this->m_rssiManager->HandleResponse(app, header, packet, from ); });
         pktProcessor->RegisterHandler(app->serviceHandlers, REQUEST, CONGESTION_QUERY, [this, app] (FANETHeader* header, Ptr<Packet> packet, Address from) { this->m_congestionManager->HandleRequest(app, header, packet, from); });
         pktProcessor->RegisterHandler(app->serviceHandlers, RESPONSE, CONGESTION_QUERY, [this, app] (FANETHeader* header, Ptr<Packet> packet, Address from) { this->m_congestionManager->HandleResponse(app, header, packet, from); });
+        pktProcessor->RegisterHandler(app->serviceHandlers, REQUEST, NETSTAT_QUERY, [this, app] (FANETHeader* header, Ptr<Packet> packet, Address from) { this->m_netstatCollectionManager->HandleRequest(app, header, packet, from); });
+        pktProcessor->RegisterHandler(app->serviceHandlers, RESPONSE, NETSTAT_QUERY, [this, app] (FANETHeader* header, Ptr<Packet> packet, Address from) { this->m_netstatCollectionManager->HandleResponse(app, header, packet, from); });
+
     }
 
     void NetworkStatisticManager::StartNetStat(double interval)

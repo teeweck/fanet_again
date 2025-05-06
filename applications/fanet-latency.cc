@@ -216,7 +216,6 @@ namespace ns3
 
             if (type == RequestType::NETSTAT_UPDATE && clusterNodeApp->chPromoManager.GetCHStatus())
             {
-                NS_LOG_UNCOND("HELLO");
                 FANETCommunication::SendPacket(app, packet, clusterNodeApp->GetGdtIp());
             }
             

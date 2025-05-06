@@ -29,7 +29,6 @@ namespace ns3
 
         private:
             std::map<uint32_t, RequestEvent> m_timeoutEvent;
-            std::vector<uint32_t> m_retryCount;
 
             double m_timeout;
             uint32_t m_maxRetries;

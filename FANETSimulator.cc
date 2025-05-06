@@ -276,10 +276,10 @@ namespace ns3
         // gdtApp->netStatManager->m_rssiManager->QueryNodeRssiData(app, 15.5, 0, Ipv4Address("0.0.0.0"));
         
         
-        this->appHelper->InstallTestClusterBroadcast(PLR_QUERY, 15, 0, 2);
-        this->appHelper->InstallTestClusterBroadcast(LATENCY_QUERY, 15, 0, 2);
-        this->appHelper->InstallTestClusterBroadcast(RSSI_QUERY, 15, 0, 2);
-        this->appHelper->InstallTestClusterBroadcast(CONGESTION_QUERY, 15, 0, 2);
+        // this->appHelper->InstallTestClusterBroadcast(PLR_QUERY, 15, 0, 2);
+        // this->appHelper->InstallTestClusterBroadcast(LATENCY_QUERY, 15, 0, 2);
+        // this->appHelper->InstallTestClusterBroadcast(RSSI_QUERY, 15, 0, 2);
+        // this->appHelper->InstallTestClusterBroadcast(CONGESTION_QUERY, 15, 0, 2);
 
         this->SetUpNetAnim();
 
@@ -288,8 +288,10 @@ namespace ns3
         this->anim->AnimateFANET(this->fanet);
 
         //Simulator::Schedule(Seconds(20.0), &NetworkStatisticInfo::PrintNetworkStatistics, app->netStatManager->m_networkStatisticInfo);
-        Ptr<FANETApplication> app = DynamicCast<FANETApplication>(fanet->clusters[0].Get(2)->GetApplication(0));
-        Simulator::Schedule(Seconds(20.0), &NetworkStatisticInfo::PrintNetworkStatisticsJson, app->netStatManager->m_networkStatisticInfo);
+        Ptr<FANETApplication> app = DynamicCast<FANETApplication>(fanet->GDTNode.Get(0)->GetApplication(0));
+        app->netStatManager->m_netstatCollectionManager->StartGatherNetstat(10, 15);
+
+        // Simulator::Schedule(Seconds(20.0), &NetworkStatisticInfo::PrintNetworkStatisticsJson, app->netStatManager->m_networkStatisticInfo);
         Simulator::Schedule(Seconds(20.0), &NetworkStatisticInfo::PrintNetworkStatistics, app->netStatManager->m_networkStatisticInfo);
         // for (uint32_t i = 0; i < fanet->allNodes.GetN(); i++)
         // {

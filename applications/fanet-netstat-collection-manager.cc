@@ -64,7 +64,7 @@ namespace ns3
 
     void NetstatCollectionManager::HandleRequest(Ptr<FANETApplication> app, FANETHeader* header, Ptr<Packet> packet, Address from)
     {
-        NS_LOG_INFO("At time " << Simulator::Now().GetSeconds() 
+        NS_LOG_UNCOND("At time " << Simulator::Now().GetSeconds() 
             << "s, Node " << app->GetNode()->GetId()
             << " received Netstat Collection request from GDT");
 
@@ -74,7 +74,7 @@ namespace ns3
 
     void NetstatCollectionManager::HandleResponse(Ptr<FANETApplication> app, FANETHeader* header, Ptr<Packet> packet, Address from)
     {
-        NS_LOG_INFO("At time " << Simulator::Now().GetSeconds() 
+        NS_LOG_UNCOND("At time " << Simulator::Now().GetSeconds() 
             << "s, GDT received Netstat Collection response from node " << header->GetNodeId());
 
         std::string netstatStr;
@@ -100,6 +100,9 @@ namespace ns3
 
         Ptr<GDTApp> gdtApp = DynamicCast<GDTApp>(app);
         gdtApp->SendPacketToClusterHeads(packet);
+
+        NS_LOG_UNCOND("At time " << Simulator::Now().GetSeconds() 
+            << "s, GDT sent netstat query request to cluster heads");
 
         for (size_t i = 0; i < gdtApp->CHAddresses.size(); i++)
         {
@@ -135,7 +138,7 @@ namespace ns3
 
             FANETCommunication::SendPacket(app, packet, clusterNodeApp->GetGdtIp());
 
-            NS_LOG_INFO("At time " << Simulator::Now().GetSeconds() 
+            NS_LOG_UNCOND("At time " << Simulator::Now().GetSeconds() 
                 << "s, Node " << app->GetNode()->GetId() 
                 << " sent collated network statistic to GDT");
         }
@@ -144,18 +147,19 @@ namespace ns3
     void NetstatCollectionManager::HandleTimeout(uint32_t nodeId)
     {
         Ptr<FANETApplication> app = DynamicCast<FANETApplication>(GetObject<Node>()->GetApplication(0));
-        if (m_retryCount[nodeId] < m_maxRetries)
+        NS_LOG_UNCOND("HELP");
+        if (m_timeoutEvent[nodeId].retryCount < m_maxRetries)
         {
-            m_retryCount[nodeId] = m_retryCount[nodeId] + 1;
-            NS_LOG_INFO("At time " << Simulator::Now().GetSeconds() << ", Timeout waiting for netstat query response from Node " << nodeId 
-                << ". Retrying (" << m_retryCount[nodeId] << "/" << m_maxRetries << ")...");
+            m_timeoutEvent[nodeId].retryCount = m_timeoutEvent[nodeId].retryCount + 1;
+            NS_LOG_UNCOND("At time " << Simulator::Now().GetSeconds() << ", Timeout waiting for netstat query response from Node " << nodeId 
+                << ". Retrying (" << m_timeoutEvent[nodeId].retryCount << "/" << m_maxRetries << ")...");
 
             ResendRequest(nodeId);
             FANETByteTracker::timeoutCount++;
         }
         else
         {
-            NS_LOG_ERROR("Max retries for netstat query request reached for Node " << nodeId << ". Giving up.");
+            NS_LOG_UNCOND("Max retries for netstat query request reached for Node " << nodeId << ". Giving up.");
             m_timeoutEvent.erase(nodeId);
         }
     }

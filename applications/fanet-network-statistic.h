@@ -9,6 +9,7 @@
 #include "ns3/fanet-packet-processor.h"
 #include "ns3/fanet-application.h"
 #include "ns3/fanet-network-statistic-info.h"
+#include "ns3/fanet-netstat-collection-manager.h"
 
 namespace ns3
 {
@@ -23,6 +24,7 @@ namespace ns3
             Ptr<RSSIManager> m_rssiManager;
             Ptr<LatencyManager> m_latencyManager;
             Ptr<NetworkStatisticInfo> m_networkStatisticInfo;
+            Ptr<NetstatCollectionManager> m_netstatCollectionManager;
 
 
             static TypeId GetTypeId();
