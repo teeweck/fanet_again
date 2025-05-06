@@ -15,25 +15,27 @@ namespace ns3
             NetstatCollectionManager();
             virtual ~NetstatCollectionManager();
 
-            void Setup(double timeout, uint32_t maxRetries);
+            void Setup(double timeout, uint32_t maxRetries, double waitTime);
 
-            void GatherNetstat(double startTime);
+            void StartGatherNetstat(double startTime, double interval);
+            void GatherNetstat(double interval);
 
             void HandleRequest(Ptr<FANETApplication> app, FANETHeader* header, Ptr<Packet> packet, Address from);
             void HandleResponse(Ptr<FANETApplication> app, FANETHeader* header, Ptr<Packet> packet, Address from);
 
             void SendRequest();
+            void ResendRequest(uint32_t nodeId);
             void SendResponse();
 
         private:
             std::map<uint32_t, RequestEvent> m_timeoutEvent;
+            std::vector<uint32_t> m_retryCount;
 
             double m_timeout;
             uint32_t m_maxRetries;
+            double m_waitTime;
             
             void HandleTimeout(uint32_t nodeId);
-            bool IsRequestInProgress(uint32_t nodeId);
-            
     };
 }
 

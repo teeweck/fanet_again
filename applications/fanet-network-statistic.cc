@@ -128,21 +128,21 @@ namespace ns3
 
     void NetworkStatisticManager::StartNetStat(double interval)
     {
-        Simulator::ScheduleNow(&NetworkStatisticManager::RunAndScheduleObtainNetStat, this, interval);
+        Simulator::ScheduleNow(&NetworkStatisticManager::RunAndScheduleUpdateNetStat, this, interval);
     }
 
-    void NetworkStatisticManager::ScheduleObtainNetStat(double startTime)
+    void NetworkStatisticManager::ScheduleUpdateNetStat(double startTime)
     {
-        Simulator::Schedule(Seconds(startTime), &NetworkStatisticManager::ObtainNetStat, this);
+        Simulator::Schedule(Seconds(startTime), &NetworkStatisticManager::UpdateNetStat, this);
     }
 
-    void NetworkStatisticManager::RunAndScheduleObtainNetStat(double interval)
+    void NetworkStatisticManager::RunAndScheduleUpdateNetStat(double interval)
     {
-        ObtainNetStat();
-        Simulator::Schedule(Seconds(interval), &NetworkStatisticManager::RunAndScheduleObtainNetStat, this, interval);
+        UpdateNetStat();
+        Simulator::Schedule(Seconds(interval), &NetworkStatisticManager::RunAndScheduleUpdateNetStat, this, interval);
     }
 
-    void NetworkStatisticManager::ObtainNetStat()
+    void NetworkStatisticManager::UpdateNetStat()
     {
         uint32_t nodeId = m_app->GetNode()->GetId();
         if (Ptr<ClusterNodeApp> clusterNodeApp = DynamicCast<ClusterNodeApp>(m_app))
@@ -156,5 +156,19 @@ namespace ns3
             gdtApp->netStatManager->m_latencyManager->MeasureLatencyToNode(m_app, 0.0, 0, Ipv4Address("0.0.0.0"));
             gdtApp->netStatManager->m_plrManager->StartPLRTest(m_app, 0.0, 0, Ipv4Address("0.0.0.0"), m_plrDataPktToSend, m_plrDataPktInterval);
         }
+    }
+
+    void NetworkStatisticManager::QueryNetStat()
+    {
+        if (Ptr<ClusterNodeApp> clusterNodeApp = DynamicCast<ClusterNodeApp>(m_app))
+        {
+            uint32_t nodeId = m_app->GetNode()->GetId();
+
+            m_plrManager->SendRequest(m_app, nodeId, clusterNodeApp->GetClusterBroadcastIP(), RequestType::NETSTAT_QUERY);
+            m_latencyManager->SendRequest(m_app, nodeId, clusterNodeApp->GetClusterBroadcastIP(), RequestType::NETSTAT_QUERY);
+            m_rssiManager->SendRequest(m_app, nodeId, clusterNodeApp->GetClusterBroadcastIP());
+            m_congestionManager->SendRequest(m_app, nodeId, clusterNodeApp->GetClusterBroadcastIP());
+        }
+
     }
 }

@@ -1,7 +1,14 @@
 #include "fanet-netstat-collection-manager.h"
+#include "ns3/fanet-communication.h"
+#include "ns3/fanet-network-statistic.h"
+#include "ns3/gdt-app.h"
+#include "ns3/cluster-node-app.h"
+#include "ns3/FANETAddressHelper.h"
 
 namespace ns3
 {
+    NS_LOG_COMPONENT_DEFINE("NetstatCollectionManager");
+
     TypeId NetstatCollectionManager::GetTypeId()
     {
         static TypeId tid = 
@@ -17,7 +24,12 @@ namespace ns3
                             "Max number of times to resend a request, before giving up",
                             UintegerValue(3),
                             MakeUintegerAccessor(&NetstatCollectionManager::m_maxRetries),
-                            MakeUintegerChecker<uint32_t>());
+                            MakeUintegerChecker<uint32_t>())
+            .AddAttribute(  "waitTime",
+                "Amount of time to wait before sending the collated network statistic to gdt",
+                DoubleValue(7.0),
+                MakeDoubleAccessor(&NetstatCollectionManager::m_waitTime),
+                MakeDoubleChecker<double>());
 
         return tid;
     }
@@ -32,46 +44,120 @@ namespace ns3
 
     }
 
-    void NetstatCollectionManager::Setup(double timeout, uint32_t maxRetries)
+    void NetstatCollectionManager::Setup(double timeout, uint32_t maxRetries, double waitTime)
     {
         m_timeout = timeout;
         m_maxRetries = maxRetries;
+        m_waitTime = waitTime;
     }
 
-    void NetstatCollectionManager::GatherNetstat(double startTime)
+    void NetstatCollectionManager::StartGatherNetstat(double startTime, double interval)
     {
+        Simulator::Schedule(Seconds(startTime), &NetstatCollectionManager::GatherNetstat, this, interval);
+    }
 
+    void NetstatCollectionManager::GatherNetstat(double interval)
+    {
+        SendRequest();
+        Simulator::Schedule(Seconds(interval), &NetstatCollectionManager::GatherNetstat, this, interval);
     }
 
     void NetstatCollectionManager::HandleRequest(Ptr<FANETApplication> app, FANETHeader* header, Ptr<Packet> packet, Address from)
     {
+        NS_LOG_INFO("At time " << Simulator::Now().GetSeconds() 
+            << "s, Node " << app->GetNode()->GetId()
+            << " received Netstat Collection request from GDT");
 
+        Simulator::Schedule(Seconds(0.0), &NetworkStatisticManager::QueryNetStat, app->netStatManager);
+        Simulator::Schedule(Seconds(m_waitTime), &NetstatCollectionManager::SendResponse, this);
     }
 
     void NetstatCollectionManager::HandleResponse(Ptr<FANETApplication> app, FANETHeader* header, Ptr<Packet> packet, Address from)
     {
+        NS_LOG_INFO("At time " << Simulator::Now().GetSeconds() 
+            << "s, GDT received Netstat Collection response from node " << header->GetNodeId());
 
+        std::string netstatStr;
+        uint32_t packetSize = packet->GetSize();
+        netstatStr.resize(packetSize);
+        packet->CopyData(reinterpret_cast<uint8_t*>(&netstatStr[0]), packetSize); 
+
+        json parsed = json::parse(netstatStr);
+        app->netStatManager->m_networkStatisticInfo->LoadNetworkStatisticJson(parsed);
+
+        EventId event = m_timeoutEvent[header->GetNodeId()].timeoutEvent;     
+        if (event.IsRunning())
+            Simulator::Cancel(event);
+        m_timeoutEvent.erase(header->GetNodeId());
     }
 
     void NetstatCollectionManager::SendRequest()
     {
+        Ptr<FANETApplication> app = DynamicCast<FANETApplication>(GetObject<Node>()->GetApplication(0));
+        FANETHeader header = app->CreateHeader(PacketType::REQUEST, ServiceType::NETSTAT_QUERY, Ipv4Address("0.0.0.0"));
+        Ptr<Packet> packet = Create<Packet>();
+        packet->AddHeader(header);
 
+        Ptr<GDTApp> gdtApp = DynamicCast<GDTApp>(app);
+        gdtApp->SendPacketToClusterHeads(packet);
+
+        for (size_t i = 0; i < gdtApp->CHAddresses.size(); i++)
+        {
+            uint32_t nodeId = FANETAddressHelper::GetNodeIdFromIpv4(gdtApp->CHAddresses[i]);
+            m_timeoutEvent[nodeId] = RequestEvent {
+                .timeoutEvent = Simulator::Schedule(Seconds(m_timeout), &NetstatCollectionManager::HandleTimeout, this, nodeId),
+                .type = RequestType::NETSTAT_QUERY,
+                .status = RequestStatus::IN_PROGRESS,
+                .retryCount = 0
+            };
+        }
+    }
+
+    void NetstatCollectionManager::ResendRequest(uint32_t nodeId)
+    {
+        Ptr<FANETApplication> app = DynamicCast<FANETApplication>(GetObject<Node>()->GetApplication(0));
+        FANETHeader header = app->CreateHeader(PacketType::REQUEST, ServiceType::NETSTAT_QUERY, Ipv4Address("0.0.0.0"));
+        Ptr<Packet> packet = Create<Packet>();
+        packet->AddHeader(header);
+
+        FANETCommunication::SendPacket(app, packet, FANETAddressHelper::GetIpv4FromNodeId(nodeId));        
     }
 
     void NetstatCollectionManager::SendResponse()
     {
+        Ptr<FANETApplication> app = DynamicCast<FANETApplication>(GetObject<Node>()->GetApplication(0));
+        if (Ptr<ClusterNodeApp> clusterNodeApp = DynamicCast<ClusterNodeApp>(app))
+        {
+            FANETHeader header = app->CreateHeader(PacketType::RESPONSE, ServiceType::NETSTAT_QUERY, clusterNodeApp->GetGdtIp());
+            std::string netstat = app->netStatManager->m_networkStatisticInfo->GetNetworkStatisticJsonStr();
+            Ptr<Packet> packet = Create<Packet>(reinterpret_cast<const uint8_t*>(netstat.data()), netstat.size());
+            packet->AddHeader(header);
 
+            FANETCommunication::SendPacket(app, packet, clusterNodeApp->GetGdtIp());
+
+            NS_LOG_INFO("At time " << Simulator::Now().GetSeconds() 
+                << "s, Node " << app->GetNode()->GetId() 
+                << " sent collated network statistic to GDT");
+        }
     }
 
     void NetstatCollectionManager::HandleTimeout(uint32_t nodeId)
     {
+        Ptr<FANETApplication> app = DynamicCast<FANETApplication>(GetObject<Node>()->GetApplication(0));
+        if (m_retryCount[nodeId] < m_maxRetries)
+        {
+            m_retryCount[nodeId] = m_retryCount[nodeId] + 1;
+            NS_LOG_INFO("At time " << Simulator::Now().GetSeconds() << ", Timeout waiting for netstat query response from Node " << nodeId 
+                << ". Retrying (" << m_retryCount[nodeId] << "/" << m_maxRetries << ")...");
 
+            ResendRequest(nodeId);
+            FANETByteTracker::timeoutCount++;
+        }
+        else
+        {
+            NS_LOG_ERROR("Max retries for netstat query request reached for Node " << nodeId << ". Giving up.");
+            m_timeoutEvent.erase(nodeId);
+        }
     }
-
-    bool NetstatCollectionManager::IsRequestInProgress(uint32_t nodeId)
-    {
-        
-    }
-
 
 }
