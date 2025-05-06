@@ -39,6 +39,7 @@ namespace ns3
     void to_json(nlohmann::json& j, const std::map<uint32_t, ns3::PLRData>& m);
     void to_json(nlohmann::json& j, const std::map<uint32_t, ns3::RTTData>& m);
     void to_json(nlohmann::json& j, const std::map<uint32_t, ns3::CongestionData>& m);
+    void from_json(const json& j, CongestionData& d);
 
     class NetworkStatisticInfo : public Object
     {
@@ -89,12 +90,16 @@ namespace ns3
             json GetRxPLRJson() const;
             json GetLatencyJson() const;
             json GetCongestionJson() const;
+            json GetNetworkStatisticJson();
 
             std::string GetRSSIJsonStr() const;
             std::string GetTxPLRJsonStr() const ;
             std::string GetRxPLRJsonStr() const ;
             std::string GetLatencyJsonStr() const ;
             std::string GetCongestionJsonStr() const ;
+            std::string GetNetworkStatisticJsonStr();
+
+            void LoadNetworkStatisticJson(const json& j);
 
             void PrintRSSI();
             void PrintLatency();
@@ -106,6 +111,7 @@ namespace ns3
             void PrintNetworkRSSI();
             void PrintNetworkLatency();
             void PrintNetworkStatistics();
+            void PrintNetworkStatisticsJson();
         
         private:
             // Store the congestion status of node
