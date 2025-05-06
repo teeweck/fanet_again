@@ -3,6 +3,7 @@
 #include "ns3/tdma-wifi-mac.h"
 #include "ns3/wifi-net-device.h"
 #include "ns3/cluster-node-app.h"
+#include "ns3/gdt-app.h"
 
 namespace ns3 
 {
@@ -144,11 +145,16 @@ namespace ns3
     void NetworkStatisticManager::ObtainNetStat()
     {
         uint32_t nodeId = m_app->GetNode()->GetId();
-        Ipv4Address clusterBroadcastAddress = DynamicCast<ClusterNodeApp>(m_app)->GetClusterBroadcastIP();
-
-        m_plrManager->StartPLRTest(m_app, 0.0, nodeId, clusterBroadcastAddress, m_plrDataPktToSend, m_plrDataPktInterval);
-        //m_congestionManager->QueryNodeCongestionStatus(m_app, 0.0, nodeId, clusterBroadcastAddress);
-        m_latencyManager->MeasureLatencyToNode(m_app, 0.0, nodeId, clusterBroadcastAddress);
-        //m_rssiManager->StartTest(m_app, 0.0, nodeId, clusterBroadcastAddress);
+        if (Ptr<ClusterNodeApp> clusterNodeApp = DynamicCast<ClusterNodeApp>(m_app))
+        {
+            Ipv4Address clusterBroadcastAddress = clusterNodeApp->GetClusterBroadcastIP();
+            m_plrManager->StartPLRTest(m_app, 0.0, nodeId, clusterBroadcastAddress, m_plrDataPktToSend, m_plrDataPktInterval);
+            m_latencyManager->MeasureLatencyToNode(m_app, 0.0, nodeId, clusterBroadcastAddress);
+        }
+        else if (Ptr<GDTApp> gdtApp = DynamicCast<GDTApp>(m_app))
+        {
+            gdtApp->netStatManager->m_latencyManager->MeasureLatencyToNode(m_app, 0.0, 0, Ipv4Address("0.0.0.0"));
+            gdtApp->netStatManager->m_plrManager->StartPLRTest(m_app, 0.0, 0, Ipv4Address("0.0.0.0"), m_plrDataPktToSend, m_plrDataPktInterval);
+        }
     }
 }
