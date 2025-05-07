@@ -82,7 +82,16 @@ namespace ns3
         netstatStr.resize(packetSize);
         packet->CopyData(reinterpret_cast<uint8_t*>(&netstatStr[0]), packetSize); 
 
-        json parsed = json::parse(netstatStr);
+        json parsed;
+        if (FANETCommunication::doCompressString)
+        {
+            std::string decompressedNetstat = FANETCommunication::DecompressString(netstatStr);
+            parsed = json::parse(decompressedNetstat);
+        }
+        else
+            parsed = json::parse(netstatStr);
+
+        
         Ptr<NetworkStatisticInfo> netstatInfo = app->netStatManager->m_networkStatisticInfo;
         netstatInfo->LoadNetworkStatisticJson(parsed);
         bool status = app->netStatManager->m_congestionManager->isCongested(app->packetProcessor);
@@ -142,7 +151,15 @@ namespace ns3
         {
             FANETHeader header = app->CreateHeader(PacketType::RESPONSE, ServiceType::NETSTAT_QUERY, clusterNodeApp->GetGdtIp());
             std::string netstat = app->netStatManager->m_networkStatisticInfo->GetNetworkStatisticJsonStr();
-            Ptr<Packet> packet = Create<Packet>(reinterpret_cast<const uint8_t*>(netstat.data()), netstat.size());
+            Ptr<Packet> packet;
+
+            if (FANETCommunication::doCompressString)
+            {
+                std::string compressedNetstat = FANETCommunication::CompressString(netstat);
+                packet = Create<Packet>(reinterpret_cast<const uint8_t*>(compressedNetstat.data()), compressedNetstat.size());
+            }
+            else
+                packet = Create<Packet>(reinterpret_cast<const uint8_t*>(netstat.data()), netstat.size());
             packet->AddHeader(header);
 
             FANETCommunication::SendPacket(app, packet, clusterNodeApp->GetGdtIp());
@@ -164,7 +181,7 @@ namespace ns3
                 << ". Retrying (" << m_timeoutEvent[nodeId].retryCount << "/" << m_maxRetries << ")...");
 
             ResendRequest(nodeId);
-            FANETByteTracker::timeoutCount++;
+            FANETByteTracker::NetstatQueryReqTimeouts++;
         }
         else
         {

@@ -444,7 +444,10 @@ namespace ns3
                             << ". Retrying (" << it->retryCount << "/" << m_maxRetries << ")...");
 
                 ResendRequest(app, nodeId, FANETAddressHelper::GetIpv4FromNodeId(nodeId), it);
-                FANETByteTracker::timeoutCount++;
+                if (it->type == RequestType::NETSTAT_UPDATE)
+                    FANETByteTracker::PLRUpdateReqTimeouts++;
+                else 
+                    FANETByteTracker::PLRQueryReqTimeouts++;
             }
             else 
             {

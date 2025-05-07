@@ -308,7 +308,7 @@ namespace ns3
                         << ". Retrying (" << m_retryCount[nodeId] << "/" << m_maxRetries << ")...");
 
             SendRequest(app, nodeId, FANETAddressHelper::GetIpv4FromNodeId(nodeId));
-            FANETByteTracker::timeoutCount++;
+            FANETByteTracker::RSSIQueryReqTimeouts++;
         }
         else
         {
