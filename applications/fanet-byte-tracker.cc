@@ -67,10 +67,26 @@ namespace ns3
     }
 
 
-    BytesSent FANETByteTracker::PLRBytes;
-    BytesSent FANETByteTracker::LatencyBytes;
-    BytesSent FANETByteTracker::RSSIBytes;
-    BytesSent FANETByteTracker::CongestionBytes;
+    BytesSent FANETByteTracker::PLRDataBytes;
+    BytesSent FANETByteTracker::PLRUpdateReqBytes;
+    BytesSent FANETByteTracker::PLRUpdateResBytes;
+    BytesSent FANETByteTracker::PLRQueryReqBytes;
+    BytesSent FANETByteTracker::PLRQueryResBytes;
+
+    BytesSent FANETByteTracker::LatencyUpdateReqBytes;
+    BytesSent FANETByteTracker::LatencyUpdateResBytes;
+    BytesSent FANETByteTracker::LatencyQueryReqBytes;
+    BytesSent FANETByteTracker::LatencyQueryResBytes;
+
+    BytesSent FANETByteTracker::RSSIQueryReqBytes;
+    BytesSent FANETByteTracker::RSSIQueryResBytes;
+
+    BytesSent FANETByteTracker::CongestionQueryReqBytes;
+    BytesSent FANETByteTracker::CongestionQueryResBytes;
+
+    BytesSent FANETByteTracker::NetstatQueryReqBytes;
+    BytesSent FANETByteTracker::NetstatQueryResBytes;
+
     uint32_t FANETByteTracker::timeoutCount = 0;
 
     FANETByteTracker::FANETByteTracker()
@@ -85,7 +101,13 @@ namespace ns3
 
     BytesSent FANETByteTracker::GetTotalBytesSent()
     {
-        BytesSent totalBytesSent = PLRBytes + LatencyBytes + RSSIBytes + CongestionBytes;
+        BytesSent totalBytesSent = PLRDataBytes + PLRQueryReqBytes + PLRQueryResBytes 
+                                    + PLRUpdateReqBytes + PLRUpdateResBytes 
+                                    + LatencyUpdateReqBytes + LatencyUpdateResBytes
+                                    + LatencyQueryReqBytes + LatencyQueryResBytes
+                                    + RSSIQueryReqBytes + RSSIQueryResBytes
+                                    + CongestionQueryReqBytes + CongestionQueryResBytes
+                                    + NetstatQueryReqBytes +NetstatQueryResBytes;
 
         return totalBytesSent;
     }
@@ -104,14 +126,38 @@ namespace ns3
             return line.str();
         };
 
-        oss << formatWithPercentage("PLR", PLRBytes) << "\n"
-            << formatWithPercentage("Latency", LatencyBytes) << "\n"
-            << formatWithPercentage("RSSI", RSSIBytes) << "\n"
-            << formatWithPercentage("Congestion", CongestionBytes) << "\n"
-            << "[Total] " << GetTotalBytesSent().GetBytesSentStr();
+        // PLR
+        oss << formatWithPercentage("PLRData", PLRDataBytes) << "\n"
+            << formatWithPercentage("PLRUpdateReq", PLRUpdateReqBytes) << "\n"
+            << formatWithPercentage("PLRUpdateRes", PLRUpdateResBytes) << "\n"
+            << formatWithPercentage("PLRQueryReq", PLRQueryReqBytes) << "\n"
+            << formatWithPercentage("PLRQueryRes", PLRQueryResBytes) << "\n";
+
+        // Latency
+        oss << formatWithPercentage("LatencyUpdateReq", LatencyUpdateReqBytes) << "\n"
+            << formatWithPercentage("LatencyUpdateRes", LatencyUpdateResBytes) << "\n"
+            << formatWithPercentage("LatencyQueryReq", LatencyQueryReqBytes) << "\n"
+            << formatWithPercentage("LatencyQueryRes", LatencyQueryResBytes) << "\n";
+
+        // RSSI
+        oss << formatWithPercentage("RSSIQueryReq", RSSIQueryReqBytes) << "\n"
+            << formatWithPercentage("RSSIQueryRes", RSSIQueryResBytes) << "\n";
+
+        // Congestion
+        oss << formatWithPercentage("CongestionQueryReq", CongestionQueryReqBytes) << "\n"
+            << formatWithPercentage("CongestionQueryRes", CongestionQueryResBytes) << "\n";
+
+        // Netstat
+        oss << formatWithPercentage("NetstatQueryReq", NetstatQueryReqBytes) << "\n"
+            << formatWithPercentage("NetstatQueryRes", NetstatQueryResBytes) << "\n";
+
+        // Total
+        oss << "[Total] " << GetTotalBytesSent().GetBytesSentStr();
 
         return oss.str();
     }
+
+
     double FANETByteTracker::GetPercentage(const BytesSent& categoryBytes)
     {
         BytesSent total = GetTotalBytesSent();
@@ -134,14 +180,35 @@ namespace ns3
 
     void FANETByteTracker::AppendStatisticToCSV(uint32_t nClusters, uint32_t nClusterNodes, const std::string& filename)
     {
-        uint64_t totalPLRBytesSent = PLRBytes.megabytes * 1024 * 1024 + PLRBytes.kilobytes * 1024 + PLRBytes.bytes;
-        uint64_t totalLatencyBytesSent = LatencyBytes.megabytes * 1024 * 1024 + LatencyBytes.kilobytes * 1024 + LatencyBytes.bytes;
-        uint64_t totalRSSIBytesSent = RSSIBytes.megabytes * 1024 * 1024 + RSSIBytes.kilobytes * 1024 + RSSIBytes.bytes;
-        uint64_t totalCongestionBytesSent = CongestionBytes.megabytes * 1024 * 1024 + CongestionBytes.kilobytes * 1024 + CongestionBytes.bytes;
+        auto getTotalBytes = [](const BytesSent& b) -> uint64_t {
+            return b.megabytes * 1024 * 1024 + b.kilobytes * 1024 + b.bytes;
+        };
 
-        uint64_t totalBytesSent = totalPLRBytesSent + totalLatencyBytesSent + totalRSSIBytesSent + totalCongestionBytesSent;
+        std::map<std::string, BytesSent> byteMap = {
+            {"PLRData", PLRDataBytes},
+            {"PLRUpdateReq", PLRUpdateReqBytes},
+            {"PLRUpdateRes", PLRUpdateResBytes},
+            {"PLRQueryReq", PLRQueryReqBytes},
+            {"PLRQueryRes", PLRQueryResBytes},
+            {"LatencyUpdateReq", LatencyUpdateReqBytes},
+            {"LatencyUpdateRes", LatencyUpdateResBytes},
+            {"LantencyQueryReq", LatencyQueryReqBytes},
+            {"LantencyQueryRes", LatencyQueryResBytes},
+            {"RSSIQueryReq", RSSIQueryReqBytes},
+            {"RSSIQueryRes", RSSIQueryResBytes},
+            {"CongestionQueryReq", CongestionQueryReqBytes},
+            {"CongestionQueryRes", CongestionQueryResBytes},
+            {"NetstatQueryReq", NetstatQueryReqBytes},
+            {"NetstatQueryRes", NetstatQueryResBytes}
+        };
 
-        // Check if file exists to decide whether to write headers
+        // Compute total first for percentage calc
+        uint64_t totalBytesSent = 0;
+        for (const auto& [_, b] : byteMap) {
+            totalBytesSent += getTotalBytes(b);
+        }
+
+        // Check if file exists
         std::ifstream infile(filename);
         bool writeHeader = !infile.good();
         infile.close();
@@ -153,26 +220,24 @@ namespace ns3
         }
 
         if (writeHeader) {
-            file << "nClusters,nClusterNodes,PLR_Bytes,PLR_%,Latency_Bytes,Latency_%,RSSI_Bytes,RSSI_%,Congestion_Bytes,Congestion_%,Timeout_Count,Total_Bytes\n";
+            file << "nClusters,nClusterNodes,";
+            for (const auto& [label, _] : byteMap) {
+                file << label << "_Bytes," << label << "_%,";  // each with bytes + %
+            }
+            file << "Timeout_Count,Total_Bytes\n";
         }
 
-
-        file << nClusters << ","
-            << nClusterNodes << ","
-            << totalPLRBytesSent << ","
-            << GetPercentage(PLRBytes) << ","
-            << totalLatencyBytesSent << ","
-            << GetPercentage(LatencyBytes) << ","
-            << totalRSSIBytesSent << ","
-            << GetPercentage(RSSIBytes) << ","
-            << totalCongestionBytesSent << ","
-            << GetPercentage(CongestionBytes) << ","
-            << timeoutCount << ","
-            << totalBytesSent << "\n";
-
+        file << nClusters << "," << nClusterNodes << ",";
+        for (const auto& [_, b] : byteMap) {
+            uint64_t bytes = getTotalBytes(b);
+            double percent = totalBytesSent > 0 ? (100.0 * bytes / totalBytesSent) : 0.0;
+            file << bytes << "," << std::fixed << std::setprecision(2) << percent << ",";
+        }
+        file << timeoutCount << "," << totalBytesSent << "\n";
 
         file.close();
     }
+
 
 }
 

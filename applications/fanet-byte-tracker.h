@@ -28,10 +28,27 @@ namespace ns3
 
             FANETByteTracker();
             virtual ~FANETByteTracker();
-            static BytesSent PLRBytes;
-            static BytesSent LatencyBytes;
-            static BytesSent RSSIBytes;
-            static BytesSent CongestionBytes;
+            
+            static BytesSent PLRDataBytes;
+            static BytesSent PLRUpdateReqBytes;
+            static BytesSent PLRUpdateResBytes;
+            static BytesSent PLRQueryReqBytes;
+            static BytesSent PLRQueryResBytes;
+
+            static BytesSent LatencyUpdateReqBytes;
+            static BytesSent LatencyUpdateResBytes;
+            static BytesSent LatencyQueryReqBytes;
+            static BytesSent LatencyQueryResBytes;
+
+            static BytesSent RSSIQueryReqBytes;
+            static BytesSent RSSIQueryResBytes;
+
+            static BytesSent CongestionQueryReqBytes;
+            static BytesSent CongestionQueryResBytes;
+
+            static BytesSent NetstatQueryReqBytes;
+            static BytesSent NetstatQueryResBytes;
+
             static uint32_t timeoutCount;
 
             static BytesSent GetTotalBytesSent();

@@ -27,7 +27,6 @@ namespace ns3
             Ipv4Mask mask;
             /// @brief NS-3 IPv4 Address Helper
             Ipv4AddressHelper ipv4;
-
             /**
              * @brief Increments the network address for the next subnet
              */
@@ -68,7 +67,7 @@ namespace ns3
              * @param network Base network address
              * @param mask Subnet mask
              */
-            void SetUp(Ipv4Address network, Ipv4Address linkNetwork, Ipv4Mask mask);                    
+            void SetUp(Ipv4Address network, Ipv4Address linkNetwork, Ipv4Mask mask, uint32_t nClusters);                    
             
             /**
              * @brief Assigns IP addresses to the devices in the FANET network
@@ -96,6 +95,10 @@ namespace ns3
             static void MapNodeIdtoIpv4(NodeContainer allNodes);
 
             static Ipv4Address GetIpv4FromNodeId(uint32_t nodeId);
+
+            static void MapIpv4ToNodeId(NodeContainer allNodes);
+
+            static uint32_t GetNodeIdFromIpv4(Ipv4Address addr);
 
             static void PrintNodeIdToIpv4Map();
 

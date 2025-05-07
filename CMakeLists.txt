@@ -23,6 +23,7 @@ build_lib(
     applications/gdt-app/gdt-app.cc
     applications/fanet-byte-tracker.cc
     applications/fanet-network-statistic-info.cc
+    applications/fanet-netstat-collection-manager.cc
     FANETHeader.cc
     FANETSimulator.cc
   HEADER_FILES
@@ -48,6 +49,7 @@ build_lib(
     applications/gdt-app/gdt-app.h
     applications/fanet-byte-tracker.h
     applications/fanet-network-statistic-info.h
+    applications/fanet-netstat-collection-manager.h
     FANETHeader.h
     FANETSimulator.h
     json.hpp

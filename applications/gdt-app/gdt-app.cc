@@ -57,6 +57,16 @@ namespace ns3
         
     }
 
+    void GDTApp::SendPacketToClusterHeads(Ptr<Packet> packet)
+    { 
+        for (size_t i = 0; i < CHAddresses.size(); i++)
+        {
+            Ptr<FANETApplication> app = DynamicCast<FANETApplication>(Ptr<Object>(this));
+
+            FANETCommunication::SendPacket(app, packet, CHAddresses[i]);
+        }
+    }
+
     void GDTApp::EnableInfoLog()
     {
         LogComponentEnable("GDTApp", LOG_LEVEL_INFO);

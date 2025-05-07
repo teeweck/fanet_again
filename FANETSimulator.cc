@@ -40,7 +40,6 @@ namespace ns3
                                 StringValue("animation.xml"),
                                 MakeStringAccessor(&FANETSimulator::fileName),
                                 MakeStringChecker())
-
                 .AddAttribute(  "simulationDuration",
                                 "Duration of simulation",
                                 DoubleValue(0.0),
@@ -156,6 +155,7 @@ namespace ns3
     {
         this->ipv4->SetBases(this->fanetDevices->GDTDevice,  this->fanetDevices->clustersDevices, this->fanetDevices->clustersLinkDevices);
         FANETAddressHelper::MapNodeIdtoIpv4(fanet->allNodes);
+        FANETAddressHelper::MapIpv4ToNodeId(fanet->allNodes);
     }
 
     void FANETSimulator::SetUpNetAnim()
@@ -218,17 +218,19 @@ namespace ns3
         //this->appHelper->InstallRSSIUpdate(0.0, 5.0);
 
         //this->appHelper->InstallTestP2P(PLR, 0.0, GDT_CLUSTER, 0, 1, 2, 20, 0.15);
-        //  this->appHelper->InstallTestP2P(PLR, 0.0, 1, 0, 1, 1, 20, 0.15);
+        //this->appHelper->InstallTestP2P(PLR_QUERY, 7.0, 0, 0, 0, 2);
         // this->appHelper->InstallTestClusterBroadcast(PLR, 0.0, 2, 0, 20, 0.2);
-        //this->appHelper->InstallTestClusterBroadcast(PLR, 0.0, 1, 0, 20, 0.2);
-        //this->appHelper->InstallTestNetworkBroadcast(PLR, 5.0, 0, 0, 20, 0.5);
-        //this->appHelper->InstallTestP2P(LATENCY, 5.0, GDT_CLUSTER, 0, 1, 0);
+        
+        //this->appHelper->InstallTestNetworkBroadcast(PLR, 0.0, 0, 0, 20, 0.1);
+        //this->appHelper->InstallTestNetworkBroadcast(PLR_QUERY, 7, 0, 0, 20, 0.1);
+        //
         //this->appHelper->InstallTestClusterBroadcast(LATENCY, 2.0, 0, 0);
         // this->appHelper->InstallTestClusterBroadcast(LATENCY, 2.0, 0, 1);
-        // this->appHelper->InstallTestClusterBroadcast(LATENCY, 2.0, 0, 2);
+        //
+        
         //this->appHelper->InstallTestNetworkBroadcast(LATENCY, 5.0, GDT_CLUSTER, 0);
         //this->appHelper->InstallTestP2P(RSSI, 5.0, GDT_CLUSTER, 0, 1, 0);
-        //this->appHelper->InstallTestClusterBroadcast(RSSI, 5.0, 0, 0);
+        
         //this->appHelper->InstallTestNetworkBroadcast(RSSI, 5.0, GDT_CLUSTER, 0);
         //this->appHelper->InstallTestP2P(CONGESTION, 5.0, GDT_CLUSTER, 0, 1, 0);
         // this->appHelper->InstallTestClusterBroadcast(CONGESTION, 2.0, 0, 0);
@@ -245,6 +247,39 @@ namespace ns3
 
         //FANETDeviceHelper::PrintMacAddresses(fanet->GDTNode.Get(0));
 
+        // this->appHelper->InstallTestP2P(LATENCY_UPDATE, 5.0, 0, 0, 0, 2);
+        // this->appHelper->InstallTestClusterBroadcast(LATENCY_UPDATE, 1.0, 0, 2);
+
+        // Ptr<GDTApp> gdtApp = DynamicCast<GDTApp>(fanet->GDTNode.Get(0)->GetApplication(0));
+        // Simulator::Schedule(Seconds(20.5), &GDTApp::SendPacketToClusterHeads, gdtApp, ipv4->CHAddresses);
+
+        // Ptr<GDTApp> gdtApp = DynamicCast<GDTApp>(fanet->GDTNode.Get(0)->GetApplication(0));
+        // Ptr<FANETApplication> app =  DynamicCast<FANETApplication>(fanet->GDTNode.Get(0)->GetApplication(0));
+
+        // this->appHelper->InstallTestClusterBroadcast(LATENCY_UPDATE, 1, 0, 2);
+        // this->appHelper->InstallTestClusterBroadcast(LATENCY_UPDATE, 1, 0, 0);
+        // this->appHelper->InstallTestClusterBroadcast(LATENCY_UPDATE, 1, 0, 1);
+        // gdtApp->netStatManager->m_latencyManager->MeasureLatencyToNode(app, 1.0, 0, Ipv4Address("0.0.0.0"));
+
+        // this->appHelper->InstallTestClusterBroadcast(PLR, 1, 0, 2, 20, 0.1);
+        // this->appHelper->InstallTestClusterBroadcast(PLR, 1, 0, 0, 20, 0.1);
+        // this->appHelper->InstallTestClusterBroadcast(PLR, 1, 0, 1, 20, 0.1);
+        // gdtApp->netStatManager->m_plrManager->StartPLRTest(app, 1.0, 0, Ipv4Address("0.0.0.0"), 20, 0.1);
+
+        // this->appHelper->InstallTestClusterBroadcast(LATENCY_QUERY, 3.0, 0, 2);
+        // this->appHelper->InstallTestClusterBroadcast(PLR_QUERY, 7.0, 0, 2);
+
+
+        // gdtApp->netStatManager->m_congestionManager->QueryNodeCongestionStatus(app, 19.5, 0, Ipv4Address("0.0.0.0"));
+        // gdtApp->netStatManager->m_latencyManager->QueryNodeLatencyData(15.5, 0, Ipv4Address("0.0.0.0"));
+        // gdtApp->netStatManager->m_plrManager->QueryNodePLRData(app, 15.5, 0, Ipv4Address("0.0.0.0"));
+        // gdtApp->netStatManager->m_rssiManager->QueryNodeRssiData(app, 15.5, 0, Ipv4Address("0.0.0.0"));
+        
+        
+        // this->appHelper->InstallTestClusterBroadcast(PLR_QUERY, 15, 0, 2);
+        // this->appHelper->InstallTestClusterBroadcast(LATENCY_QUERY, 15, 0, 2);
+        // this->appHelper->InstallTestClusterBroadcast(RSSI_QUERY, 15, 0, 2);
+        // this->appHelper->InstallTestClusterBroadcast(CONGESTION_QUERY, 15, 0, 2);
 
         this->SetUpNetAnim();
 
@@ -252,12 +287,17 @@ namespace ns3
 
         this->anim->AnimateFANET(this->fanet);
 
-        //FANETDeviceHelper::PrintMacToNodeIdMap();
+        Ptr<FANETApplication> app =  DynamicCast<FANETApplication>(fanet->GDTNode.Get(0)->GetApplication(0));
+        // Simulator::Schedule(Seconds(45.0), &NetworkStatisticInfo::PrintNetworkStatistics, app->netStatManager->m_networkStatisticInfo);
+        // app->netStatManager->m_netstatCollectionManager->StartGatherNetstat(10, 15);
 
+        Simulator::Schedule(Seconds(49.0), &NetworkStatisticInfo::PrintNetworkStatistics, app->netStatManager->m_networkStatisticInfo);
+        // Simulator::Schedule(Seconds(20.0), &NetworkStatisticInfo::PrintNetworkStatistics, app->netStatManager->m_networkStatisticInfo);
         // for (uint32_t i = 0; i < fanet->allNodes.GetN(); i++)
         // {
         //     Ptr<FANETApplication> app = DynamicCast<FANETApplication>(fanet->allNodes.Get(i)->GetApplication(0));
-        //     Simulator::Schedule(Seconds(13.5), &NetworkStatisticInfo::PrintStatistics, app->netStatManager->m_networkStatisticInfo);
+        //     Simulator::Schedule(Seconds(20), &NetworkStatisticInfo::PrintStatistics, app->netStatManager->m_networkStatisticInfo);
+        //     //Simulator::Schedule(Seconds(6.5), &NetworkStatisticInfo::PrintLatency, app->netStatManager->m_networkStatisticInfo);
 
         // }
 
@@ -266,7 +306,7 @@ namespace ns3
         Simulator::Destroy();
 
         NS_LOG_UNCOND(FANETCommunication::byteTracker.GetBytesSentStatistic());
-        NS_LOG_UNCOND("Timeout count: " << FANETCommunication::byteTracker.timeoutCount);
+        //NS_LOG_UNCOND("Timeout count: " << FANETCommunication::byteTracker.timeoutCount);
 
 
 

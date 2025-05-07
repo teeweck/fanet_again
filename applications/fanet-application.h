@@ -15,6 +15,26 @@
 
 namespace ns3
 {
+    enum class RequestType {
+        NETSTAT_UPDATE,
+        NETSTAT_QUERY
+    };
+
+    enum class RequestStatus {
+        IN_PROGRESS,
+        COMPLETED,
+        FAILED
+    };
+    
+    typedef struct _RequestEvent {
+        EventId timeoutEvent;
+        RequestType type;
+        RequestStatus status;
+        uint32_t retryCount = 0;
+        uint64_t requestId;
+    } RequestEvent;
+
+
     class NetworkStatisticManager;
     class FANETApplication : public Application  
     {

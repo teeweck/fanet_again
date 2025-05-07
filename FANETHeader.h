@@ -19,10 +19,15 @@ namespace ns3
     enum ServiceType {
         GENERAL,
         PLR,
+        PLR_UPDATE,
+        PLR_QUERY,
         CH_PROMO,
         LATENCY,
-        RSSI,
-        CONGESTION,
+        LATENCY_UPDATE,
+        LATENCY_QUERY,
+        RSSI_QUERY,
+        CONGESTION_QUERY,
+        NETSTAT_QUERY,
         OTHER_SERVICE
     };
 

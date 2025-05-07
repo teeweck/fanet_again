@@ -19,7 +19,7 @@ namespace ns3
             virtual ~CongestionManager();
             void Setup(uint32_t nNodes, Ptr<FANETTopologyHelper> fanet, Ptr<TdmaWifiMac> mac, size_t congestionThreshold, double timeout, uint32_t maxRetries);
 
-            void StartTest(Ptr<FANETApplication> app, double startTime, uint32_t nodeId, Ipv4Address destAddress);
+            void QueryNodeCongestionStatus(Ptr<FANETApplication> app, double startTime, uint32_t nodeId, Ipv4Address destAddress);
 
             void HandleRequest(Ptr<FANETApplication> app, FANETHeader* header, Ptr<Packet> packet, Address from);
             void HandleResponse(Ptr<FANETApplication> app, FANETHeader* header, Ptr<Packet> packet, Address from);

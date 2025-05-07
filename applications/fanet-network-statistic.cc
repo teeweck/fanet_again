@@ -3,6 +3,7 @@
 #include "ns3/tdma-wifi-mac.h"
 #include "ns3/wifi-net-device.h"
 #include "ns3/cluster-node-app.h"
+#include "ns3/gdt-app.h"
 
 namespace ns3 
 {
@@ -82,6 +83,7 @@ namespace ns3
         m_rssiManager = CreateObject<RSSIManager>();
         m_congestionManager = CreateObject<CongestionManager>();
         m_networkStatisticInfo = CreateObject<NetworkStatisticInfo>();
+        m_netstatCollectionManager = CreateObject<NetstatCollectionManager>();
     }
 
     NetworkStatisticManager::~NetworkStatisticManager()
@@ -96,10 +98,12 @@ namespace ns3
         node->AggregateObject(m_plrManager);
         node->AggregateObject(m_latencyManager);
         node->AggregateObject(m_networkStatisticInfo);
+        node->AggregateObject(m_netstatCollectionManager);
         
         m_plrManager->Setup(m_nNodes, fanet, m_timeout, m_maxRetries);
         m_latencyManager->Setup(m_nNodes, fanet, m_timeout, m_maxRetries);
         m_rssiManager->Setup(m_txPower, m_nNodes, fanet, m_timeout, m_maxRetries);
+        m_netstatCollectionManager->Setup(m_timeout, m_maxRetries, 5);
         Ptr<WifiNetDevice> netDevice = DynamicCast<WifiNetDevice>(node->GetDevice(0));
         Ptr<TdmaWifiMac> mac;
         if (netDevice) mac = DynamicCast<TdmaWifiMac>(netDevice->GetMac());
@@ -111,40 +115,66 @@ namespace ns3
     {
         Ptr<FANETPacketProcessor> pktProcessor = app->packetProcessor;
         pktProcessor->RegisterHandler(app->serviceHandlers, DATA, PLR, [this, app] (FANETHeader* header, Ptr<Packet> packet, Address from) { this->m_plrManager->HandleData(app, header, packet, from); });
-        pktProcessor->RegisterHandler(app->serviceHandlers, REQUEST, PLR, [this, app] (FANETHeader* header, Ptr<Packet> packet, Address from) { this->m_plrManager->HandleRequest(app, header, packet, from ); });
-        pktProcessor->RegisterHandler(app->serviceHandlers, RESPONSE, PLR, [this, app] (FANETHeader* header, Ptr<Packet> packet, Address from) { this->m_plrManager->HandleResponse(app, header, packet, from ); });
-        pktProcessor->RegisterHandler(app->serviceHandlers, REQUEST, LATENCY, [this, app] (FANETHeader* header, Ptr<Packet> packet, Address from) { this->m_latencyManager->HandleRequest(app, header, packet, from ); });
-        pktProcessor->RegisterHandler(app->serviceHandlers, RESPONSE, LATENCY, [this, app] (FANETHeader* header, Ptr<Packet> packet, Address from) { this->m_latencyManager->HandleResponse(app, header, packet, from ); });
-        pktProcessor->RegisterHandler(app->serviceHandlers, REQUEST, RSSI, [this, app] (FANETHeader* header, Ptr<Packet> packet, Address from) { this->m_rssiManager->HandleRequest(app, header, packet, from ); });
-        pktProcessor->RegisterHandler(app->serviceHandlers, RESPONSE, RSSI, [this, app] (FANETHeader* header, Ptr<Packet> packet, Address from) { this->m_rssiManager->HandleResponse(app, header, packet, from ); });
-        pktProcessor->RegisterHandler(app->serviceHandlers, REQUEST, CONGESTION, [this, app] (FANETHeader* header, Ptr<Packet> packet, Address from) { this->m_congestionManager->HandleRequest(app, header, packet, from); });
-        pktProcessor->RegisterHandler(app->serviceHandlers, RESPONSE, CONGESTION, [this, app] (FANETHeader* header, Ptr<Packet> packet, Address from) { this->m_congestionManager->HandleResponse(app, header, packet, from); });
+        pktProcessor->RegisterHandler(app->serviceHandlers, REQUEST, PLR_QUERY, [this, app] (FANETHeader* header, Ptr<Packet> packet, Address from) { this->m_plrManager->HandleRequest(app, header, packet, from ); });
+        pktProcessor->RegisterHandler(app->serviceHandlers, REQUEST, PLR_UPDATE, [this, app] (FANETHeader* header, Ptr<Packet> packet, Address from) { this->m_plrManager->HandleRequest(app, header, packet, from ); });
+        pktProcessor->RegisterHandler(app->serviceHandlers, RESPONSE, PLR_QUERY, [this, app] (FANETHeader* header, Ptr<Packet> packet, Address from) { this->m_plrManager->HandleResponse(app, header, packet, from ); });
+        pktProcessor->RegisterHandler(app->serviceHandlers, RESPONSE, PLR_UPDATE, [this, app] (FANETHeader* header, Ptr<Packet> packet, Address from) { this->m_plrManager->HandleResponse(app, header, packet, from ); });
+        pktProcessor->RegisterHandler(app->serviceHandlers, REQUEST, LATENCY_UPDATE, [this, app] (FANETHeader* header, Ptr<Packet> packet, Address from) { this->m_latencyManager->HandleRequest(app, header, packet, from ); });
+        pktProcessor->RegisterHandler(app->serviceHandlers, RESPONSE, LATENCY_UPDATE, [this, app] (FANETHeader* header, Ptr<Packet> packet, Address from) { this->m_latencyManager->HandleResponse(app, header, packet, from ); });
+        pktProcessor->RegisterHandler(app->serviceHandlers, REQUEST, LATENCY_QUERY, [this, app] (FANETHeader* header, Ptr<Packet> packet, Address from) { this->m_latencyManager->HandleRequest(app, header, packet, from ); });
+        pktProcessor->RegisterHandler(app->serviceHandlers, RESPONSE, LATENCY_QUERY, [this, app] (FANETHeader* header, Ptr<Packet> packet, Address from) { this->m_latencyManager->HandleResponse(app, header, packet, from ); });
+        pktProcessor->RegisterHandler(app->serviceHandlers, REQUEST, RSSI_QUERY, [this, app] (FANETHeader* header, Ptr<Packet> packet, Address from) { this->m_rssiManager->HandleRequest(app, header, packet, from ); });
+        pktProcessor->RegisterHandler(app->serviceHandlers, RESPONSE, RSSI_QUERY, [this, app] (FANETHeader* header, Ptr<Packet> packet, Address from) { this->m_rssiManager->HandleResponse(app, header, packet, from ); });
+        pktProcessor->RegisterHandler(app->serviceHandlers, REQUEST, CONGESTION_QUERY, [this, app] (FANETHeader* header, Ptr<Packet> packet, Address from) { this->m_congestionManager->HandleRequest(app, header, packet, from); });
+        pktProcessor->RegisterHandler(app->serviceHandlers, RESPONSE, CONGESTION_QUERY, [this, app] (FANETHeader* header, Ptr<Packet> packet, Address from) { this->m_congestionManager->HandleResponse(app, header, packet, from); });
+        pktProcessor->RegisterHandler(app->serviceHandlers, REQUEST, NETSTAT_QUERY, [this, app] (FANETHeader* header, Ptr<Packet> packet, Address from) { this->m_netstatCollectionManager->HandleRequest(app, header, packet, from); });
+        pktProcessor->RegisterHandler(app->serviceHandlers, RESPONSE, NETSTAT_QUERY, [this, app] (FANETHeader* header, Ptr<Packet> packet, Address from) { this->m_netstatCollectionManager->HandleResponse(app, header, packet, from); });
+
     }
 
     void NetworkStatisticManager::StartNetStat(double interval)
     {
-        Simulator::ScheduleNow(&NetworkStatisticManager::RunAndScheduleObtainNetStat, this, interval);
+        Simulator::ScheduleNow(&NetworkStatisticManager::RunAndScheduleUpdateNetStat, this, interval);
     }
 
-    void NetworkStatisticManager::ScheduleObtainNetStat(double startTime)
+    void NetworkStatisticManager::ScheduleUpdateNetStat(double startTime)
     {
-        Simulator::Schedule(Seconds(startTime), &NetworkStatisticManager::ObtainNetStat, this);
+        Simulator::Schedule(Seconds(startTime), &NetworkStatisticManager::UpdateNetStat, this);
     }
 
-    void NetworkStatisticManager::RunAndScheduleObtainNetStat(double interval)
+    void NetworkStatisticManager::RunAndScheduleUpdateNetStat(double interval)
     {
-        ObtainNetStat();
-        Simulator::Schedule(Seconds(interval), &NetworkStatisticManager::RunAndScheduleObtainNetStat, this, interval);
+        UpdateNetStat();
+        Simulator::Schedule(Seconds(interval), &NetworkStatisticManager::RunAndScheduleUpdateNetStat, this, interval);
     }
 
-    void NetworkStatisticManager::ObtainNetStat()
+    void NetworkStatisticManager::UpdateNetStat()
     {
         uint32_t nodeId = m_app->GetNode()->GetId();
-        Ipv4Address clusterBroadcastAddress = DynamicCast<ClusterNodeApp>(m_app)->GetClusterBroadcastIP();
+        if (Ptr<ClusterNodeApp> clusterNodeApp = DynamicCast<ClusterNodeApp>(m_app))
+        {
+            Ipv4Address clusterBroadcastAddress = clusterNodeApp->GetClusterBroadcastIP();
+            m_plrManager->StartPLRTest(m_app, 0.0, nodeId, clusterBroadcastAddress, m_plrDataPktToSend, m_plrDataPktInterval);
+            m_latencyManager->MeasureLatencyToNode(m_app, 0.0, nodeId, clusterBroadcastAddress);
+        }
+        else if (Ptr<GDTApp> gdtApp = DynamicCast<GDTApp>(m_app))
+        {
+            gdtApp->netStatManager->m_latencyManager->MeasureLatencyToNode(m_app, 0.0, 0, Ipv4Address("0.0.0.0"));
+            gdtApp->netStatManager->m_plrManager->StartPLRTest(m_app, 0.0, 0, Ipv4Address("0.0.0.0"), m_plrDataPktToSend, m_plrDataPktInterval);
+        }
+    }
 
-        m_plrManager->StartTest(m_app, 0.0, nodeId, clusterBroadcastAddress, m_plrDataPktToSend, m_plrDataPktInterval);
-        m_congestionManager->StartTest(m_app, 0.0, nodeId, clusterBroadcastAddress);
-        m_latencyManager->StartTest(m_app, 0.0, nodeId, clusterBroadcastAddress);
-        //m_rssiManager->StartTest(m_app, 0.0, nodeId, clusterBroadcastAddress);
+    void NetworkStatisticManager::QueryNetStat()
+    {
+        if (Ptr<ClusterNodeApp> clusterNodeApp = DynamicCast<ClusterNodeApp>(m_app))
+        {
+            uint32_t nodeId = m_app->GetNode()->GetId();
+
+            m_plrManager->SendRequest(m_app, nodeId, clusterNodeApp->GetClusterBroadcastIP(), RequestType::NETSTAT_QUERY);
+            m_latencyManager->SendRequest(m_app, nodeId, clusterNodeApp->GetClusterBroadcastIP(), RequestType::NETSTAT_QUERY);
+            m_rssiManager->SendRequest(m_app, nodeId, clusterNodeApp->GetClusterBroadcastIP());
+            m_congestionManager->SendRequest(m_app, nodeId, clusterNodeApp->GetClusterBroadcastIP());
+        }
+
     }
 }

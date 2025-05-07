@@ -5,6 +5,7 @@
 #include "ns3/FANETHeader.h"
 #include "ns3/FANETTopologyHelper.h"
 #include "ns3/fanet-network-statistic-info.h"
+#include "ns3/fanet-application.h"
 
 namespace ns3
 {
@@ -19,16 +20,17 @@ namespace ns3
 
             void Setup(uint32_t nNodes, Ptr<FANETTopologyHelper> fanet, double timeout, uint32_t maxRetries);
 
-            void StartTest(Ptr<FANETApplication> app, double startTime, uint32_t nodeId, Ipv4Address destAddress, uint32_t pktsToSend, double interval);
-
+            void StartPLRTest(Ptr<FANETApplication> app, double startTime, uint32_t nodeId, Ipv4Address destAddress, uint32_t pktsToSend, double interval);
+            void QueryNodePLRData(Ptr<FANETApplication> app, double startTime, uint32_t nodeId, Ipv4Address destAddress);
             
             void HandleData(Ptr<FANETApplication> app, FANETHeader* header, Ptr<Packet> packet, Address from);
             void HandleRequest(Ptr<FANETApplication> app, FANETHeader* header, Ptr<Packet> packet, Address from);
             void HandleResponse(Ptr<FANETApplication> app, FANETHeader* header, Ptr<Packet> packet, Address from);
 
             void SendData(Ptr<FANETApplication> app, uint32_t nodeId, Ipv4Address destAddress, uint32_t pktsToSend, double interval);
-            void SendRequest(Ptr<FANETApplication> app, uint32_t nodeId, Ipv4Address destAddress);
-            void SendResponse(Ptr<FANETApplication> app, uint32_t nodeId, Ipv4Address destAddress);
+            void SendRequest(Ptr<FANETApplication> app, uint32_t nodeId, Ipv4Address destAddress, RequestType type);
+            void ResendRequest(Ptr<FANETApplication> app, uint32_t nodeId, Ipv4Address destAddress, std::vector<RequestEvent>::iterator it);
+            void SendResponse(Ptr<FANETApplication> app, uint32_t nodeId, Ipv4Address destAddress, RequestType type);
             
             double CalculatePLR(uint32_t nodeId);
 
@@ -41,13 +43,16 @@ namespace ns3
             std::vector<std::set<uint32_t>> m_seqNumRcv;
 
             std::vector<uint32_t> m_retryCount;
-            std::vector<EventId> m_timeoutEvent;
+            std::map<uint32_t, std::vector<RequestEvent>> m_timeoutEvent;
 
             double m_timeout;
             uint32_t m_maxRetries;
             Ptr<FANETTopologyHelper> m_fanet;
+            uint64_t curRequestId;
 
-            void HandleTimeout(Ptr<FANETApplication> app, uint32_t nodeId);
+            void HandleTimeout(Ptr<FANETApplication> app, uint32_t nodeId, uint64_t reqId);
+            uint64_t GenerateRequestId();
+            bool IsRequestInProgress(uint32_t nodeId, RequestType type);
     };
 }
 

@@ -127,6 +127,8 @@ namespace ns3
                 app->netStatManager->SetAttribute("txPower", DoubleValue(m_txPower));
                 app->netStatManager->SetAttribute("congestionThreshold", UintegerValue(m_congestionThreshold));
                 app->netStatManager->Setup(app->GetNode(), m_fanet);
+                app->netStatManager->StartNetStat(7.0);
+                app->netStatManager->m_netstatCollectionManager->StartGatherNetstat(7.0, 7.0);
             }     
         );
 
@@ -150,7 +152,7 @@ namespace ns3
                         app->netStatManager->SetAttribute("txPower", DoubleValue(m_txPower));
                         app->netStatManager->SetAttribute("congestionThreshold", UintegerValue(m_congestionThreshold));
                         app->netStatManager->Setup(app->GetNode(), m_fanet);
-                        app->netStatManager->StartNetStat(15.0);
+                        app->netStatManager->StartNetStat(7.0);
                     }
                 ); 
             }
@@ -339,25 +341,37 @@ namespace ns3
     void FANETAppHelper::RunPLRTest(Ptr<Node> node, double startTime, uint32_t destNodeId, Ipv4Address destAddr, uint32_t pktsToSend, double interval)
     {
         Ptr<FANETApplication> app = DynamicCast<FANETApplication>(node->GetApplication(0));
-        if (app) app->netStatManager->m_plrManager->StartTest(app, startTime, destNodeId, destAddr, pktsToSend, interval);
+        if (app) app->netStatManager->m_plrManager->StartPLRTest(app, startTime, destNodeId, destAddr, pktsToSend, interval);
     }
 
-    void FANETAppHelper::RunLatencyTest(Ptr<Node> node, double startTime, uint32_t destNodeId, Ipv4Address destAddr)
+    void FANETAppHelper::RunPLRQuery(Ptr<Node> node, double startTime, uint32_t destNodeId, Ipv4Address destAddr)
     {
         Ptr<FANETApplication> app = DynamicCast<FANETApplication>(node->GetApplication(0));
-        if (app) app->netStatManager->m_latencyManager->StartTest(app, startTime, destNodeId, destAddr);
+        if (app) app->netStatManager->m_plrManager->QueryNodePLRData(app, startTime, destNodeId, destAddr);
+    }
+
+    void FANETAppHelper::RunLatencyUpdate(Ptr<Node> node, double startTime, uint32_t destNodeId, Ipv4Address destAddr)
+    {
+        Ptr<FANETApplication> app = DynamicCast<FANETApplication>(node->GetApplication(0));
+        if (app) app->netStatManager->m_latencyManager->MeasureLatencyToNode(app, startTime, destNodeId, destAddr);
+    }    
+
+    void FANETAppHelper::RunLatencyQuery(Ptr<Node> node, double startTime, uint32_t destNodeId, Ipv4Address destAddr)
+    {
+        Ptr<FANETApplication> app = DynamicCast<FANETApplication>(node->GetApplication(0));
+        if (app) app->netStatManager->m_latencyManager->QueryNodeLatencyData(startTime, destNodeId, destAddr);
     }    
 
     void FANETAppHelper::RunRSSIRetrival(Ptr<Node> node, double startTime, uint32_t destNodeId, Ipv4Address destAddr)
     {
         Ptr<FANETApplication> app = DynamicCast<FANETApplication>(node->GetApplication(0));
-        if (app) app->netStatManager->m_rssiManager->StartTest(app, startTime, node->GetId(), destAddr);
+        if (app) app->netStatManager->m_rssiManager->QueryNodeRssiData(app, startTime, node->GetId(), destAddr);
     }
 
     void FANETAppHelper::RunCongestionStatusRetrival(Ptr<Node> node, double startTime, uint32_t destNodeId, Ipv4Address destAddr)
     {
         Ptr<FANETApplication> app = DynamicCast<FANETApplication>(node->GetApplication(0));
-        if (app) app->netStatManager->m_congestionManager->StartTest(app, startTime, node->GetId(), destAddr);
+        if (app) app->netStatManager->m_congestionManager->QueryNodeCongestionStatus(app, startTime, node->GetId(), destAddr);
     }
 
     void FANETAppHelper::RunTest(ServiceType service, Ptr<Node> node, double startTime, uint32_t destNodeId, Ipv4Address destAddr, 
@@ -369,18 +383,28 @@ namespace ns3
                 RunPLRTest(node, startTime, destNodeId, destAddr, pktsToSend, interval);
                 break;
             }
+
+            case PLR_QUERY: {
+                RunPLRQuery(node, startTime, destNodeId, destAddr);
+                break;
+            }
             
-            case LATENCY: {
-                RunLatencyTest(node, startTime, destNodeId, destAddr);
+            case LATENCY_UPDATE: {
+                RunLatencyUpdate(node, startTime, destNodeId, destAddr);
                 break;
             }
 
-            case RSSI: {
+            case LATENCY_QUERY: {
+                RunLatencyQuery(node, startTime, destNodeId, destAddr);
+                break;
+            }
+
+            case RSSI_QUERY: {
                 RunRSSIRetrival(node, startTime, destNodeId, destAddr);
                 break;
             }
 
-            case CONGESTION: {
+            case CONGESTION_QUERY: {
                 RunCongestionStatusRetrival(node, startTime, destNodeId, destAddr);
             }
 

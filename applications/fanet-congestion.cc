@@ -5,6 +5,7 @@
 #include "ns3/fanet-packet-processor.h"
 #include "ns3/FANETAddressHelper.h"
 #include "ns3/fanet-network-statistic.h"
+#include "ns3/gdt-app.h"
 
 namespace ns3
 {
@@ -43,7 +44,7 @@ namespace ns3
         m_fanet = fanet;
     }
 
-    void CongestionManager::StartTest(Ptr<FANETApplication> app, double startTime, uint32_t nodeId, Ipv4Address destAddress)
+    void CongestionManager::QueryNodeCongestionStatus(Ptr<FANETApplication> app, double startTime, uint32_t nodeId, Ipv4Address destAddress)
     {
         Simulator::Schedule(Seconds(startTime), &CongestionManager::SendRequest, this, app, nodeId, destAddress);
     }
@@ -78,7 +79,8 @@ namespace ns3
         CongestionData data;
         packet->CopyData((uint8_t*) &data, sizeof(CongestionData));
    
-        app->netStatManager->m_networkStatisticInfo->StoreCongestionStatus(header->GetNodeId(), data.isCongested, data.lastUpdated);
+        app->netStatManager->m_networkStatisticInfo->StoreNetworkCongestionStatus(header->GetNodeId(), data);
+        app->netStatManager->m_networkStatisticInfo->StoreNetworkCongestionStatus(app->GetNode()->GetId(), CongestionData{.isCongested = isCongested(app->packetProcessor), .lastUpdated = Simulator::Now().GetSeconds()});
 
         if (m_timeoutEvent[header->GetNodeId()].IsRunning())
         {
@@ -94,10 +96,24 @@ namespace ns3
 
     void CongestionManager::SendRequest(Ptr<FANETApplication> app, uint32_t nodeId, Ipv4Address destAddress)
     {
-        FANETHeader header = app->CreateHeader(REQUEST, CONGESTION, destAddress);
+        FANETHeader header = app->CreateHeader(REQUEST, CONGESTION_QUERY, destAddress);
 
         Ptr<Packet> packet = Create<Packet>();
         packet->AddHeader(header);
+
+        if (nodeId == 0 && destAddress == Ipv4Address("0.0.0.0"))
+        {
+            Ptr<GDTApp> gdtApp = DynamicCast<GDTApp>(app);
+            gdtApp->SendPacketToClusterHeads(packet);
+            NS_LOG_INFO("At time " << Simulator::Now().GetSeconds() << "s, GDT Node " 
+                << app->GetNode()->GetId() << " sent Congestion request to Cluster Heads");
+
+            for (size_t i = 0; i < gdtApp->CHAddresses.size(); i++)
+            {
+                m_timeoutEvent[i] = Simulator::Schedule(Seconds(m_timeout), &CongestionManager::HandleTimeout, this, app, FANETAddressHelper::GetNodeIdFromIpv4(gdtApp->CHAddresses[i]));
+            }
+            return;
+        }
 
         int sentBytes = FANETCommunication::SendPacket(app, packet, destAddress);
 
@@ -112,6 +128,9 @@ namespace ns3
         else if (FANETAddressHelper::IsClusterBroadcast(destAddress))
         {
             Ptr<ClusterNodeApp> clusterNodeApp = DynamicCast<ClusterNodeApp>(app);
+            // if (clusterNodeApp->chPromoManager.GetCHStatus() && type == RequestType::)
+            //     FANETCommunication::SendPacket(app, packet, clusterNodeApp->GetGdtIp());
+                
             if (clusterNodeApp)
             {
                 NodeContainer cluster = m_fanet->clusters[clusterNodeApp->GetClusterIndex()];
@@ -141,10 +160,13 @@ namespace ns3
     void CongestionManager::SendResponse(Ptr<FANETApplication> app, uint32_t nodeId, Ipv4Address destAddress)
     {
         
-        FANETHeader header = app->CreateHeader(RESPONSE, CONGESTION, destAddress);
+        FANETHeader header = app->CreateHeader(RESPONSE, CONGESTION_QUERY, destAddress);
 
         bool results = isCongested(app->packetProcessor);
-        CongestionData data = CongestionData { .isCongested = results, .lastUpdated = Simulator::Now().GetSeconds()};
+        double time = Simulator::Now().GetSeconds();
+        app->netStatManager->m_networkStatisticInfo->StoreCongestionStatus(results, time);
+        
+        CongestionData data = app->netStatManager->m_networkStatisticInfo->GetCongestionSatus();
 
         Ptr<Packet> packet = Create<Packet>((uint8_t*) &data, sizeof(CongestionData));
         packet->AddHeader(header);

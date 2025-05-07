@@ -9,6 +9,7 @@
 #include "ns3/fanet-packet-processor.h"
 #include "ns3/fanet-application.h"
 #include "ns3/fanet-network-statistic-info.h"
+#include "ns3/fanet-netstat-collection-manager.h"
 
 namespace ns3
 {
@@ -23,6 +24,7 @@ namespace ns3
             Ptr<RSSIManager> m_rssiManager;
             Ptr<LatencyManager> m_latencyManager;
             Ptr<NetworkStatisticInfo> m_networkStatisticInfo;
+            Ptr<NetstatCollectionManager> m_netstatCollectionManager;
 
 
             static TypeId GetTypeId();
@@ -31,8 +33,10 @@ namespace ns3
             void Setup(Ptr<Node> node, Ptr<FANETTopologyHelper> fanet);
             void RegisterNetStatHandlers(Ptr<FANETApplication> app);
             void StartNetStat(double interval);
-            void ScheduleObtainNetStat(double startTime);
-            void RunAndScheduleObtainNetStat(double interval);
+            void ScheduleUpdateNetStat(double startTime);
+            void RunAndScheduleUpdateNetStat(double interval);
+            void QueryNetStat();
+            
 
         private:
 
@@ -47,7 +51,8 @@ namespace ns3
             Ptr<WifiNetDevice> netDevice;
             Ptr<FANETApplication> m_app;
 
-            void ObtainNetStat();
+            void UpdateNetStat();
+            
     };
 }
 
