@@ -64,7 +64,7 @@ namespace ns3
 
     void NetstatCollectionManager::HandleRequest(Ptr<FANETApplication> app, FANETHeader* header, Ptr<Packet> packet, Address from)
     {
-        NS_LOG_UNCOND("At time " << Simulator::Now().GetSeconds() 
+        NS_LOG_INFO("At time " << Simulator::Now().GetSeconds() 
             << "s, Node " << app->GetNode()->GetId()
             << " received Netstat Collection request from GDT");
 
@@ -74,7 +74,7 @@ namespace ns3
 
     void NetstatCollectionManager::HandleResponse(Ptr<FANETApplication> app, FANETHeader* header, Ptr<Packet> packet, Address from)
     {
-        NS_LOG_UNCOND("At time " << Simulator::Now().GetSeconds() 
+        NS_LOG_INFO("At time " << Simulator::Now().GetSeconds() 
             << "s, GDT received Netstat Collection response from node " << header->GetNodeId());
 
         std::string netstatStr;
@@ -83,7 +83,16 @@ namespace ns3
         packet->CopyData(reinterpret_cast<uint8_t*>(&netstatStr[0]), packetSize); 
 
         json parsed = json::parse(netstatStr);
-        app->netStatManager->m_networkStatisticInfo->LoadNetworkStatisticJson(parsed);
+        Ptr<NetworkStatisticInfo> netstatInfo = app->netStatManager->m_networkStatisticInfo;
+        netstatInfo->LoadNetworkStatisticJson(parsed);
+        bool status = app->netStatManager->m_congestionManager->isCongested(app->packetProcessor);
+        netstatInfo->StoreCongestionStatus(status, Simulator::Now().GetSeconds());
+        netstatInfo->StoreNetworkCongestionStatus(0, netstatInfo->GetOwnCongestionStatus());
+        netstatInfo->StoreNetworkLatency(0, netstatInfo->GetOwnLatency());
+        netstatInfo->StoreNetworkRSSI(0, netstatInfo->GetOwnRSSI());
+        netstatInfo->StoreNetworkTxPLR(0, netstatInfo->GetOwnTxPLR());
+
+
 
         EventId event = m_timeoutEvent[header->GetNodeId()].timeoutEvent;     
         if (event.IsRunning())
@@ -101,7 +110,7 @@ namespace ns3
         Ptr<GDTApp> gdtApp = DynamicCast<GDTApp>(app);
         gdtApp->SendPacketToClusterHeads(packet);
 
-        NS_LOG_UNCOND("At time " << Simulator::Now().GetSeconds() 
+        NS_LOG_INFO("At time " << Simulator::Now().GetSeconds() 
             << "s, GDT sent netstat query request to cluster heads");
 
         for (size_t i = 0; i < gdtApp->CHAddresses.size(); i++)
@@ -138,7 +147,7 @@ namespace ns3
 
             FANETCommunication::SendPacket(app, packet, clusterNodeApp->GetGdtIp());
 
-            NS_LOG_UNCOND("At time " << Simulator::Now().GetSeconds() 
+            NS_LOG_INFO("At time " << Simulator::Now().GetSeconds() 
                 << "s, Node " << app->GetNode()->GetId() 
                 << " sent collated network statistic to GDT");
         }
@@ -147,11 +156,11 @@ namespace ns3
     void NetstatCollectionManager::HandleTimeout(uint32_t nodeId)
     {
         Ptr<FANETApplication> app = DynamicCast<FANETApplication>(GetObject<Node>()->GetApplication(0));
-        NS_LOG_UNCOND("HELP");
+
         if (m_timeoutEvent[nodeId].retryCount < m_maxRetries)
         {
             m_timeoutEvent[nodeId].retryCount = m_timeoutEvent[nodeId].retryCount + 1;
-            NS_LOG_UNCOND("At time " << Simulator::Now().GetSeconds() << ", Timeout waiting for netstat query response from Node " << nodeId 
+            NS_LOG_INFO("At time " << Simulator::Now().GetSeconds() << ", Timeout waiting for netstat query response from Node " << nodeId 
                 << ". Retrying (" << m_timeoutEvent[nodeId].retryCount << "/" << m_maxRetries << ")...");
 
             ResendRequest(nodeId);
@@ -159,7 +168,7 @@ namespace ns3
         }
         else
         {
-            NS_LOG_UNCOND("Max retries for netstat query request reached for Node " << nodeId << ". Giving up.");
+            NS_LOG_INFO("Max retries for netstat query request reached for Node " << nodeId << ". Giving up.");
             m_timeoutEvent.erase(nodeId);
         }
     }

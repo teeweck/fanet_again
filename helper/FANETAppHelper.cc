@@ -128,6 +128,7 @@ namespace ns3
                 app->netStatManager->SetAttribute("congestionThreshold", UintegerValue(m_congestionThreshold));
                 app->netStatManager->Setup(app->GetNode(), m_fanet);
                 app->netStatManager->StartNetStat(7.0);
+                app->netStatManager->m_netstatCollectionManager->StartGatherNetstat(7.0, 7.0);
             }     
         );
 
