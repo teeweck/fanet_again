@@ -49,7 +49,19 @@ namespace ns3
             static BytesSent NetstatQueryReqBytes;
             static BytesSent NetstatQueryResBytes;
 
-            static uint32_t timeoutCount;
+            // Timeout counters for each request type
+            static uint32_t PLRUpdateReqTimeouts;
+            static uint32_t PLRQueryReqTimeouts;
+
+            static uint32_t LatencyUpdateReqTimeouts;
+            static uint32_t LatencyQueryReqTimeouts;
+
+            static uint32_t RSSIQueryReqTimeouts;
+
+            static uint32_t CongestionQueryReqTimeouts;
+
+            static uint32_t NetstatQueryReqTimeouts;
+
 
             static BytesSent GetTotalBytesSent();
             static std::string GetBytesSentStatistic();

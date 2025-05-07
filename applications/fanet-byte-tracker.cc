@@ -87,7 +87,19 @@ namespace ns3
     BytesSent FANETByteTracker::NetstatQueryReqBytes;
     BytesSent FANETByteTracker::NetstatQueryResBytes;
 
-    uint32_t FANETByteTracker::timeoutCount = 0;
+    // Timeout counters for each request type
+    uint32_t FANETByteTracker::PLRUpdateReqTimeouts = 0;
+    uint32_t FANETByteTracker::PLRQueryReqTimeouts = 0;
+
+    uint32_t FANETByteTracker::LatencyUpdateReqTimeouts = 0;
+    uint32_t FANETByteTracker::LatencyQueryReqTimeouts = 0;
+
+    uint32_t FANETByteTracker::RSSIQueryReqTimeouts = 0;
+
+    uint32_t FANETByteTracker::CongestionQueryReqTimeouts = 0;
+
+    uint32_t FANETByteTracker::NetstatQueryReqTimeouts = 0;
+
 
     FANETByteTracker::FANETByteTracker()
     {
@@ -128,27 +140,27 @@ namespace ns3
 
         // PLR
         oss << formatWithPercentage("PLRData", PLRDataBytes) << "\n"
-            << formatWithPercentage("PLRUpdateReq", PLRUpdateReqBytes) << "\n"
+            << formatWithPercentage("PLRUpdateReq", PLRUpdateReqBytes) << " (Timeouts: " << PLRUpdateReqTimeouts << ")\n"
             << formatWithPercentage("PLRUpdateRes", PLRUpdateResBytes) << "\n"
-            << formatWithPercentage("PLRQueryReq", PLRQueryReqBytes) << "\n"
+            << formatWithPercentage("PLRQueryReq", PLRQueryReqBytes) << " (Timeouts: " << PLRQueryReqTimeouts << ")\n"
             << formatWithPercentage("PLRQueryRes", PLRQueryResBytes) << "\n";
 
         // Latency
-        oss << formatWithPercentage("LatencyUpdateReq", LatencyUpdateReqBytes) << "\n"
+        oss << formatWithPercentage("LatencyUpdateReq", LatencyUpdateReqBytes) << " (Timeouts: " << LatencyUpdateReqTimeouts << ")\n"
             << formatWithPercentage("LatencyUpdateRes", LatencyUpdateResBytes) << "\n"
-            << formatWithPercentage("LatencyQueryReq", LatencyQueryReqBytes) << "\n"
+            << formatWithPercentage("LatencyQueryReq", LatencyQueryReqBytes) << " (Timeouts: " << LatencyQueryReqTimeouts << ")\n"
             << formatWithPercentage("LatencyQueryRes", LatencyQueryResBytes) << "\n";
 
         // RSSI
-        oss << formatWithPercentage("RSSIQueryReq", RSSIQueryReqBytes) << "\n"
+        oss << formatWithPercentage("RSSIQueryReq", RSSIQueryReqBytes) << " (Timeouts: " << RSSIQueryReqTimeouts << ")\n"
             << formatWithPercentage("RSSIQueryRes", RSSIQueryResBytes) << "\n";
 
         // Congestion
-        oss << formatWithPercentage("CongestionQueryReq", CongestionQueryReqBytes) << "\n"
+        oss << formatWithPercentage("CongestionQueryReq", CongestionQueryReqBytes) << " (Timeouts: " << CongestionQueryReqTimeouts << ")\n"
             << formatWithPercentage("CongestionQueryRes", CongestionQueryResBytes) << "\n";
 
         // Netstat
-        oss << formatWithPercentage("NetstatQueryReq", NetstatQueryReqBytes) << "\n"
+        oss << formatWithPercentage("NetstatQueryReq", NetstatQueryReqBytes) << " (Timeouts: " << NetstatQueryReqTimeouts << ")\n"
             << formatWithPercentage("NetstatQueryRes", NetstatQueryResBytes) << "\n";
 
         // Total
@@ -156,6 +168,7 @@ namespace ns3
 
         return oss.str();
     }
+
 
 
     double FANETByteTracker::GetPercentage(const BytesSent& categoryBytes)
@@ -233,7 +246,7 @@ namespace ns3
             double percent = totalBytesSent > 0 ? (100.0 * bytes / totalBytesSent) : 0.0;
             file << bytes << "," << std::fixed << std::setprecision(2) << percent << ",";
         }
-        file << timeoutCount << "," << totalBytesSent << "\n";
+        //file << timeoutCount << "," << totalBytesSent << "\n";
 
         file.close();
     }
