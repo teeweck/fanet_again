@@ -162,7 +162,16 @@ namespace ns3
             uint32_t packetSize = packet->GetSize();
             plrString.resize(packetSize);
             packet->CopyData(reinterpret_cast<uint8_t*>(&plrString[0]), packetSize);
-            json parsed = json::parse(plrString);
+
+            json parsed;
+            if (FANETCommunication::doCompressString)
+            {
+                std::string decompressedPlrString = FANETCommunication::DecompressString(plrString);
+                parsed = json::parse(decompressedPlrString);
+            }
+            else
+                parsed = json::parse(plrString);
+
             std::map<uint32_t, PLRData> nodePLR;
             for (const auto& [nodeIdStr, plrData] : parsed.items())
             {
@@ -418,7 +427,13 @@ namespace ns3
         {
             header = app->CreateHeader(PacketType::RESPONSE, ServiceType::PLR_QUERY, destAddress);
             std::string plrJsonStr = app->netStatManager->m_networkStatisticInfo->GetTxPLRJsonStr();
-            packet = Create<Packet>(reinterpret_cast<const uint8_t*>(plrJsonStr.data()), plrJsonStr.size());
+            if (FANETCommunication::doCompressString)
+            {
+                std::string compressedPlrJsonStr = FANETCommunication::CompressString(plrJsonStr);
+                packet = Create<Packet>(reinterpret_cast<const uint8_t*>(compressedPlrJsonStr.data()), compressedPlrJsonStr.size());
+            }
+            else 
+                packet = Create<Packet>(reinterpret_cast<const uint8_t*>(plrJsonStr.data()), plrJsonStr.size());
         }
         packet->AddHeader(header);
         FANETCommunication::SendPacket(app, packet, destAddress);
