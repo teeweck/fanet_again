@@ -5,9 +5,11 @@ namespace ns3
     NS_LOG_COMPONENT_DEFINE("FANETAddressHelper");
 
     std::map<uint32_t, Ipv4Address> g_ipv4ToNodeId;
+    std::map<Ipv4Address, uint32_t> g_nodeIdFromIpv4;
+
     
     FANETAddressHelper::FANETAddressHelper(){
-
+        
     }
 
     FANETAddressHelper::FANETAddressHelper(Ipv4Address network, Ipv4Address linkNetwork, Ipv4Mask mask)
@@ -16,7 +18,7 @@ namespace ns3
 
     }
 
-    void FANETAddressHelper::SetUp(Ipv4Address network, Ipv4Address linkNetwork, Ipv4Mask mask){
+    void FANETAddressHelper::SetUp(Ipv4Address network, Ipv4Address linkNetwork, Ipv4Mask mask, uint32_t nClusters){
         this->network = network;
         this->linkNetwork = linkNetwork;
         this->mask = mask;
@@ -89,8 +91,7 @@ namespace ns3
 
     void FANETAddressHelper::SetBases(NetDeviceContainer GDTDevice, std::vector<NetDeviceContainer> clustersDevices, std::vector<std::vector<NetDeviceContainer>> clustersLinkDevices)
     {
-
-        // Setup the common interface on GDT that all cluster nodes can use to communicate with the GDT
+       // Setup the common interface on GDT that all cluster nodes can use to communicate with the GDT
         ipv4.SetBase(network, mask);
         IncrementNetwork(network);
         this->GDTInterface = ipv4.Assign(GDTDevice);
@@ -199,6 +200,33 @@ namespace ns3
         }
     }
 
+    void FANETAddressHelper::MapIpv4ToNodeId(NodeContainer allNodes)
+    {
+        for (NodeContainer::Iterator it = allNodes.Begin(); it != allNodes.End(); ++it)
+        {
+            Ptr<Node> node = *it;
+            uint32_t nodeId = node->GetId();
+
+            Ptr<Ipv4> ipv4 = node->GetObject<Ipv4>();
+            if (ipv4)
+            {
+                for (uint32_t i = 0; i < ipv4->GetNInterfaces(); ++i)
+                {
+                    for (uint32_t j = 0; j < ipv4->GetNAddresses(i); ++j)
+                    {
+                        Ipv4Address addr = ipv4->GetAddress(i, j).GetLocal();
+                        if (addr != Ipv4Address("127.0.0.1"))
+                        {
+                            g_nodeIdFromIpv4[addr] = nodeId;
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+
     void FANETAddressHelper::PrintNodeIdToIpv4Map()
     {
         NS_LOG_UNCOND("================== NodeId to IPv4 Map ==================");
@@ -224,4 +252,20 @@ namespace ns3
             return Ipv4Address("0.0.0.0"); // Return an invalid address if not found
         }
     }
+
+    uint32_t FANETAddressHelper::GetNodeIdFromIpv4(Ipv4Address addr)
+    {
+        auto it = g_nodeIdFromIpv4.find(addr);
+        if (it != g_nodeIdFromIpv4.end())
+        {
+            return it->second;
+        }
+        else
+        {
+            NS_LOG_ERROR("GetNodeIdFromIpv4: IP " << addr << " not found in g_nodeIdFromIpv4 map!");
+            return UINT32_MAX; // Return an invalid nodeId
+        }
+    }
+
+
 }

@@ -22,15 +22,76 @@ namespace ns3
         FANETHeader header;
         packet->PeekHeader(header);
         ServiceType service = header.GetService();
-        if (service == PLR || service == PLR_QUERY || service == PLR_UPDATE)
-            byteTracker.PLRBytes.AddBytes(packet->GetSize());
-        else if (service == LATENCY || service == LATENCY_UPDATE || service == LATENCY_QUERY)
-            byteTracker.LatencyBytes.AddBytes(packet->GetSize());
-        else if (service == RSSI_QUERY)
-            byteTracker.RSSIBytes.AddBytes(packet->GetSize());
-        else if (service == CONGESTION_QUERY)
-            byteTracker.CongestionBytes.AddBytes(packet->GetSize());
+        PacketType type = header.GetType();
 
+        switch (service)
+        {
+            case ServiceType::PLR: {
+                byteTracker.PLRDataBytes.AddBytes(packet->GetSize());
+                break;
+            }
+
+            case ServiceType::PLR_UPDATE: {
+                if (type == PacketType::REQUEST)
+                    byteTracker.PLRUpdateReqBytes.AddBytes(packet->GetSize());
+                else
+                    byteTracker.PLRUpdateResBytes.AddBytes(packet->GetSize());
+                break;
+            }
+
+            case ServiceType::PLR_QUERY: {
+                if (type == PacketType::REQUEST)
+                    byteTracker.PLRUpdateReqBytes.AddBytes(packet->GetSize());
+                else
+                    byteTracker.PLRUpdateResBytes.AddBytes(packet->GetSize());
+                break;
+            }
+
+            case ServiceType::LATENCY_UPDATE: {
+                if (type == PacketType::REQUEST)
+                    byteTracker.LatencyUpdateReqBytes.AddBytes(packet->GetSize());
+                else
+                    byteTracker.LatencyUpdateResBytes.AddBytes(packet->GetSize());
+                break;
+            }
+
+            case ServiceType::LATENCY_QUERY: {
+                if (type == PacketType::REQUEST)
+                    byteTracker.LatencyQueryResBytes.AddBytes(packet->GetSize());
+                else
+                    byteTracker.LatencyQueryResBytes.AddBytes(packet->GetSize());
+                break;
+            }
+
+            case ServiceType::RSSI_QUERY: {
+                if (type == PacketType::REQUEST)
+                    byteTracker.RSSIQueryReqBytes.AddBytes(packet->GetSize());
+                else
+                    byteTracker.RSSIQueryResBytes.AddBytes(packet->GetSize());
+                break;
+            }
+
+            case ServiceType::CONGESTION_QUERY: {
+                if (type == PacketType::REQUEST)
+                    byteTracker.CongestionQueryReqBytes.AddBytes(packet->GetSize());
+                else
+                    byteTracker.CongestionQueryResBytes.AddBytes(packet->GetSize());
+                break;
+            }
+
+            case ServiceType::NETSTAT_QUERY: {
+                if (type == PacketType::REQUEST)
+                    byteTracker.NetstatQueryReqBytes.AddBytes(packet->GetSize());
+                else
+                    byteTracker.NetstatQueryResBytes.AddBytes(packet->GetSize());
+                break;
+            }
+
+            default: {
+                break;
+            }
+
+        }
 
         Ptr<Socket> socket = app->GetSocket();
         socket->Connect(InetSocketAddress(destAddr, app->GetPort()));

@@ -3,6 +3,7 @@
 #include "ns3/FANETMobilityHelper.h"
 #include "ns3/FANETHeader.h"
 #include <iostream>
+#include "ns3/gdt-app.h"
 
 namespace ns3
 {
@@ -304,6 +305,9 @@ namespace ns3
                     uint32_t gdtInterfaceIndex = ipv4->clustersLinkInterfaces[i][j].Get(0).second;
                     uint32_t clusterNodeInterfaceIndex = ipv4->clustersLinkInterfaces[i][j].Get(1).second;
 
+                    Ptr<GDTApp> gdtApp = DynamicCast<GDTApp>(fanet->GDTNode.Get(0)->GetApplication(0));
+                    gdtApp->CHAddresses.push_back(clusterNodeIpv4Ptr->GetAddress(clusterNodeInterfaceIndex, 0).GetLocal());
+
                     gdtIpv4Ptr->SetUp(gdtInterfaceIndex);
                     clusterNodeIpv4Ptr->SetUp(clusterNodeInterfaceIndex);
 
@@ -374,6 +378,9 @@ namespace ns3
 
                         gdtIpv4Ptr->SetUp(gdtInterfaceIndex);
                         clusterNodeIpv4Ptr->SetUp(clusterNodeInterfaceIndex);   
+                        
+                        Ptr<GDTApp> gdtApp = DynamicCast<GDTApp>(fanet->GDTNode.Get(0)->GetApplication(0));
+                        gdtApp->CHAddresses[i] = clusterNodeIpv4Ptr->GetAddress(clusterNodeInterfaceIndex, 0).GetLocal();
 
                         // Storing the CH node,devices,interfaces in appropriate containers
                         fanet->CHNodes[i] = closestNode;

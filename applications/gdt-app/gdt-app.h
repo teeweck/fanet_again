@@ -27,6 +27,8 @@ namespace ns3
 
             std::map<uint32_t, uint32_t> m_clusterHeads;
 
+            std::vector<Ipv4Address> CHAddresses;
+
             //CHPromoManager chPromoManager;
 
             /**
@@ -40,6 +42,8 @@ namespace ns3
             
             /// @brief Enable NS_LOG_DEBUG for this component
             void EnableDebugLog() override;
+
+            void SendPacketToClusterHeads(Ptr<Packet> packet);
 
 
         private:

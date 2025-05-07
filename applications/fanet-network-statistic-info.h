@@ -40,6 +40,16 @@ namespace ns3
     void to_json(nlohmann::json& j, const std::map<uint32_t, ns3::RTTData>& m);
     void to_json(nlohmann::json& j, const std::map<uint32_t, ns3::CongestionData>& m);
 
+    void from_json(const json& j, _RSSIData& d);
+    void from_json(const json& j, _PLRData& d);
+    void from_json(const json& j, _RTTData& d);
+    void from_json(const json& j, CongestionData& d);
+
+    void from_json(const json& j, std::map<uint32_t, RSSIData>& m);
+    void from_json(const json& j, std::map<uint32_t, PLRData>& m);
+    void from_json(const json& j, std::map<uint32_t, RTTData>& m);
+    void from_json(const json& j, std::map<uint32_t, CongestionData>& m);
+
     class NetworkStatisticInfo : public Object
     {
         public:
@@ -78,17 +88,27 @@ namespace ns3
             const std::map<uint32_t, RTTData>& GetNetworkLatency(uint32_t nodeId) const;
             CongestionData GetNetworkCongestionStatus(uint32_t nodeId);
 
+            const std::map<uint32_t, RSSIData>& GetOwnRSSI() const;
+            const std::map<uint32_t, PLRData>& GetOwnRxPLR() const;
+            const std::map<uint32_t, PLRData>& GetOwnTxPLR() const;
+            const std::map<uint32_t, RTTData>& GetOwnLatency() const;
+            CongestionData GetOwnCongestionStatus();
+
             json GetRSSIJson() const;
             json GetTxPLRJson() const;
             json GetRxPLRJson() const;
             json GetLatencyJson() const;
             json GetCongestionJson() const;
+            json GetNetworkStatisticJson();
 
             std::string GetRSSIJsonStr() const;
             std::string GetTxPLRJsonStr() const ;
             std::string GetRxPLRJsonStr() const ;
             std::string GetLatencyJsonStr() const ;
             std::string GetCongestionJsonStr() const ;
+            std::string GetNetworkStatisticJsonStr();
+
+            void LoadNetworkStatisticJson(const json& j);
 
             void PrintRSSI();
             void PrintLatency();
@@ -100,6 +120,7 @@ namespace ns3
             void PrintNetworkRSSI();
             void PrintNetworkLatency();
             void PrintNetworkStatistics();
+            void PrintNetworkStatisticsJson();
         
         private:
             // Store the congestion status of node

@@ -123,6 +123,7 @@ namespace ns3
                 nodeLatency[nodeId] = RTTData{.RTT = rttData["rtt"], .lastUpdated = rttData["lastUpdated"]};
             }
             app->netStatManager->m_networkStatisticInfo->StoreNetworkLatency(header->GetNodeId(), nodeLatency);
+            app->netStatManager->m_networkStatisticInfo->StoreNetworkLatency(app->GetNode()->GetId(), app->netStatManager->m_networkStatisticInfo->GetOwnLatency());
 
             NS_LOG_INFO("At time " << Simulator::Now().GetSeconds()
                 << "s, Node " << app->GetNode()->GetId() 
@@ -171,6 +172,28 @@ namespace ns3
         }
 
         packet->AddHeader(header);
+
+        if (nodeId == 0 && destAddress == Ipv4Address("0.0.0.0"))
+        {
+            Ptr<GDTApp> gdtApp = DynamicCast<GDTApp>(app);
+            gdtApp->SendPacketToClusterHeads(packet);
+            NS_LOG_INFO("At time " << Simulator::Now().GetSeconds() << "s, GDT Node " 
+                << app->GetNode()->GetId() << " sent Latency request to Cluster Heads");
+
+            for (size_t i = 0; i < gdtApp->CHAddresses.size(); i++)
+            {
+                uint64_t reqId = GenerateRequestId();
+                uint32_t id = FANETAddressHelper::GetNodeIdFromIpv4(gdtApp->CHAddresses[i]);
+                m_timeoutEvent[id].push_back(RequestEvent {
+                    .timeoutEvent = Simulator::Schedule(Seconds(m_timeout), &LatencyManager::HandleTimeout, this, app, id, reqId),
+                    .type = type,
+                    .status = RequestStatus::IN_PROGRESS,
+                    .requestId = reqId
+                });
+            }
+            return;
+        }
+
         int result = FANETCommunication::SendPacket(app, packet, destAddress);
 
         if (destAddress.IsBroadcast())
@@ -190,6 +213,12 @@ namespace ns3
         else if (FANETAddressHelper::IsClusterBroadcast(destAddress))
         {
             Ptr<ClusterNodeApp> clusterNodeApp = DynamicCast<ClusterNodeApp>(app);
+
+            if (type == RequestType::NETSTAT_UPDATE && clusterNodeApp->chPromoManager.GetCHStatus())
+            {
+                FANETCommunication::SendPacket(app, packet, clusterNodeApp->GetGdtIp());
+            }
+            
             if (clusterNodeApp)
             {
                 NodeContainer cluster = m_fanet->clusters[clusterNodeApp->GetClusterIndex()];
@@ -270,7 +299,6 @@ namespace ns3
             << "s, Node " << app->GetNode()->GetId() 
             << " sent latency " << (req == RequestType::NETSTAT_UPDATE ? "update" : "query") 
             << " response to Node " << nodeId);
-
     }
 
     double LatencyManager::CalculateLatency(double sentTime, double rcvTime) { return rcvTime - sentTime; }
