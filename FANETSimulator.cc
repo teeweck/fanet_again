@@ -305,7 +305,7 @@ namespace ns3
         Simulator::Run();
         Simulator::Destroy();
 
-        //NS_LOG_UNCOND(FANETCommunication::byteTracker.GetBytesSentStatistic());
+        NS_LOG_UNCOND(FANETCommunication::byteTracker.GetBytesSentStatistic());
         //NS_LOG_UNCOND("Timeout count: " << FANETCommunication::byteTracker.timeoutCount);
 
 
