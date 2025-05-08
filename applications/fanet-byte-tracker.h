@@ -34,9 +34,21 @@ namespace ns3
             void PrintStats();
             const std::vector<int>& GetBuckets() const;
             int GetTotalCount();
-
     };
 
+    class RTTTracker {
+        private:
+            static const int NUM_BUCKETS = 10;
+            static constexpr double BUCKET_SIZE = 0.3; // 10 ms = 0.01 sec
+            int rttBuckets[NUM_BUCKETS] = {0};
+            double totalRtt = 0.0;
+            double minRtt = std::numeric_limits<double>::max();
+            double maxRtt = std::numeric_limits<double>::lowest();
+            int totalCount = 0;
+        public:
+            void RecordRTT(double rttSeconds);
+            void PrintStats();
+    };
 
     class FANETByteTracker
     {

@@ -28,8 +28,11 @@ namespace ns3
     }
 
     void PLRTracker::PrintStats() {
-        std::cout << std::fixed << std::setprecision(1);
-        std::cout << "PLR Range\tCount\tPercentage\n";
+        std::cout << std::fixed << std::setprecision(2);
+        std::cout << std::left
+                << std::setw(15) << "PLR Range"
+                << std::setw(10) << "Count"
+                << std::setw(10) << "Percentage" << "\n";
 
         for (int i = 0; i < 10; ++i) {
             double lower = i * 0.1;
@@ -37,9 +40,14 @@ namespace ns3
             int count = plrBuckets[i];
             double percent = (totalCount > 0) ? (100.0 * count / totalCount) : 0.0;
 
-            std::cout << lower << "–" << upper << "\t\t"
-                      << count << "\t"
-                      << std::setprecision(2) << percent << "%\n";
+            std::ostringstream range;
+            range << std::fixed << std::setprecision(2)
+                << lower << "–" << upper;
+
+            std::cout << std::left
+                    << std::setw(17) << range.str()
+                    << std::setw(10) << count
+                    << std::setw(10) << percent << "%\n";
         }
     }
 
@@ -50,6 +58,46 @@ namespace ns3
     int PLRTracker::GetTotalCount() {
         return totalCount;
     }
+
+    void RTTTracker::RecordRTT(double rttSeconds)
+    {
+        totalRtt += rttSeconds;
+        ++totalCount;
+
+        if (rttSeconds < minRtt) minRtt = rttSeconds;
+        if (rttSeconds > maxRtt) maxRtt = rttSeconds;
+
+        int bucketIndex = static_cast<int>(rttSeconds / BUCKET_SIZE);
+        if (bucketIndex >= NUM_BUCKETS)
+            bucketIndex = NUM_BUCKETS - 1;
+        ++rttBuckets[bucketIndex];
+    }
+
+    void RTTTracker::PrintStats() {
+        std::cout << std::fixed << std::setprecision(3);
+        double avgRtt = (totalCount > 0) ? totalRtt / totalCount : 0.0;
+
+        std::cout << "\nRTT Statistics (in seconds):\n";
+        std::cout << "----------------------------\n";
+        std::cout << "Count:     " << totalCount << "\n";
+        std::cout << "Min RTT:   " << minRtt << " s\n";
+        std::cout << "Max RTT:   " << maxRtt << " s\n";
+        std::cout << "Avg RTT:   " << avgRtt << " s\n\n";
+
+        std::cout << "RTT Range (s)\tCount\tPercentage\n";
+        for (int i = 0; i < NUM_BUCKETS; ++i) {
+            double lower = i * BUCKET_SIZE;
+            double upper = (i + 1) * BUCKET_SIZE;
+            int count = rttBuckets[i];
+            double percent = (totalCount > 0) ? (100.0 * count / totalCount) : 0.0;
+
+            std::cout << std::setprecision(3)
+                      << lower << "–" << upper << "\t"
+                      << count << "\t"
+                      << std::setprecision(2) << percent << "%\n";
+        }
+    }
+    
 
     BytesSent::BytesSent()
         : bytes(0), kilobytes(0), megabytes(0), gigabytes(0)
