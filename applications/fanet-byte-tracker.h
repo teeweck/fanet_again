@@ -21,6 +21,22 @@ namespace ns3
             BytesSent operator+(const BytesSent& other) const;
     };
 
+    class PLRTracker {
+        private:
+            std::vector<int> plrBuckets;
+            uint64_t totalCount;
+        
+        public:
+            PLRTracker();
+            virtual ~PLRTracker();
+
+            void AddPLR(double plr);
+            void PrintStats();
+            const std::vector<int>& GetBuckets() const;
+            int GetTotalCount();
+
+    };
+
 
     class FANETByteTracker
     {

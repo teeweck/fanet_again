@@ -12,6 +12,7 @@ namespace ns3
     NS_LOG_COMPONENT_DEFINE("FANETCommunication");
 
     bool FANETCommunication::doCompressString = true;
+    PLRTracker FANETCommunication::plrTracker;
 
     int FANETCommunication::SendPacket(Ptr<FANETApplication> app, Ptr<Packet> packet, Ipv4Address destAddr)
     {
@@ -64,7 +65,16 @@ namespace ns3
                 if (type == PacketType::REQUEST)
                     byteTracker.PLRUpdateReqBytes.AddBytes(packet->GetSize());
                 else
+                {
                     byteTracker.PLRUpdateResBytes.AddBytes(packet->GetSize());
+                    double plr;
+                    FANETHeader header;
+                    packet->RemoveHeader(header);
+                    packet->CopyData(reinterpret_cast<uint8_t*>(&plr), sizeof(plr));
+                    plrTracker.AddPLR(plr);
+                    packet->AddHeader(header);
+                }
+                    
                 break;
             }
 

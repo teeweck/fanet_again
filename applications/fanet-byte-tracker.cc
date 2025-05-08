@@ -7,6 +7,50 @@ namespace ns3
 
     NS_LOG_COMPONENT_DEFINE("FANETByteTracker");
 
+    PLRTracker::PLRTracker()
+        : plrBuckets(10, 0), totalCount(0)
+    {
+
+    }
+
+    PLRTracker::~PLRTracker()
+    {
+        
+    }
+
+    void PLRTracker::AddPLR(double plr) {
+        if (plr < 0.0) return;
+
+        int bucket = static_cast<int>(plr * 10);
+        if (bucket >= 10) bucket = 9;
+        plrBuckets[bucket]++;
+        totalCount++;
+    }
+
+    void PLRTracker::PrintStats() {
+        std::cout << std::fixed << std::setprecision(1);
+        std::cout << "PLR Range\tCount\tPercentage\n";
+
+        for (int i = 0; i < 10; ++i) {
+            double lower = i * 0.1;
+            double upper = (i + 1) * 0.1;
+            int count = plrBuckets[i];
+            double percent = (totalCount > 0) ? (100.0 * count / totalCount) : 0.0;
+
+            std::cout << lower << "–" << upper << "\t\t"
+                      << count << "\t"
+                      << std::setprecision(2) << percent << "%\n";
+        }
+    }
+
+    const std::vector<int>& PLRTracker::GetBuckets() const {
+        return plrBuckets;
+    }
+
+    int PLRTracker::GetTotalCount() {
+        return totalCount;
+    }
+
     BytesSent::BytesSent()
         : bytes(0), kilobytes(0), megabytes(0), gigabytes(0)
     {

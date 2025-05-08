@@ -14,6 +14,7 @@ namespace ns3
         public:
             static bool doCompressString;
             static FANETByteTracker byteTracker;
+            static PLRTracker plrTracker;
             static int SendPacket(Ptr<FANETApplication> app, Ptr<Packet> packet, Ipv4Address destAddr);
             static void ReceivePacket(Ptr<FANETApplication> app, Ptr<Socket> socket);
             static bool HasReceivedNetworkBroadcast(Ptr<FANETApplication> app, FANETHeader* header);
