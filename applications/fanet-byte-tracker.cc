@@ -29,6 +29,8 @@ namespace ns3
 
     void PLRTracker::PrintStats() {
         std::cout << std::fixed << std::setprecision(2);
+        std::cout << "\nPLR Statistics :\n";
+        std::cout << "----------------------------\n";
         std::cout << std::left
                 << std::setw(15) << "PLR Range"
                 << std::setw(10) << "Count"
@@ -57,6 +59,16 @@ namespace ns3
 
     int PLRTracker::GetTotalCount() {
         return totalCount;
+    }
+
+    RTTTracker::RTTTracker()
+    {
+
+    }
+
+    RTTTracker::~RTTTracker()
+    {
+
     }
 
     void RTTTracker::RecordRTT(double rttSeconds)
@@ -95,6 +107,56 @@ namespace ns3
                       << lower << "–" << upper << "\t"
                       << count << "\t"
                       << std::setprecision(2) << percent << "%\n";
+        }
+    }
+
+    void RSSITracker::RecordRSSI(double rssiDbm )
+    {
+        if (rssiDbm < MIN_RSSI) rssiDbm = MIN_RSSI;
+        if (rssiDbm > MAX_RSSI) rssiDbm = MAX_RSSI;
+
+        int bucket = static_cast<int>((rssiDbm - MIN_RSSI) / BUCKET_SIZE);
+        if (bucket < 0) bucket = 0;
+        if (bucket >= NUM_BUCKETS) bucket = NUM_BUCKETS - 1;
+
+        rssiBuckets[bucket]++;
+        totalCount++;
+        totalRssi += rssiDbm;
+
+        if (rssiDbm < minRssi) minRssi = rssiDbm;
+        if (rssiDbm > maxRssi) maxRssi = rssiDbm;
+    }
+
+    void RSSITracker::PrintStats()
+    {
+        std::cout << std::fixed << std::setprecision(2);
+        std::cout << "\nRSSI Statistics (in dBm):\n";
+        std::cout << "----------------------------\n";
+
+        if (totalCount > 0) {
+            std::cout << "\nAverage RSSI: " << (totalRssi / totalCount) << " dBm\n";
+            std::cout << "Min RSSI: " << minRssi << " dBm\n";
+            std::cout << "Max RSSI: " << maxRssi << " dBm\n\n";
+        }
+
+        std::cout << std::left
+                  << std::setw(20) << "RSSI Range (dBm)"
+                  << std::setw(10) << "Count"
+                  << std::setw(10) << "Percentage" << "\n";
+
+        for (int i = 0; i < NUM_BUCKETS; ++i) {
+            double lower = MIN_RSSI + i * BUCKET_SIZE;
+            double upper = lower + BUCKET_SIZE;
+            int count = rssiBuckets[i];
+            double percent = (totalCount > 0) ? (100.0 * count / totalCount) : 0.0;
+
+            std::ostringstream range;
+            range << std::fixed << std::setprecision(1) << lower << "–" << upper;
+
+            std::cout << std::left
+                      << std::setw(22) << range.str()
+                      << std::setw(10) << count
+                      << std::setw(10) << std::setprecision(2) << percent << "%\n";
         }
     }
     
@@ -229,6 +291,9 @@ namespace ns3
                 << " (" << std::fixed << std::setprecision(2) << percentage << "%)";
             return line.str();
         };
+        
+        oss << "\nBytes Sent Statistics :\n"
+            << "-----------------------------------------------------------------------\n";
 
         // PLR
         oss << formatWithPercentage("PLRData", PLRDataBytes) << "\n"

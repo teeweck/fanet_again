@@ -46,7 +46,30 @@ namespace ns3
             double maxRtt = std::numeric_limits<double>::lowest();
             int totalCount = 0;
         public:
+            RTTTracker();
+            virtual ~RTTTracker();
             void RecordRTT(double rttSeconds);
+            void PrintStats();
+    };
+
+    class RSSITracker {
+        private:
+            static const int NUM_BUCKETS = 10;
+            static constexpr int MIN_RSSI = -100;
+            static constexpr int MAX_RSSI = 0;
+            static constexpr int BUCKET_SIZE = (MAX_RSSI - MIN_RSSI) / NUM_BUCKETS;
+
+            int rssiBuckets[NUM_BUCKETS] = {0};
+            int totalCount = 0;
+            double totalRssi = 0.0;
+            double minRssi = std::numeric_limits<double>::max();
+            double maxRssi = std::numeric_limits<double>::lowest();
+        
+        public:
+            RSSITracker() = default;
+            virtual ~RSSITracker() = default;
+
+            void RecordRSSI(double rssiDbm);
             void PrintStats();
     };
 
