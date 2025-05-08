@@ -13,6 +13,8 @@ namespace ns3
 {
     NS_LOG_COMPONENT_DEFINE("FANETPlr");
 
+    PLRTracker PLRManager::m_plrTracker;
+
     TypeId PLRManager::GetTypeId()
     {
         static TypeId tid = 
@@ -124,7 +126,9 @@ namespace ns3
         else
             senderIp = InetSocketAddress::ConvertFrom(from).GetIpv4();
 
-        app->netStatManager->m_networkStatisticInfo->StoreRxPLR(header->GetNodeId(), CalculatePLR(header->GetNodeId()), Simulator::Now().GetSeconds());
+        double plr = CalculatePLR(header->GetNodeId());
+        app->netStatManager->m_networkStatisticInfo->StoreRxPLR(header->GetNodeId(), plr, Simulator::Now().GetSeconds());
+        m_plrTracker.AddPLR(plr);
         m_seqNumRcv[header->GetNodeId()].clear();
         m_expectedSeqPLR[header->GetNodeId()] = 0;
         m_lostPacketsPLR[header->GetNodeId()] = 0;
