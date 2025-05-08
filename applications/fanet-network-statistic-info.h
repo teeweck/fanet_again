@@ -119,6 +119,7 @@ namespace ns3
 
             void PrintNetworkRSSI();
             void PrintNetworkLatency();
+            void PrintNetworkTxPLR();
             void PrintNetworkStatistics();
             void PrintNetworkStatisticsJson();
         

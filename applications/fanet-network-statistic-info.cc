@@ -277,6 +277,23 @@ namespace ns3
         }
     }
 
+    void NetworkStatisticInfo::PrintNetworkTxPLR()
+    {
+        Ptr<Node> node = GetObject<Node>();
+        std::cout << "============================ Node " << node->GetId() << " ============================" << std::endl;
+        for (const auto& [nodeId, txPlrMap] : m_networkTxPLR)
+        {
+            std::cout << "Node ID: " << nodeId << std::endl;
+            for (const auto& [targetNodeId, txPlrData] : txPlrMap)
+            {
+                std::cout << "  -> Target Node ID: " << targetNodeId
+                        << ", PLR: " << txPlrData.plr
+                        << ", Last Updated: " << txPlrData.lastUpdated
+                        << std::endl;
+            }
+        }
+    }
+
     void NetworkStatisticInfo::PrintNetworkStatistics()
     {
         Ptr<Node> node = GetObject<Node>();
