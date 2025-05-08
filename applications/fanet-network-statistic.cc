@@ -155,12 +155,12 @@ namespace ns3
         {
             Ipv4Address clusterBroadcastAddress = clusterNodeApp->GetClusterBroadcastIP();
             m_plrManager->StartPLRTest(m_app, 0.0, nodeId, clusterBroadcastAddress, m_plrDataPktToSend, m_plrDataPktInterval);
-            m_latencyManager->MeasureLatencyToNode(m_app, 0.0, nodeId, clusterBroadcastAddress);
+            m_latencyManager->MeasureLatencyToNode(m_app, 0.2, nodeId, clusterBroadcastAddress);
         }
         else if (Ptr<GDTApp> gdtApp = DynamicCast<GDTApp>(m_app))
         {
             gdtApp->netStatManager->m_latencyManager->MeasureLatencyToNode(m_app, 0.0, 0, Ipv4Address("0.0.0.0"));
-            gdtApp->netStatManager->m_plrManager->StartPLRTest(m_app, 0.0, 0, Ipv4Address("0.0.0.0"), m_plrDataPktToSend, m_plrDataPktInterval);
+            gdtApp->netStatManager->m_plrManager->StartPLRTest(m_app, 0.2, 0, Ipv4Address("0.0.0.0"), m_plrDataPktToSend, m_plrDataPktInterval);
         }
     }
 

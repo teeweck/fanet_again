@@ -5,7 +5,6 @@
 #include "ns3/inet-socket-address.h"
 #include "ns3/FANETAddressHelper.h"
 #include "ns3/fanet-network-statistic.h"
-#include "ns3/FANETAddressHelper.h"
 
 
 namespace ns3
@@ -114,7 +113,14 @@ namespace ns3
             latencyString.resize(packetSize);  // Resize string to match the packet size
             packet->CopyData(reinterpret_cast<uint8_t*>(&latencyString[0]), packetSize);
 
-            json parsed = json::parse(latencyString);
+            json parsed;
+            if (FANETCommunication::doCompressString)
+            {
+                std::string decompressedLatencyString = FANETCommunication::DecompressString(latencyString);
+                parsed = json::parse(decompressedLatencyString);
+            }
+            else 
+                parsed = json::parse(latencyString);
 
             std::map<uint32_t, RTTData> nodeLatency;
             for (const auto& [nodeIdStr, rttData] : parsed.items())
@@ -195,6 +201,7 @@ namespace ns3
         }
 
         int result = FANETCommunication::SendPacket(app, packet, destAddress);
+        
 
         if (destAddress.IsBroadcast())
         {
@@ -288,12 +295,20 @@ namespace ns3
         {
             header = app->CreateHeader(RESPONSE, LATENCY_QUERY, destAddress);
             std::string latencyJsonStr = app->netStatManager->m_networkStatisticInfo->GetLatencyJsonStr();
-            packet = Create<Packet>(reinterpret_cast<const uint8_t*>(latencyJsonStr.data()),  latencyJsonStr.size());
+            if (FANETCommunication::doCompressString)
+            {
+                std::string compressedLatencyJsonStr = FANETCommunication::CompressString(latencyJsonStr);
+                packet = Create<Packet>(reinterpret_cast<const uint8_t*>(compressedLatencyJsonStr.data()),  compressedLatencyJsonStr.size());
+
+            }
+            else 
+                packet = Create<Packet>(reinterpret_cast<const uint8_t*>(latencyJsonStr.data()),  latencyJsonStr.size());
         }
              
         packet->AddHeader(header);
 
         FANETCommunication::SendPacket(app, packet, Ipv4Address::ConvertFrom(destAddress));
+        
 
         NS_LOG_INFO("At time " << Simulator::Now().GetSeconds() 
             << "s, Node " << app->GetNode()->GetId() 
