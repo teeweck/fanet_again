@@ -15,6 +15,7 @@
 
 namespace ns3
 {
+    RSSITracker RSSIManager::m_rssiTracker;
 
     static void RSSITraceForwarder(Ptr<RSSIManager> rssiManager, 
                                     Ptr<const Packet> packet, 
@@ -159,6 +160,7 @@ namespace ns3
         {
             uint32_t nodeId = static_cast<uint32_t>(std::stoul(nodeIdStr));
             nodeRSSI[nodeId] = RSSIData{.rssi = rssiData["rssi"], .lastUpdated = rssiData["lastUpdated"]};
+            m_rssiTracker.RecordRSSI(rssiData["rssi"]);
         }
 
         app->netStatManager->m_networkStatisticInfo->StoreNetworkRSSI(header->GetNodeId(), nodeRSSI);

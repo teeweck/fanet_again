@@ -11,6 +11,8 @@ namespace ns3
 {
     NS_LOG_COMPONENT_DEFINE("LatencyManager");
 
+    RTTTracker LatencyManager::m_rttTracker;
+
     TypeId LatencyManager::GetTypeId()
     {
         static TypeId tid = 
@@ -98,6 +100,7 @@ namespace ns3
             packet->CopyData((uint8_t*) &sentTime, sizeof(double));
 
             double RTT = CalculateLatency(sentTime, rcvTime);
+            m_rttTracker.RecordRTT(RTT);
 
             app->netStatManager->m_networkStatisticInfo->StoreLatency(header->GetNodeId(), RTT, rcvTime);
 
