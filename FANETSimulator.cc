@@ -279,7 +279,7 @@ namespace ns3
         // this->appHelper->InstallTestClusterBroadcast(PLR_QUERY, 15, 0, 2);
         // this->appHelper->InstallTestClusterBroadcast(LATENCY_QUERY, 15, 0, 2);
         // this->appHelper->InstallTestClusterBroadcast(RSSI_QUERY, 15, 0, 2);
-        // this->appHelper->InstallTestClusterBroadcast(CONGESTION_QUERY, 15, 0, 2);
+    // this->appHelper->InstallTestClusterBroadcast(CONGESTION_QUERY, 15, 0, 2);
 
         this->SetUpNetAnim();
 
@@ -291,7 +291,7 @@ namespace ns3
         // Simulator::Schedule(Seconds(45.0), &NetworkStatisticInfo::PrintNetworkStatistics, app->netStatManager->m_networkStatisticInfo);
         // app->netStatManager->m_netstatCollectionManager->StartGatherNetstat(10, 15);
 
-        Simulator::Schedule(Seconds(19.0), &NetworkStatisticInfo::PrintNetworkTxPLR, app->netStatManager->m_networkStatisticInfo);
+        Simulator::Schedule(Seconds(19.0), &NetworkStatisticInfo::PrintNetworkLatency, app->netStatManager->m_networkStatisticInfo);
         // Simulator::Schedule(Seconds(20.0), &NetworkStatisticInfo::PrintNetworkStatistics, app->netStatManager->m_networkStatisticInfo);
         // for (uint32_t i = 0; i < fanet->allNodes.GetN(); i++)
         // {
@@ -306,7 +306,9 @@ namespace ns3
         Simulator::Destroy();
 
         NS_LOG_UNCOND(FANETCommunication::byteTracker.GetBytesSentStatistic());
-        FANETCommunication::plrTracker.PrintStats();
+        PLRManager::m_plrTracker.PrintStats();
+        LatencyManager::m_rttTracker.PrintStats();
+        RSSIManager::m_rssiTracker.PrintStats();
         
 
 
