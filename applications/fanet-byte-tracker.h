@@ -73,6 +73,19 @@ namespace ns3
             void PrintStats();
     };
 
+    class CongestionStatusTracker {
+        private:
+            uint64_t congestedCount = 0;
+            uint64_t notCongestedCount = 0;
+            uint64_t totalCount = 0;
+        
+        public:
+            CongestionStatusTracker() = default;
+            virtual ~CongestionStatusTracker() = default;
+            void RecordStatus(bool isCongested);
+            void PrintStats();
+    };
+
     class FANETByteTracker
     {
         public:

@@ -159,6 +159,33 @@ namespace ns3
                       << std::setw(10) << std::setprecision(2) << percent << "%\n";
         }
     }
+
+    void CongestionStatusTracker::RecordStatus(bool isCongested) {
+        if (isCongested)
+            congestedCount++;
+        else
+            notCongestedCount++;
+        totalCount++;
+    }
+
+    void CongestionStatusTracker::PrintStats() {
+        std::cout << "\nCongestion Status Statistics :\n";
+        std::cout << "----------------------------\n";
+        std::cout << std::left << std::setw(15) << "Status"
+                  << std::setw(10) << "Count"
+                  << std::setw(10) << "Percentage\n";
+
+        double congestedPercent = (totalCount > 0) ? (100.0 * congestedCount / totalCount) : 0.0;
+        double notCongestedPercent = (totalCount > 0) ? (100.0 * notCongestedCount / totalCount) : 0.0;
+
+        std::cout << std::left << std::setw(15) << "Congested"
+                  << std::setw(10) << congestedCount
+                  << std::fixed << std::setprecision(2) << congestedPercent << "%\n";
+
+        std::cout << std::left << std::setw(15) << "Not Congested"
+                  << std::setw(10) << notCongestedCount
+                  << std::fixed << std::setprecision(2) << notCongestedPercent << "%\n";
+    }
     
 
     BytesSent::BytesSent()
