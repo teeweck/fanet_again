@@ -34,6 +34,7 @@ namespace ns3
             void PrintStats();
             const std::vector<int>& GetBuckets() const;
             int GetTotalCount();
+            void AppendStatisticsToCSV(uint32_t nClusters, const std::string& clusterNodes, const std::string& filename);
     };
 
     class RTTTracker {

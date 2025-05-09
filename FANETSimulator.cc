@@ -310,6 +310,7 @@ namespace ns3
         LatencyManager::m_rttTracker.PrintStats();
         RSSIManager::m_rssiTracker.PrintStats();
         CongestionManager::m_congestionStatusTracker.PrintStats();
+        PLRManager::m_plrTracker.AppendStatisticsToCSV(nClusters, nClusterNodesString, "plr.csv");
         
 
 

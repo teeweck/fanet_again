@@ -61,6 +61,46 @@ namespace ns3
         return totalCount;
     }
 
+    void PLRTracker::AppendStatisticsToCSV(uint32_t nClusters, const std::string& clusterNodes, const std::string& filename)
+    {
+        // Check if file exists
+        std::ifstream infile(filename);
+        bool writeHeader = !infile.good();
+        infile.close();
+
+        std::ofstream file(filename, std::ios::app);
+        if (!file.is_open()) {
+            NS_LOG_ERROR("Failed to open CSV file: " << filename);
+            return;
+        }
+
+        if (writeHeader)
+        {
+            file << "nClusters,clusterNodes,";
+
+            for (int i = 0; i < 10; ++i)
+            {
+                double lower = i * 0.1;
+                double upper = (i + 1) * 0.1;
+                std::ostringstream range;
+                range << std::fixed << std::setprecision(2) << lower << "-" << upper;
+                file << range.str() << " Count,"
+                    << range.str() << " %,";
+            }
+
+            file << "totalCount\n";
+        }
+
+        file << nClusters << "," << clusterNodes << ",";
+        for (int i = 0; i < 10; i++)
+        {
+            double percent = (totalCount > 0) ? (100.0 * plrBuckets[i] / totalCount) : 0.0;
+            file << plrBuckets[i] << "," << percent << ",";
+        }
+
+        file << totalCount << "\n";
+    }
+
     RTTTracker::RTTTracker()
     {
 
