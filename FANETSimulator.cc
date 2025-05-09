@@ -309,6 +309,7 @@ namespace ns3
         PLRManager::m_plrTracker.PrintStats();
         LatencyManager::m_rttTracker.PrintStats();
         RSSIManager::m_rssiTracker.PrintStats();
+        CongestionManager::m_congestionStatusTracker.PrintStats();
         
 
 
