@@ -314,6 +314,7 @@ namespace ns3
         LatencyManager::m_rttTracker.AppendStatisticsToCSV(nClusters, nClusterNodesString, "rtt.csv");
         RSSIManager::m_rssiTracker.AppendStatisticsToCSV(nClusters, nClusterNodesString, "rssi.csv");
         CongestionManager::m_congestionStatusTracker.AppendStatisticsToCSV(nClusters, nClusterNodesString, "congestion.csv");
+        FANETCommunication::byteTracker.AppendStatisticToCSV(nClusters, nClusterNodesString, "bytes.csv", "KB");
         
 
 

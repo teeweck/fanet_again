@@ -134,7 +134,7 @@ namespace ns3
             static BytesSent GetTotalBytesSent();
             static std::string GetBytesSentStatistic();
             static double GetPercentage(const BytesSent& categoryBytes);
-            static void AppendStatisticToCSV(uint32_t nClusters, uint32_t nClusterNodes, const std::string& filename);
+            static void AppendStatisticToCSV(uint32_t nClusters, const std::string& clusterNodes, const std::string& filename, const std::string& byteUnit);
 
     };
 }

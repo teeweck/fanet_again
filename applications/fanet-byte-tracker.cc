@@ -523,10 +523,24 @@ namespace ns3
         return (categoryTotal / totalBytes) * 100.0;
     }
 
-    void FANETByteTracker::AppendStatisticToCSV(uint32_t nClusters, uint32_t nClusterNodes, const std::string& filename)
+    void FANETByteTracker::AppendStatisticToCSV(uint32_t nClusters, const std::string& clusterNodes, const std::string& filename, const std::string& byteUnit)
     {
         auto getTotalBytes = [](const BytesSent& b) -> uint64_t {
-            return b.megabytes * 1024 * 1024 + b.kilobytes * 1024 + b.bytes;
+            return b.gigabytes * 1024ULL * 1024ULL * 1024ULL +
+                b.megabytes * 1024ULL * 1024ULL +
+                b.kilobytes * 1024ULL +
+                b.bytes;
+        };
+
+        auto convertBytes = [&](uint64_t bytes) -> double {
+            if (byteUnit == "KB")
+                return static_cast<double>(bytes) / 1024.0;
+            else if (byteUnit == "MB")
+                return static_cast<double>(bytes) / (1024.0 * 1024.0);
+            else if (byteUnit == "GB")
+                return static_cast<double>(bytes) / (1024.0 * 1024.0 * 1024.0);
+            else  // Default is bytes
+                return static_cast<double>(bytes);
         };
 
         std::map<std::string, BytesSent> byteMap = {
@@ -537,8 +551,8 @@ namespace ns3
             {"PLRQueryRes", PLRQueryResBytes},
             {"LatencyUpdateReq", LatencyUpdateReqBytes},
             {"LatencyUpdateRes", LatencyUpdateResBytes},
-            {"LantencyQueryReq", LatencyQueryReqBytes},
-            {"LantencyQueryRes", LatencyQueryResBytes},
+            {"LatencyQueryReq", LatencyQueryReqBytes},
+            {"LatencyQueryRes", LatencyQueryResBytes},
             {"RSSIQueryReq", RSSIQueryReqBytes},
             {"RSSIQueryRes", RSSIQueryResBytes},
             {"CongestionQueryReq", CongestionQueryReqBytes},
@@ -547,13 +561,21 @@ namespace ns3
             {"NetstatQueryRes", NetstatQueryResBytes}
         };
 
-        // Compute total first for percentage calc
-        uint64_t totalBytesSent = 0;
+        std::map<std::string, uint32_t> timeoutMap = {
+            {"PLRUpdateReq", PLRUpdateReqTimeouts},
+            {"PLRQueryReq", PLRQueryReqTimeouts},
+            {"LatencyUpdateReq", LatencyUpdateReqTimeouts},
+            {"LatencyQueryReq", LatencyQueryReqTimeouts},
+            {"RSSIQueryReq", RSSIQueryReqTimeouts},
+            {"CongestionQueryReq", CongestionQueryReqTimeouts},
+            {"NetstatQueryReq", NetstatQueryReqTimeouts}
+        };
+
+        uint64_t totalRawBytes = 0;
         for (const auto& [_, b] : byteMap) {
-            totalBytesSent += getTotalBytes(b);
+            totalRawBytes += getTotalBytes(b);
         }
 
-        // Check if file exists
         std::ifstream infile(filename);
         bool writeHeader = !infile.good();
         infile.close();
@@ -565,24 +587,32 @@ namespace ns3
         }
 
         if (writeHeader) {
-            file << "nClusters,nClusterNodes,";
+            file << "nClusters,ClusterNodes,";
             for (const auto& [label, _] : byteMap) {
-                file << label << "_Bytes," << label << "_%,";  // each with bytes + %
+                file << label << "_Bytes(" << byteUnit << ")," << label << "_%";
+                if (timeoutMap.find(label) != timeoutMap.end()) {
+                    file << "," << label << "_Timeouts";
+                }
+                file << ",";
             }
-            file << "Timeout_Count,Total_Bytes\n";
+            file << "Total_Bytes(" << byteUnit << ")\n";
         }
 
-        file << nClusters << "," << nClusterNodes << ",";
-        for (const auto& [_, b] : byteMap) {
-            uint64_t bytes = getTotalBytes(b);
-            double percent = totalBytesSent > 0 ? (100.0 * bytes / totalBytesSent) : 0.0;
-            file << bytes << "," << std::fixed << std::setprecision(2) << percent << ",";
+        file << nClusters << "," << clusterNodes << ",";
+        for (const auto& [label, b] : byteMap) {
+            uint64_t rawBytes = getTotalBytes(b);
+            double convertedBytes = convertBytes(rawBytes);
+            double percent = totalRawBytes > 0 ? (100.0 * rawBytes / totalRawBytes) : 0.0;
+            file << std::fixed << std::setprecision(2) << convertedBytes << "," << percent;
+            if (timeoutMap.find(label) != timeoutMap.end()) {
+                file << "," << timeoutMap[label];
+            }
+            file << ",";
         }
-        //file << timeoutCount << "," << totalBytesSent << "\n";
 
+        file << std::fixed << std::setprecision(2) << convertBytes(totalRawBytes) << "\n";
         file.close();
     }
-
 
 }
 
