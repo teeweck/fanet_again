@@ -188,8 +188,8 @@ namespace ns3
         }
 
         double avgRtt = (totalCount > 0) ? totalRtt / totalCount : 0.0;
-        
-        file << totalCount << "," << minRtt << "," << maxRtt << "," << avgRtt;       
+
+        file << totalCount << "," << minRtt << "," << maxRtt << "," << avgRtt  << "\n";       
     }
 
     void RSSITracker::RecordRSSI(double rssiDbm )
@@ -242,6 +242,48 @@ namespace ns3
         }
     }
 
+    void RSSITracker::AppendStatisticsToCSV(uint32_t nClusters, const std::string& clusterNodes, const std::string& filename)
+    {
+        // Check if file exists
+        std::ifstream infile(filename);
+        bool writeHeader = !infile.good();
+        infile.close();
+
+        std::ofstream file(filename, std::ios::app);
+        if (!file.is_open()) {
+            NS_LOG_ERROR("Failed to open CSV file: " << filename);
+            return;
+        }
+
+        if (writeHeader)
+        {
+            file << "nClusters,clusterNodes,";
+
+            for (int i = 0; i < 10; ++i)
+            {
+                double lower = MIN_RSSI + i * BUCKET_SIZE;
+                double upper = lower + BUCKET_SIZE;
+                std::ostringstream range;
+                range << std::fixed << std::setprecision(2) << lower << "-" << upper;
+                file << range.str() << " Count,"
+                    << range.str() << " %,";
+            }
+
+            file << "totalCount,min,max,avg\n";
+        }
+
+        file << nClusters << "," << clusterNodes << ",";
+        for (int i = 0; i < 10; i++)
+        {
+            double percent = (totalCount > 0) ? (100.0 * rssiBuckets[i] / totalCount) : 0.0;
+            file << rssiBuckets[i] << "," << percent << ",";
+        }
+
+        double avgRssi = totalRssi / totalCount;
+
+        file << totalCount << "," << minRssi << "," << maxRssi << "," << avgRssi << "\n";
+    }
+
     void CongestionStatusTracker::RecordStatus(bool isCongested) {
         if (isCongested)
             congestedCount++;
@@ -267,6 +309,30 @@ namespace ns3
         std::cout << std::left << std::setw(15) << "Not Congested"
                   << std::setw(10) << notCongestedCount
                   << std::fixed << std::setprecision(2) << notCongestedPercent << "%\n";
+    }
+
+    void CongestionStatusTracker::AppendStatisticsToCSV(uint32_t nClusters, const std::string& clusterNodes, const std::string& filename)
+    {
+        // Check if file exists
+        std::ifstream infile(filename);
+        bool writeHeader = !infile.good();
+        infile.close();
+
+        std::ofstream file(filename, std::ios::app);
+        if (!file.is_open()) {
+            NS_LOG_ERROR("Failed to open CSV file: " << filename);
+            return;
+        }
+
+        if (writeHeader)
+        {
+            file << "nClusters,clusterNodes,congestedCount,congestedCount_%,notCongestedCount,notCongestedCount_%,totalCount\n";
+        }
+
+        double congestedPercent = (totalCount > 0) ? (100.0 * congestedCount / totalCount) : 0.0;
+        double notCongestedPercent = (totalCount > 0) ? (100.0 * notCongestedCount / totalCount) : 0.0;
+
+        file << nClusters << "," << clusterNodes << "," << congestedCount << "," << congestedPercent << "," << notCongestedCount << "," << notCongestedPercent << "," << totalCount << "\n";
     }
     
 
