@@ -311,6 +311,7 @@ namespace ns3
         RSSIManager::m_rssiTracker.PrintStats();
         CongestionManager::m_congestionStatusTracker.PrintStats();
         PLRManager::m_plrTracker.AppendStatisticsToCSV(nClusters, nClusterNodesString, "plr.csv");
+        LatencyManager::m_rttTracker.AppendStatisticsToCSV(nClusters, nClusterNodesString, "rtt.csv");
         
 
 

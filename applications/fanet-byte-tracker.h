@@ -51,6 +51,7 @@ namespace ns3
             virtual ~RTTTracker();
             void RecordRTT(double rttSeconds);
             void PrintStats();
+            void AppendStatisticsToCSV(uint32_t nClusters, const std::string& clusterNodes, const std::string& filename);
     };
 
     class RSSITracker {
@@ -72,6 +73,7 @@ namespace ns3
 
             void RecordRSSI(double rssiDbm);
             void PrintStats();
+            void AppendStatisticsToCSV(uint32_t nClusters, const std::string& clusterNodes, const std::string& filename);
     };
 
     class CongestionStatusTracker {
@@ -85,6 +87,7 @@ namespace ns3
             virtual ~CongestionStatusTracker() = default;
             void RecordStatus(bool isCongested);
             void PrintStats();
+            void AppendStatisticsToCSV(uint32_t nClusters, const std::string& clusterNodes, const std::string& filename);
     };
 
     class FANETByteTracker

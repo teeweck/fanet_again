@@ -149,6 +149,48 @@ namespace ns3
                       << std::setprecision(2) << percent << "%\n";
         }
     }
+    
+    void RTTTracker::AppendStatisticsToCSV(uint32_t nClusters, const std::string& clusterNodes, const std::string& filename)
+    {
+        // Check if file exists
+        std::ifstream infile(filename);
+        bool writeHeader = !infile.good();
+        infile.close();
+
+        std::ofstream file(filename, std::ios::app);
+        if (!file.is_open()) {
+            NS_LOG_ERROR("Failed to open CSV file: " << filename);
+            return;
+        }
+
+        if (writeHeader)
+        {
+            file << "nClusters,clusterNodes,";
+
+            for (int i = 0; i < 10; ++i)
+            {
+                double lower = i * 0.1;
+                double upper = (i + 1) * 0.1;
+                std::ostringstream range;
+                range << std::fixed << std::setprecision(2) << lower << "-" << upper;
+                file << range.str() << " Count,"
+                    << range.str() << " %,";
+            }
+
+            file << "totalCount,min,max,avg\n";
+        }
+
+        file << nClusters << "," << clusterNodes << ",";
+        for (int i = 0; i < 10; i++)
+        {
+            double percent = (totalCount > 0) ? (100.0 * rttBuckets[i] / totalCount) : 0.0;
+            file << rttBuckets[i] << "," << percent << ",";
+        }
+
+        double avgRtt = (totalCount > 0) ? totalRtt / totalCount : 0.0;
+        
+        file << totalCount << "," << minRtt << "," << maxRtt << "," << avgRtt;       
+    }
 
     void RSSITracker::RecordRSSI(double rssiDbm )
     {
