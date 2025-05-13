@@ -138,7 +138,7 @@ namespace ns3
 
         std::cout << "RTT Range (s)\tCount\tPercentage\n";
         for (int i = 0; i < NUM_BUCKETS; ++i) {
-            double lower = i * BUCKET_SIZE;
+            double lower = i * BUCKET_SIZE; 
             double upper = (i + 1) * BUCKET_SIZE;
             int count = rttBuckets[i];
             double percent = (totalCount > 0) ? (100.0 * count / totalCount) : 0.0;
@@ -169,8 +169,8 @@ namespace ns3
 
             for (int i = 0; i < 10; ++i)
             {
-                double lower = i * 0.1;
-                double upper = (i + 1) * 0.1;
+                double lower = i * BUCKET_SIZE; 
+                double upper = (i + 1) * BUCKET_SIZE;
                 std::ostringstream range;
                 range << std::fixed << std::setprecision(2) << lower << "-" << upper;
                 file << range.str() << " Count,"
