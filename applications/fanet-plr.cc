@@ -325,7 +325,17 @@ namespace ns3
         it->timeoutEvent = Simulator::Schedule(Seconds(m_timeout), &PLRManager::HandleTimeout, this, app, nodeId, it->requestId);
     }
 
-    double PLRManager::CalculatePLR(uint32_t nodeId) { return (double) m_lostPacketsPLR[nodeId] / (m_receivedPacketsPLR[nodeId] + m_lostPacketsPLR[nodeId]); }
+    double PLRManager::CalculatePLR(uint32_t nodeId) {
+        uint32_t received = m_receivedPacketsPLR[nodeId];
+        uint32_t lost = m_lostPacketsPLR[nodeId];
+        uint32_t total = received + lost;
+
+        if (total == 0) {
+            return 0.0; 
+        }
+
+        return static_cast<double>(lost) / total;
+    }
 
     void PLRManager::SendData(Ptr<FANETApplication> app, uint32_t nodeId, Ipv4Address destAddress, uint32_t pktsToSend, double interval)
     {
