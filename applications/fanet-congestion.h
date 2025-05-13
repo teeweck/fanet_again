@@ -7,6 +7,7 @@
 #include "ns3/fanet-packet-processor.h"
 #include "ns3/FANETTopologyHelper.h"
 #include "ns3/fanet-network-statistic-info.h"
+#include "ns3/fanet-byte-tracker.h"
 
 namespace ns3
 {
@@ -15,6 +16,8 @@ namespace ns3
     {
         public: 
             static TypeId GetTypeId();
+            static CongestionStatusTracker m_congestionStatusTracker;
+
             CongestionManager();
             virtual ~CongestionManager();
             void Setup(uint32_t nNodes, Ptr<FANETTopologyHelper> fanet, Ptr<TdmaWifiMac> mac, size_t congestionThreshold, double timeout, uint32_t maxRetries);

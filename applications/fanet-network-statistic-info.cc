@@ -263,7 +263,7 @@ namespace ns3
     void NetworkStatisticInfo::PrintNetworkLatency()
     {
         Ptr<Node> node = GetObject<Node>();
-        std::cout << "============================ Node " << node->GetId() << " ============================" << std::endl;
+        std::cout << "============================ Node " << node->GetId() << " ( at " << Simulator::Now().GetSeconds() << "s)" << " ============================" << std::endl;
         for (const auto& [nodeId, latencyMap] : m_networkLatency)
         {
             std::cout << "Node ID: " << nodeId << std::endl;
@@ -277,10 +277,27 @@ namespace ns3
         }
     }
 
+    void NetworkStatisticInfo::PrintNetworkTxPLR()
+    {
+        Ptr<Node> node = GetObject<Node>();
+        std::cout << "============================ Node " << node->GetId() << " ============================" << std::endl;
+        for (const auto& [nodeId, txPlrMap] : m_networkTxPLR)
+        {
+            std::cout << "Node ID: " << nodeId << std::endl;
+            for (const auto& [targetNodeId, txPlrData] : txPlrMap)
+            {
+                std::cout << "  -> Target Node ID: " << targetNodeId
+                        << ", PLR: " << txPlrData.plr
+                        << ", Last Updated: " << txPlrData.lastUpdated
+                        << std::endl;
+            }
+        }
+    }
+
     void NetworkStatisticInfo::PrintNetworkStatistics()
     {
         Ptr<Node> node = GetObject<Node>();
-        std::cout << "\n========== Aggregated Network Statistics for Node " << node->GetId() << " ==========\n";
+        std::cout << "\n========== Aggregated Network Statistics for Node " << node->GetId() << " ( at " << Simulator::Now().GetSeconds() << "s)" <<  " ==========\n";
 
         std::cout << "\n--- Network RSSI ---\n";
         if (m_networkRSSI.size() == 0)

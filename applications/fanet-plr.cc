@@ -13,6 +13,8 @@ namespace ns3
 {
     NS_LOG_COMPONENT_DEFINE("FANETPlr");
 
+    PLRTracker PLRManager::m_plrTracker;
+
     TypeId PLRManager::GetTypeId()
     {
         static TypeId tid = 
@@ -124,7 +126,9 @@ namespace ns3
         else
             senderIp = InetSocketAddress::ConvertFrom(from).GetIpv4();
 
-        app->netStatManager->m_networkStatisticInfo->StoreRxPLR(header->GetNodeId(), CalculatePLR(header->GetNodeId()), Simulator::Now().GetSeconds());
+        double plr = CalculatePLR(header->GetNodeId());
+        app->netStatManager->m_networkStatisticInfo->StoreRxPLR(header->GetNodeId(), plr, Simulator::Now().GetSeconds());
+        m_plrTracker.AddPLR(plr);
         m_seqNumRcv[header->GetNodeId()].clear();
         m_expectedSeqPLR[header->GetNodeId()] = 0;
         m_lostPacketsPLR[header->GetNodeId()] = 0;
@@ -162,7 +166,16 @@ namespace ns3
             uint32_t packetSize = packet->GetSize();
             plrString.resize(packetSize);
             packet->CopyData(reinterpret_cast<uint8_t*>(&plrString[0]), packetSize);
-            json parsed = json::parse(plrString);
+
+            json parsed;
+            if (FANETCommunication::doCompressString)
+            {
+                std::string decompressedPlrString = FANETCommunication::DecompressString(plrString);
+                parsed = json::parse(decompressedPlrString);
+            }
+            else
+                parsed = json::parse(plrString);
+
             std::map<uint32_t, PLRData> nodePLR;
             for (const auto& [nodeIdStr, plrData] : parsed.items())
             {
@@ -418,7 +431,13 @@ namespace ns3
         {
             header = app->CreateHeader(PacketType::RESPONSE, ServiceType::PLR_QUERY, destAddress);
             std::string plrJsonStr = app->netStatManager->m_networkStatisticInfo->GetTxPLRJsonStr();
-            packet = Create<Packet>(reinterpret_cast<const uint8_t*>(plrJsonStr.data()), plrJsonStr.size());
+            if (FANETCommunication::doCompressString)
+            {
+                std::string compressedPlrJsonStr = FANETCommunication::CompressString(plrJsonStr);
+                packet = Create<Packet>(reinterpret_cast<const uint8_t*>(compressedPlrJsonStr.data()), compressedPlrJsonStr.size());
+            }
+            else 
+                packet = Create<Packet>(reinterpret_cast<const uint8_t*>(plrJsonStr.data()), plrJsonStr.size());
         }
         packet->AddHeader(header);
         FANETCommunication::SendPacket(app, packet, destAddress);
@@ -444,7 +463,10 @@ namespace ns3
                             << ". Retrying (" << it->retryCount << "/" << m_maxRetries << ")...");
 
                 ResendRequest(app, nodeId, FANETAddressHelper::GetIpv4FromNodeId(nodeId), it);
-                FANETByteTracker::timeoutCount++;
+                if (it->type == RequestType::NETSTAT_UPDATE)
+                    FANETByteTracker::PLRUpdateReqTimeouts++;
+                else 
+                    FANETByteTracker::PLRQueryReqTimeouts++;
             }
             else 
             {

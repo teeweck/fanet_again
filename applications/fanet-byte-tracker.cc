@@ -7,6 +7,335 @@ namespace ns3
 
     NS_LOG_COMPONENT_DEFINE("FANETByteTracker");
 
+    PLRTracker::PLRTracker()
+        : plrBuckets(10, 0), totalCount(0)
+    {
+
+    }
+
+    PLRTracker::~PLRTracker()
+    {
+        
+    }
+
+    void PLRTracker::AddPLR(double plr) {
+        if (plr < 0.0) return;
+
+        int bucket = static_cast<int>(plr * 10);
+        if (bucket >= 10) bucket = 9;
+        plrBuckets[bucket]++;
+        totalCount++;
+    }
+
+    void PLRTracker::PrintStats() {
+        std::cout << std::fixed << std::setprecision(2);
+        std::cout << "\nPLR Statistics :\n";
+        std::cout << "----------------------------\n";
+        std::cout << std::left
+                << std::setw(15) << "PLR Range"
+                << std::setw(10) << "Count"
+                << std::setw(10) << "Percentage" << "\n";
+
+        for (int i = 0; i < 10; ++i) {
+            double lower = i * 0.1;
+            double upper = (i + 1) * 0.1;
+            int count = plrBuckets[i];
+            double percent = (totalCount > 0) ? (100.0 * count / totalCount) : 0.0;
+
+            std::ostringstream range;
+            range << std::fixed << std::setprecision(2)
+                << lower << "–" << upper;
+
+            std::cout << std::left
+                    << std::setw(17) << range.str()
+                    << std::setw(10) << count
+                    << std::setw(10) << percent << "%\n";
+        }
+    }
+
+    const std::vector<int>& PLRTracker::GetBuckets() const {
+        return plrBuckets;
+    }
+
+    int PLRTracker::GetTotalCount() {
+        return totalCount;
+    }
+
+    void PLRTracker::AppendStatisticsToCSV(uint32_t nClusters, const std::string& clusterNodes, const std::string& filename)
+    {
+        // Check if file exists
+        std::ifstream infile(filename);
+        bool writeHeader = !infile.good();
+        infile.close();
+
+        std::ofstream file(filename, std::ios::app);
+        if (!file.is_open()) {
+            NS_LOG_ERROR("Failed to open CSV file: " << filename);
+            return;
+        }
+
+        if (writeHeader)
+        {
+            file << "nClusters,clusterNodes,";
+
+            for (int i = 0; i < 10; ++i)
+            {
+                double lower = i * 0.1;
+                double upper = (i + 1) * 0.1;
+                std::ostringstream range;
+                range << std::fixed << std::setprecision(2) << lower << "-" << upper;
+                file << range.str() << " Count,"
+                    << range.str() << " %,";
+            }
+
+            file << "totalCount\n";
+        }
+
+        file << nClusters << "," << clusterNodes << ",";
+        for (int i = 0; i < 10; i++)
+        {
+            double percent = (totalCount > 0) ? (100.0 * plrBuckets[i] / totalCount) : 0.0;
+            file << plrBuckets[i] << "," << percent << ",";
+        }
+
+        file << totalCount << "\n";
+    }
+
+    RTTTracker::RTTTracker()
+    {
+
+    }
+
+    RTTTracker::~RTTTracker()
+    {
+
+    }
+
+    void RTTTracker::RecordRTT(double rttSeconds)
+    {
+        totalRtt += rttSeconds;
+        ++totalCount;
+
+        if (rttSeconds < minRtt) minRtt = rttSeconds;
+        if (rttSeconds > maxRtt) maxRtt = rttSeconds;
+
+        int bucketIndex = static_cast<int>(rttSeconds / BUCKET_SIZE);
+        if (bucketIndex >= NUM_BUCKETS)
+            bucketIndex = NUM_BUCKETS - 1;
+        ++rttBuckets[bucketIndex];
+    }
+
+    void RTTTracker::PrintStats() {
+        std::cout << std::fixed << std::setprecision(3);
+        double avgRtt = (totalCount > 0) ? totalRtt / totalCount : 0.0;
+
+        std::cout << "\nRTT Statistics (in seconds):\n";
+        std::cout << "----------------------------\n";
+        std::cout << "Count:     " << totalCount << "\n";
+        std::cout << "Min RTT:   " << minRtt << " s\n";
+        std::cout << "Max RTT:   " << maxRtt << " s\n";
+        std::cout << "Avg RTT:   " << avgRtt << " s\n\n";
+
+        std::cout << "RTT Range (s)\tCount\tPercentage\n";
+        for (int i = 0; i < NUM_BUCKETS; ++i) {
+            double lower = i * BUCKET_SIZE;
+            double upper = (i + 1) * BUCKET_SIZE;
+            int count = rttBuckets[i];
+            double percent = (totalCount > 0) ? (100.0 * count / totalCount) : 0.0;
+
+            std::cout << std::setprecision(3)
+                      << lower << "–" << upper << "\t"
+                      << count << "\t"
+                      << std::setprecision(2) << percent << "%\n";
+        }
+    }
+    
+    void RTTTracker::AppendStatisticsToCSV(uint32_t nClusters, const std::string& clusterNodes, const std::string& filename)
+    {
+        // Check if file exists
+        std::ifstream infile(filename);
+        bool writeHeader = !infile.good();
+        infile.close();
+
+        std::ofstream file(filename, std::ios::app);
+        if (!file.is_open()) {
+            NS_LOG_ERROR("Failed to open CSV file: " << filename);
+            return;
+        }
+
+        if (writeHeader)
+        {
+            file << "nClusters,clusterNodes,";
+
+            for (int i = 0; i < 10; ++i)
+            {
+                double lower = i * 0.1;
+                double upper = (i + 1) * 0.1;
+                std::ostringstream range;
+                range << std::fixed << std::setprecision(2) << lower << "-" << upper;
+                file << range.str() << " Count,"
+                    << range.str() << " %,";
+            }
+
+            file << "totalCount,min,max,avg\n";
+        }
+
+        file << nClusters << "," << clusterNodes << ",";
+        for (int i = 0; i < 10; i++)
+        {
+            double percent = (totalCount > 0) ? (100.0 * rttBuckets[i] / totalCount) : 0.0;
+            file << rttBuckets[i] << "," << percent << ",";
+        }
+
+        double avgRtt = (totalCount > 0) ? totalRtt / totalCount : 0.0;
+
+        file << totalCount << "," << minRtt << "," << maxRtt << "," << avgRtt  << "\n";       
+    }
+
+    void RSSITracker::RecordRSSI(double rssiDbm )
+    {
+        if (rssiDbm < MIN_RSSI) rssiDbm = MIN_RSSI;
+        if (rssiDbm > MAX_RSSI) rssiDbm = MAX_RSSI;
+
+        int bucket = static_cast<int>((rssiDbm - MIN_RSSI) / BUCKET_SIZE);
+        if (bucket < 0) bucket = 0;
+        if (bucket >= NUM_BUCKETS) bucket = NUM_BUCKETS - 1;
+
+        rssiBuckets[bucket]++;
+        totalCount++;
+        totalRssi += rssiDbm;
+
+        if (rssiDbm < minRssi) minRssi = rssiDbm;
+        if (rssiDbm > maxRssi) maxRssi = rssiDbm;
+    }
+
+    void RSSITracker::PrintStats()
+    {
+        std::cout << std::fixed << std::setprecision(2);
+        std::cout << "\nRSSI Statistics (in dBm):\n";
+        std::cout << "----------------------------\n";
+
+        if (totalCount > 0) {
+            std::cout << "\nAverage RSSI: " << (totalRssi / totalCount) << " dBm\n";
+            std::cout << "Min RSSI: " << minRssi << " dBm\n";
+            std::cout << "Max RSSI: " << maxRssi << " dBm\n\n";
+        }
+
+        std::cout << std::left
+                  << std::setw(20) << "RSSI Range (dBm)"
+                  << std::setw(10) << "Count"
+                  << std::setw(10) << "Percentage" << "\n";
+
+        for (int i = 0; i < NUM_BUCKETS; ++i) {
+            double lower = MIN_RSSI + i * BUCKET_SIZE;
+            double upper = lower + BUCKET_SIZE;
+            int count = rssiBuckets[i];
+            double percent = (totalCount > 0) ? (100.0 * count / totalCount) : 0.0;
+
+            std::ostringstream range;
+            range << std::fixed << std::setprecision(1) << lower << "–" << upper;
+
+            std::cout << std::left
+                      << std::setw(22) << range.str()
+                      << std::setw(10) << count
+                      << std::setw(10) << std::setprecision(2) << percent << "%\n";
+        }
+    }
+
+    void RSSITracker::AppendStatisticsToCSV(uint32_t nClusters, const std::string& clusterNodes, const std::string& filename)
+    {
+        // Check if file exists
+        std::ifstream infile(filename);
+        bool writeHeader = !infile.good();
+        infile.close();
+
+        std::ofstream file(filename, std::ios::app);
+        if (!file.is_open()) {
+            NS_LOG_ERROR("Failed to open CSV file: " << filename);
+            return;
+        }
+
+        if (writeHeader)
+        {
+            file << "nClusters,clusterNodes,";
+
+            for (int i = 0; i < 10; ++i)
+            {
+                double lower = MIN_RSSI + i * BUCKET_SIZE;
+                double upper = lower + BUCKET_SIZE;
+                std::ostringstream range;
+                range << std::fixed << std::setprecision(2) << lower << "-" << upper;
+                file << range.str() << " Count,"
+                    << range.str() << " %,";
+            }
+
+            file << "totalCount,min,max,avg\n";
+        }
+
+        file << nClusters << "," << clusterNodes << ",";
+        for (int i = 0; i < 10; i++)
+        {
+            double percent = (totalCount > 0) ? (100.0 * rssiBuckets[i] / totalCount) : 0.0;
+            file << rssiBuckets[i] << "," << percent << ",";
+        }
+
+        double avgRssi = totalRssi / totalCount;
+
+        file << totalCount << "," << minRssi << "," << maxRssi << "," << avgRssi << "\n";
+    }
+
+    void CongestionStatusTracker::RecordStatus(bool isCongested) {
+        if (isCongested)
+            congestedCount++;
+        else
+            notCongestedCount++;
+        totalCount++;
+    }
+
+    void CongestionStatusTracker::PrintStats() {
+        std::cout << "\nCongestion Status Statistics :\n";
+        std::cout << "----------------------------\n";
+        std::cout << std::left << std::setw(15) << "Status"
+                  << std::setw(10) << "Count"
+                  << std::setw(10) << "Percentage\n";
+
+        double congestedPercent = (totalCount > 0) ? (100.0 * congestedCount / totalCount) : 0.0;
+        double notCongestedPercent = (totalCount > 0) ? (100.0 * notCongestedCount / totalCount) : 0.0;
+
+        std::cout << std::left << std::setw(15) << "Congested"
+                  << std::setw(10) << congestedCount
+                  << std::fixed << std::setprecision(2) << congestedPercent << "%\n";
+
+        std::cout << std::left << std::setw(15) << "Not Congested"
+                  << std::setw(10) << notCongestedCount
+                  << std::fixed << std::setprecision(2) << notCongestedPercent << "%\n";
+    }
+
+    void CongestionStatusTracker::AppendStatisticsToCSV(uint32_t nClusters, const std::string& clusterNodes, const std::string& filename)
+    {
+        // Check if file exists
+        std::ifstream infile(filename);
+        bool writeHeader = !infile.good();
+        infile.close();
+
+        std::ofstream file(filename, std::ios::app);
+        if (!file.is_open()) {
+            NS_LOG_ERROR("Failed to open CSV file: " << filename);
+            return;
+        }
+
+        if (writeHeader)
+        {
+            file << "nClusters,clusterNodes,congestedCount,congestedCount_%,notCongestedCount,notCongestedCount_%,totalCount\n";
+        }
+
+        double congestedPercent = (totalCount > 0) ? (100.0 * congestedCount / totalCount) : 0.0;
+        double notCongestedPercent = (totalCount > 0) ? (100.0 * notCongestedCount / totalCount) : 0.0;
+
+        file << nClusters << "," << clusterNodes << "," << congestedCount << "," << congestedPercent << "," << notCongestedCount << "," << notCongestedPercent << "," << totalCount << "\n";
+    }
+    
+
     BytesSent::BytesSent()
         : bytes(0), kilobytes(0), megabytes(0), gigabytes(0)
     {
@@ -87,7 +416,19 @@ namespace ns3
     BytesSent FANETByteTracker::NetstatQueryReqBytes;
     BytesSent FANETByteTracker::NetstatQueryResBytes;
 
-    uint32_t FANETByteTracker::timeoutCount = 0;
+    // Timeout counters for each request type
+    uint32_t FANETByteTracker::PLRUpdateReqTimeouts = 0;
+    uint32_t FANETByteTracker::PLRQueryReqTimeouts = 0;
+
+    uint32_t FANETByteTracker::LatencyUpdateReqTimeouts = 0;
+    uint32_t FANETByteTracker::LatencyQueryReqTimeouts = 0;
+
+    uint32_t FANETByteTracker::RSSIQueryReqTimeouts = 0;
+
+    uint32_t FANETByteTracker::CongestionQueryReqTimeouts = 0;
+
+    uint32_t FANETByteTracker::NetstatQueryReqTimeouts = 0;
+
 
     FANETByteTracker::FANETByteTracker()
     {
@@ -125,30 +466,33 @@ namespace ns3
                 << " (" << std::fixed << std::setprecision(2) << percentage << "%)";
             return line.str();
         };
+        
+        oss << "\nBytes Sent Statistics :\n"
+            << "-----------------------------------------------------------------------\n";
 
         // PLR
         oss << formatWithPercentage("PLRData", PLRDataBytes) << "\n"
-            << formatWithPercentage("PLRUpdateReq", PLRUpdateReqBytes) << "\n"
+            << formatWithPercentage("PLRUpdateReq", PLRUpdateReqBytes) << " (Timeouts: " << PLRUpdateReqTimeouts << ")\n"
             << formatWithPercentage("PLRUpdateRes", PLRUpdateResBytes) << "\n"
-            << formatWithPercentage("PLRQueryReq", PLRQueryReqBytes) << "\n"
+            << formatWithPercentage("PLRQueryReq", PLRQueryReqBytes) << " (Timeouts: " << PLRQueryReqTimeouts << ")\n"
             << formatWithPercentage("PLRQueryRes", PLRQueryResBytes) << "\n";
 
         // Latency
-        oss << formatWithPercentage("LatencyUpdateReq", LatencyUpdateReqBytes) << "\n"
+        oss << formatWithPercentage("LatencyUpdateReq", LatencyUpdateReqBytes) << " (Timeouts: " << LatencyUpdateReqTimeouts << ")\n"
             << formatWithPercentage("LatencyUpdateRes", LatencyUpdateResBytes) << "\n"
-            << formatWithPercentage("LatencyQueryReq", LatencyQueryReqBytes) << "\n"
+            << formatWithPercentage("LatencyQueryReq", LatencyQueryReqBytes) << " (Timeouts: " << LatencyQueryReqTimeouts << ")\n"
             << formatWithPercentage("LatencyQueryRes", LatencyQueryResBytes) << "\n";
 
         // RSSI
-        oss << formatWithPercentage("RSSIQueryReq", RSSIQueryReqBytes) << "\n"
+        oss << formatWithPercentage("RSSIQueryReq", RSSIQueryReqBytes) << " (Timeouts: " << RSSIQueryReqTimeouts << ")\n"
             << formatWithPercentage("RSSIQueryRes", RSSIQueryResBytes) << "\n";
 
         // Congestion
-        oss << formatWithPercentage("CongestionQueryReq", CongestionQueryReqBytes) << "\n"
+        oss << formatWithPercentage("CongestionQueryReq", CongestionQueryReqBytes) << " (Timeouts: " << CongestionQueryReqTimeouts << ")\n"
             << formatWithPercentage("CongestionQueryRes", CongestionQueryResBytes) << "\n";
 
         // Netstat
-        oss << formatWithPercentage("NetstatQueryReq", NetstatQueryReqBytes) << "\n"
+        oss << formatWithPercentage("NetstatQueryReq", NetstatQueryReqBytes) << " (Timeouts: " << NetstatQueryReqTimeouts << ")\n"
             << formatWithPercentage("NetstatQueryRes", NetstatQueryResBytes) << "\n";
 
         // Total
@@ -156,6 +500,7 @@ namespace ns3
 
         return oss.str();
     }
+
 
 
     double FANETByteTracker::GetPercentage(const BytesSent& categoryBytes)
@@ -178,10 +523,24 @@ namespace ns3
         return (categoryTotal / totalBytes) * 100.0;
     }
 
-    void FANETByteTracker::AppendStatisticToCSV(uint32_t nClusters, uint32_t nClusterNodes, const std::string& filename)
+    void FANETByteTracker::AppendStatisticToCSV(uint32_t nClusters, const std::string& clusterNodes, const std::string& filename, const std::string& byteUnit)
     {
         auto getTotalBytes = [](const BytesSent& b) -> uint64_t {
-            return b.megabytes * 1024 * 1024 + b.kilobytes * 1024 + b.bytes;
+            return b.gigabytes * 1024ULL * 1024ULL * 1024ULL +
+                b.megabytes * 1024ULL * 1024ULL +
+                b.kilobytes * 1024ULL +
+                b.bytes;
+        };
+
+        auto convertBytes = [&](uint64_t bytes) -> double {
+            if (byteUnit == "KB")
+                return static_cast<double>(bytes) / 1024.0;
+            else if (byteUnit == "MB")
+                return static_cast<double>(bytes) / (1024.0 * 1024.0);
+            else if (byteUnit == "GB")
+                return static_cast<double>(bytes) / (1024.0 * 1024.0 * 1024.0);
+            else  // Default is bytes
+                return static_cast<double>(bytes);
         };
 
         std::map<std::string, BytesSent> byteMap = {
@@ -192,8 +551,8 @@ namespace ns3
             {"PLRQueryRes", PLRQueryResBytes},
             {"LatencyUpdateReq", LatencyUpdateReqBytes},
             {"LatencyUpdateRes", LatencyUpdateResBytes},
-            {"LantencyQueryReq", LatencyQueryReqBytes},
-            {"LantencyQueryRes", LatencyQueryResBytes},
+            {"LatencyQueryReq", LatencyQueryReqBytes},
+            {"LatencyQueryRes", LatencyQueryResBytes},
             {"RSSIQueryReq", RSSIQueryReqBytes},
             {"RSSIQueryRes", RSSIQueryResBytes},
             {"CongestionQueryReq", CongestionQueryReqBytes},
@@ -202,13 +561,21 @@ namespace ns3
             {"NetstatQueryRes", NetstatQueryResBytes}
         };
 
-        // Compute total first for percentage calc
-        uint64_t totalBytesSent = 0;
+        std::map<std::string, uint32_t> timeoutMap = {
+            {"PLRUpdateReq", PLRUpdateReqTimeouts},
+            {"PLRQueryReq", PLRQueryReqTimeouts},
+            {"LatencyUpdateReq", LatencyUpdateReqTimeouts},
+            {"LatencyQueryReq", LatencyQueryReqTimeouts},
+            {"RSSIQueryReq", RSSIQueryReqTimeouts},
+            {"CongestionQueryReq", CongestionQueryReqTimeouts},
+            {"NetstatQueryReq", NetstatQueryReqTimeouts}
+        };
+
+        uint64_t totalRawBytes = 0;
         for (const auto& [_, b] : byteMap) {
-            totalBytesSent += getTotalBytes(b);
+            totalRawBytes += getTotalBytes(b);
         }
 
-        // Check if file exists
         std::ifstream infile(filename);
         bool writeHeader = !infile.good();
         infile.close();
@@ -220,24 +587,32 @@ namespace ns3
         }
 
         if (writeHeader) {
-            file << "nClusters,nClusterNodes,";
+            file << "nClusters,ClusterNodes,";
             for (const auto& [label, _] : byteMap) {
-                file << label << "_Bytes," << label << "_%,";  // each with bytes + %
+                file << label << "_Bytes(" << byteUnit << ")," << label << "_%";
+                if (timeoutMap.find(label) != timeoutMap.end()) {
+                    file << "," << label << "_Timeouts";
+                }
+                file << ",";
             }
-            file << "Timeout_Count,Total_Bytes\n";
+            file << "Total_Bytes(" << byteUnit << ")\n";
         }
 
-        file << nClusters << "," << nClusterNodes << ",";
-        for (const auto& [_, b] : byteMap) {
-            uint64_t bytes = getTotalBytes(b);
-            double percent = totalBytesSent > 0 ? (100.0 * bytes / totalBytesSent) : 0.0;
-            file << bytes << "," << std::fixed << std::setprecision(2) << percent << ",";
+        file << nClusters << "," << clusterNodes << ",";
+        for (const auto& [label, b] : byteMap) {
+            uint64_t rawBytes = getTotalBytes(b);
+            double convertedBytes = convertBytes(rawBytes);
+            double percent = totalRawBytes > 0 ? (100.0 * rawBytes / totalRawBytes) : 0.0;
+            file << std::fixed << std::setprecision(2) << convertedBytes << "," << percent;
+            if (timeoutMap.find(label) != timeoutMap.end()) {
+                file << "," << timeoutMap[label];
+            }
+            file << ",";
         }
-        file << timeoutCount << "," << totalBytesSent << "\n";
 
+        file << std::fixed << std::setprecision(2) << convertBytes(totalRawBytes) << "\n";
         file.close();
     }
-
 
 }
 

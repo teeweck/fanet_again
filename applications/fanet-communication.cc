@@ -11,6 +11,8 @@ namespace ns3
 {
     NS_LOG_COMPONENT_DEFINE("FANETCommunication");
 
+    bool FANETCommunication::doCompressString = true;
+
     int FANETCommunication::SendPacket(Ptr<FANETApplication> app, Ptr<Packet> packet, Ipv4Address destAddr)
     {
         if (!app->GetSocket())
@@ -24,6 +26,33 @@ namespace ns3
         ServiceType service = header.GetService();
         PacketType type = header.GetType();
 
+        // if (doCompressString)
+        // {
+        //     if (type == PacketType::RESPONSE)
+        //     {
+        //         if (service == ServiceType::NETSTAT_QUERY)
+        //         {
+        //             // Remove the header before copying payload
+        //             packet->RemoveHeader(header);
+
+        //             // Copy payload into a string
+        //             uint32_t packetSize = packet->GetSize();
+        //             std::vector<uint8_t> buffer(packetSize);
+        //             packet->CopyData(buffer.data(), packetSize);
+        //             std::string data(buffer.begin(), buffer.end());
+
+        //             // Compress the string
+        //             std::string compressedData = CompressString(data);
+
+        //             // Recreate the packet with compressed payload
+        //             packet = Create<Packet>(reinterpret_cast<const uint8_t*>(compressedData.data()), compressedData.size());
+
+        //             // Add the header back
+        //             packet->AddHeader(header);
+        //         }
+        //     }
+        // }
+
         switch (service)
         {
             case ServiceType::PLR: {
@@ -35,15 +64,18 @@ namespace ns3
                 if (type == PacketType::REQUEST)
                     byteTracker.PLRUpdateReqBytes.AddBytes(packet->GetSize());
                 else
+                {
                     byteTracker.PLRUpdateResBytes.AddBytes(packet->GetSize());
+                }
+                    
                 break;
             }
 
             case ServiceType::PLR_QUERY: {
                 if (type == PacketType::REQUEST)
-                    byteTracker.PLRUpdateReqBytes.AddBytes(packet->GetSize());
+                    byteTracker.PLRQueryReqBytes.AddBytes(packet->GetSize());
                 else
-                    byteTracker.PLRUpdateResBytes.AddBytes(packet->GetSize());
+                    byteTracker.PLRQueryResBytes.AddBytes(packet->GetSize());
                 break;
             }
 
@@ -57,7 +89,7 @@ namespace ns3
 
             case ServiceType::LATENCY_QUERY: {
                 if (type == PacketType::REQUEST)
-                    byteTracker.LatencyQueryResBytes.AddBytes(packet->GetSize());
+                    byteTracker.LatencyQueryReqBytes.AddBytes(packet->GetSize());
                 else
                     byteTracker.LatencyQueryResBytes.AddBytes(packet->GetSize());
                 break;
@@ -123,6 +155,42 @@ namespace ns3
         while ((packet = socket->RecvFrom(from)))
         {
             NS_LOG_DEBUG("At time " << Simulator::Now().GetSeconds() << " Node " << app->GetNode()->GetId() << " received a packet of size " << packet->GetSize());
+
+            // FANETHeader header;
+            // packet->PeekHeader(header);
+            // PacketType type = header.GetType();
+            // ServiceType service = header.GetService();
+
+            // if (doCompressString)
+            // {
+            //     if (type == PacketType::RESPONSE)
+            //     {
+            //         if (service == ServiceType::NETSTAT_QUERY )
+            //         {
+            //             std::string compressedData;
+            //             uint32_t packetSize = packet->GetSize();
+            //             compressedData.resize(packetSize);
+            //             packet->CopyData(reinterpret_cast<uint8_t*>(&compressedData[0]), packetSize);
+
+            //             // Decompress
+            //             std::string decompressedData;
+            //             try {
+            //                 decompressedData = DecompressString(compressedData);
+            //             } catch (const std::exception& e) {
+            //                 NS_LOG_ERROR("Decompression failed: " << e.what());
+            //                 continue;  // Skip this packet
+            //             }
+
+            //             // Create new packet from decompressed data
+            //             packet = Create<Packet>(
+            //                 reinterpret_cast<const uint8_t*>(decompressedData.data()),
+            //                 decompressedData.size());
+
+            //             // Add the header back
+            //             packet->AddHeader(header);
+            //         }
+            //     }
+            // }
             packetQueue.push(packet);
             addressQueue.push(from);
         }
@@ -181,6 +249,60 @@ namespace ns3
         }
         packet->AddHeader(*header);
         SendPacket(app, packet, Ipv4Address("255.255.255.255"));
+    }
+
+    std::string FANETCommunication::CompressString(const std::string& str, int level)
+    {
+        z_stream zs{};
+        if (deflateInit(&zs, level) != Z_OK)
+            throw std::runtime_error("deflateInit failed");
+
+        zs.next_in = reinterpret_cast<Bytef*>(const_cast<char*>(str.data()));
+        zs.avail_in = str.size();
+
+        int ret;
+        char outbuffer[32768];
+        std::string outstring;
+
+        do {
+            zs.next_out = reinterpret_cast<Bytef*>(outbuffer);
+            zs.avail_out = sizeof(outbuffer);
+            ret = deflate(&zs, Z_FINISH);
+            outstring.append(outbuffer, sizeof(outbuffer) - zs.avail_out);
+        } while (ret == Z_OK);
+
+        deflateEnd(&zs);
+        if (ret != Z_STREAM_END)
+            throw std::runtime_error("Exception during zlib compression");
+
+        return outstring;
+    }
+
+    std::string FANETCommunication::DecompressString(const std::string& str)
+    {
+        z_stream zs{};
+        if (inflateInit(&zs) != Z_OK)
+            throw std::runtime_error("inflateInit failed");
+
+        zs.next_in = reinterpret_cast<Bytef*>(const_cast<char*>(str.data()));
+        zs.avail_in = str.size();
+
+        int ret;
+        char outbuffer[32768];
+        std::string outstring;
+
+        do {
+            zs.next_out = reinterpret_cast<Bytef*>(outbuffer);
+            zs.avail_out = sizeof(outbuffer);
+            ret = inflate(&zs, 0);
+            outstring.append(outbuffer, sizeof(outbuffer) - zs.avail_out);
+        } while (ret == Z_OK);
+
+        inflateEnd(&zs);
+        if (ret != Z_STREAM_END)
+            throw std::runtime_error("Exception during zlib decompression");
+
+        return outstring;
     }
 
 }

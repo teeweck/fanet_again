@@ -11,6 +11,8 @@ namespace ns3
 {
     NS_LOG_COMPONENT_DEFINE("CongestionManager");
 
+    CongestionStatusTracker CongestionManager::m_congestionStatusTracker;
+
     TypeId CongestionManager::GetTypeId()
     {
         static TypeId tid = 
@@ -80,6 +82,8 @@ namespace ns3
         packet->CopyData((uint8_t*) &data, sizeof(CongestionData));
    
         app->netStatManager->m_networkStatisticInfo->StoreNetworkCongestionStatus(header->GetNodeId(), data);
+        m_congestionStatusTracker.RecordStatus(data.isCongested);
+        
         app->netStatManager->m_networkStatisticInfo->StoreNetworkCongestionStatus(app->GetNode()->GetId(), CongestionData{.isCongested = isCongested(app->packetProcessor), .lastUpdated = Simulator::Now().GetSeconds()});
 
         if (m_timeoutEvent[header->GetNodeId()].IsRunning())
@@ -199,7 +203,7 @@ namespace ns3
                         << ". Retrying (" << m_retryCount[nodeId] << "/" << m_maxRetries << ")...");
 
             SendRequest(app, nodeId, FANETAddressHelper::GetIpv4FromNodeId(nodeId));
-            FANETByteTracker::timeoutCount++;
+            FANETByteTracker::CongestionQueryReqTimeouts++;
         }
         else
         {

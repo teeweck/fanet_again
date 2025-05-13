@@ -71,9 +71,10 @@ namespace ns3
 
         ProcessPacket(serviceHandlers, &header, packet, addr);
 
-        if (!m_packetQueue.empty()) {
-            Simulator::Schedule(Seconds(m_procDelay), &FANETPacketProcessor::ProcessNextPacket, this, serviceHandlers);
-        }
+        // if (!m_packetQueue.empty()) {
+        //     Simulator::Schedule(Seconds(m_procDelay), &FANETPacketProcessor::ProcessNextPacket, this, serviceHandlers);
+        //     NS_LOG_UNCOND("Time" << Seconds(m_procDelay).As(Time::MS));
+        // }
     }
 
     void FANETPacketProcessor::RegisterHandler(

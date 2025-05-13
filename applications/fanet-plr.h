@@ -6,6 +6,7 @@
 #include "ns3/FANETTopologyHelper.h"
 #include "ns3/fanet-network-statistic-info.h"
 #include "ns3/fanet-application.h"
+#include "ns3/fanet-byte-tracker.h"
 
 namespace ns3
 {
@@ -15,6 +16,8 @@ namespace ns3
     {
         public:
             static TypeId GetTypeId();
+            static PLRTracker m_plrTracker;
+            
             PLRManager();
             virtual ~PLRManager();
 

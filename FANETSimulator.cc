@@ -161,7 +161,7 @@ namespace ns3
     void FANETSimulator::SetUpNetAnim()
     {
         this->anim = new FANETAnimationHelper(this->fileName);
-        anim->SetMaxPktsPerTraceFile(5000000);
+        anim->SetMaxPktsPerTraceFile(500000000);
     }
 
     void FANETSimulator::ParseClusterNodesString()
@@ -279,7 +279,7 @@ namespace ns3
         // this->appHelper->InstallTestClusterBroadcast(PLR_QUERY, 15, 0, 2);
         // this->appHelper->InstallTestClusterBroadcast(LATENCY_QUERY, 15, 0, 2);
         // this->appHelper->InstallTestClusterBroadcast(RSSI_QUERY, 15, 0, 2);
-        // this->appHelper->InstallTestClusterBroadcast(CONGESTION_QUERY, 15, 0, 2);
+    // this->appHelper->InstallTestClusterBroadcast(CONGESTION_QUERY, 15, 0, 2);
 
         this->SetUpNetAnim();
 
@@ -291,7 +291,7 @@ namespace ns3
         // Simulator::Schedule(Seconds(45.0), &NetworkStatisticInfo::PrintNetworkStatistics, app->netStatManager->m_networkStatisticInfo);
         // app->netStatManager->m_netstatCollectionManager->StartGatherNetstat(10, 15);
 
-        Simulator::Schedule(Seconds(49.0), &NetworkStatisticInfo::PrintNetworkStatistics, app->netStatManager->m_networkStatisticInfo);
+        Simulator::Schedule(Seconds(39.5), &NetworkStatisticInfo::PrintNetworkStatistics, app->netStatManager->m_networkStatisticInfo);
         // Simulator::Schedule(Seconds(20.0), &NetworkStatisticInfo::PrintNetworkStatistics, app->netStatManager->m_networkStatisticInfo);
         // for (uint32_t i = 0; i < fanet->allNodes.GetN(); i++)
         // {
@@ -305,8 +305,20 @@ namespace ns3
         Simulator::Run();
         Simulator::Destroy();
 
+        std::cout << "Press Enter to display statistics..." << std::endl;
+        std::cin.get();  // Waits until Enter is pressed
+
         NS_LOG_UNCOND(FANETCommunication::byteTracker.GetBytesSentStatistic());
-        //NS_LOG_UNCOND("Timeout count: " << FANETCommunication::byteTracker.timeoutCount);
+        PLRManager::m_plrTracker.PrintStats();
+        LatencyManager::m_rttTracker.PrintStats();
+        RSSIManager::m_rssiTracker.PrintStats();
+        CongestionManager::m_congestionStatusTracker.PrintStats();
+        PLRManager::m_plrTracker.AppendStatisticsToCSV(nClusters, nClusterNodesString, "plr.csv");
+        LatencyManager::m_rttTracker.AppendStatisticsToCSV(nClusters, nClusterNodesString, "rtt.csv");
+        RSSIManager::m_rssiTracker.AppendStatisticsToCSV(nClusters, nClusterNodesString, "rssi.csv");
+        CongestionManager::m_congestionStatusTracker.AppendStatisticsToCSV(nClusters, nClusterNodesString, "congestion.csv");
+        FANETCommunication::byteTracker.AppendStatisticToCSV(nClusters, nClusterNodesString, "bytes.csv", "KB");
+        
 
 
 

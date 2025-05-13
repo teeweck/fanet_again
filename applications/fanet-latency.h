@@ -6,6 +6,7 @@
 #include "ns3/FANETTopologyHelper.h"
 #include "ns3/fanet-network-statistic-info.h"
 #include "ns3/fanet-application.h"
+#include "ns3/fanet-byte-tracker.h"
 
 namespace ns3
 {
@@ -16,6 +17,8 @@ namespace ns3
         public:
 
             static TypeId GetTypeId();
+            static RTTTracker m_rttTracker;
+            
             LatencyManager();
             virtual ~LatencyManager();
 
