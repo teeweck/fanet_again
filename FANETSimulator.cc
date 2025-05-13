@@ -287,26 +287,15 @@ namespace ns3
 
         this->anim->AnimateFANET(this->fanet);
 
-        Ptr<FANETApplication> app =  DynamicCast<FANETApplication>(fanet->GDTNode.Get(0)->GetApplication(0));
-        // Simulator::Schedule(Seconds(45.0), &NetworkStatisticInfo::PrintNetworkStatistics, app->netStatManager->m_networkStatisticInfo);
-        // app->netStatManager->m_netstatCollectionManager->StartGatherNetstat(10, 15);
-
-        Simulator::Schedule(Seconds(39.5), &NetworkStatisticInfo::PrintNetworkStatistics, app->netStatManager->m_networkStatisticInfo);
-        // Simulator::Schedule(Seconds(20.0), &NetworkStatisticInfo::PrintNetworkStatistics, app->netStatManager->m_networkStatisticInfo);
-        // for (uint32_t i = 0; i < fanet->allNodes.GetN(); i++)
-        // {
-        //     Ptr<FANETApplication> app = DynamicCast<FANETApplication>(fanet->allNodes.Get(i)->GetApplication(0));
-        //     Simulator::Schedule(Seconds(20), &NetworkStatisticInfo::PrintStatistics, app->netStatManager->m_networkStatisticInfo);
-        //     //Simulator::Schedule(Seconds(6.5), &NetworkStatisticInfo::PrintLatency, app->netStatManager->m_networkStatisticInfo);
-
-        // }
+        // Ptr<FANETApplication> app =  DynamicCast<FANETApplication>(fanet->GDTNode.Get(0)->GetApplication(0));
+        // Simulator::Schedule(Seconds(39.5), &NetworkStatisticInfo::PrintNetworkStatistics, app->netStatManager->m_networkStatisticInfo);
 
         Simulator::Stop(Seconds(simDuration));
         Simulator::Run();
         Simulator::Destroy();
 
-        std::cout << "Press Enter to display statistics..." << std::endl;
-        std::cin.get();  // Waits until Enter is pressed
+        //std::cout << "Press Enter to display statistics..." << std::endl;
+        //std::cin.get();  // Waits until Enter is pressed
 
         NS_LOG_UNCOND(FANETCommunication::byteTracker.GetBytesSentStatistic());
         PLRManager::m_plrTracker.PrintStats();
