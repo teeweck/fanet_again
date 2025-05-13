@@ -291,7 +291,7 @@ namespace ns3
         // Simulator::Schedule(Seconds(45.0), &NetworkStatisticInfo::PrintNetworkStatistics, app->netStatManager->m_networkStatisticInfo);
         // app->netStatManager->m_netstatCollectionManager->StartGatherNetstat(10, 15);
 
-        Simulator::Schedule(Seconds(19.0), &NetworkStatisticInfo::PrintNetworkLatency, app->netStatManager->m_networkStatisticInfo);
+        Simulator::Schedule(Seconds(39.5), &NetworkStatisticInfo::PrintNetworkStatistics, app->netStatManager->m_networkStatisticInfo);
         // Simulator::Schedule(Seconds(20.0), &NetworkStatisticInfo::PrintNetworkStatistics, app->netStatManager->m_networkStatisticInfo);
         // for (uint32_t i = 0; i < fanet->allNodes.GetN(); i++)
         // {
@@ -304,6 +304,9 @@ namespace ns3
         Simulator::Stop(Seconds(simDuration));
         Simulator::Run();
         Simulator::Destroy();
+
+        std::cout << "Press Enter to display statistics..." << std::endl;
+        std::cin.get();  // Waits until Enter is pressed
 
         NS_LOG_UNCOND(FANETCommunication::byteTracker.GetBytesSentStatistic());
         PLRManager::m_plrTracker.PrintStats();
