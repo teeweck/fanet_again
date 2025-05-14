@@ -105,8 +105,8 @@ namespace ns3
              */
             uint16_t GetPort();
 
-            virtual void EnableInfoLog();
-            virtual void EnableDebugLog();
+            static void EnableInfoLog();
+            static void EnableDebugLog();
 
             FANETHeader CreateHeader(PacketType type, ServiceType service, Ipv4Address destAddress);
 

@@ -38,10 +38,10 @@ namespace ns3
             void SetPort(uint16_t port);
 
             /// @brief Enable NS_LOG_INFO for this component
-            void EnableInfoLog() override;
+            void EnableInfoLog();
             
             /// @brief Enable NS_LOG_DEBUG for this component
-            void EnableDebugLog() override;
+            void EnableDebugLog();
 
             void SendPacketToClusterHeads(Ptr<Packet> packet);
 

@@ -37,13 +37,13 @@ namespace ns3
 
     void FANETApplication::EnableInfoLog()
     {
-        LogComponentEnable("FANETPlr", LOG_LEVEL_INFO);
+        //LogComponentEnable("FANETPlr", LOG_LEVEL_INFO);
         LogComponentEnable("FANETApplication", LOG_LEVEL_INFO);
     }
 
     void FANETApplication::EnableDebugLog()
     {
-        LogComponentEnable("FANETPlr", LOG_LEVEL_DEBUG);
+        //LogComponentEnable("FANETPlr", LOG_LEVEL_DEBUG);
         LogComponentEnable("FANETApplication", LOG_LEVEL_DEBUG);
     }
 

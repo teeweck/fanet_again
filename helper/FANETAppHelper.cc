@@ -132,6 +132,7 @@ namespace ns3
             }     
         );
 
+        ClusterNodeApp::EnableInfoLog();
         for (size_t i = 0; i < m_fanet->clusters.size(); i++)
         {
             for (uint32_t j = 0; j < m_fanet->clusters[i].GetN(); j++)
