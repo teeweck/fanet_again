@@ -16,20 +16,26 @@ namespace ns3
     /**
      * @class GDTApp
      * @brief An application that manages the operations in a GDT
+     * 
+     * @details
+     * This application provide the method for a GDT to send packets to all the cluster heads
      */
     class GDTApp : public FANETApplication
     {
         public:
             /// @brief Constructor of GDTApp
             GDTApp();
-            /// @brief Destructor of GDTApp
+
+            /**
+             * @brief Destructor for GDTApp
+             * 
+             * @details
+             * Closes the m_socket if its open
+             */
             ~GDTApp();
 
-            std::map<uint32_t, uint32_t> m_clusterHeads;
-
+            /// @brief 
             std::vector<Ipv4Address> CHAddresses;
-
-            //CHPromoManager chPromoManager;
 
             /**
              * @brief Configure the application with the port number to listen to
@@ -45,13 +51,14 @@ namespace ns3
 
             void SendPacketToClusterHeads(Ptr<Packet> packet);
 
+            void PrintCHTable();
+
 
         private:
 
-            
-
             /// @brief Starts the application
             virtual void StartApplication() override;
+            
             /// @brief Stop the application and close the socket
             virtual void StopApplication() override;
 

@@ -1,5 +1,6 @@
 #include "gdt-app.h"
 #include "ns3/fanet-communication.h"
+#include "ns3/FANETAddressHelper.h"
 
 namespace ns3 
 {
@@ -64,6 +65,16 @@ namespace ns3
             Ptr<FANETApplication> app = DynamicCast<FANETApplication>(Ptr<Object>(this));
 
             FANETCommunication::SendPacket(app, packet, CHAddresses[i]);
+        }
+    }
+
+    void GDTApp::PrintCHTable()
+    {
+        std::cout << "=== Cluster Head Table ===" << std::endl;
+
+        for (size_t i = 0; i < CHAddresses.size(); i++)
+        {
+            std::cout << "Cluster " << i << " → CH Node " << FANETAddressHelper::GetNodeIdFromIpv4(CHAddresses[i]) << std::endl;
         }
     }
 

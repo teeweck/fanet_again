@@ -290,6 +290,9 @@ namespace ns3
         // Ptr<FANETApplication> app =  DynamicCast<FANETApplication>(fanet->GDTNode.Get(0)->GetApplication(0));
         // Simulator::Schedule(Seconds(39.5), &NetworkStatisticInfo::PrintNetworkStatistics, app->netStatManager->m_networkStatisticInfo);
 
+        Ptr<GDTApp> app = DynamicCast<GDTApp>(fanet->GDTNode.Get(0)->GetApplication(0));
+        Simulator::Schedule(Seconds(38), &GDTApp::PrintCHTable, app);
+
         Simulator::Stop(Seconds(simDuration));
         Simulator::Run();
         Simulator::Destroy();

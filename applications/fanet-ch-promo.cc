@@ -99,21 +99,11 @@ namespace ns3
             uint32_t clusterId = header->GetClusterId();
             uint32_t nodeId = header->GetNodeId();
 
-            gdtApp->m_clusterHeads[clusterId] = nodeId;
-
             NS_LOG_INFO("At time " << Simulator::Now().GetSeconds()
                 << ", GDT received notification from Cluster " << clusterId
                 << " Node " << nodeId
                 << " that it " << msg << " to CH"); 
         }
      
-    }
-
-    void CHPromoManager::PrintCHTable(Ptr<GDTApp> app)
-    {
-        NS_LOG_INFO("=== Cluster Head Table ===");
-
-        for (const auto& ch : app->m_clusterHeads)
-            NS_LOG_INFO("Cluster " << ch.first << " → CH Node " << ch.second);
     }
 }
