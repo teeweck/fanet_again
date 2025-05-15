@@ -11,10 +11,10 @@
 #include "ns3/FANETHeader.h"
 #include "ns3/fanet-ch-promo.h"
 
-namespace ns3
+namespace ns3 
 {
     /**
-     * @class GDTApp
+     * @class GDTApp  
      * @brief An application that manages the operations in a GDT
      * 
      * @details
@@ -49,8 +49,11 @@ namespace ns3
             /// @brief Enable NS_LOG_DEBUG for this component
             void EnableDebugLog();
 
+            /// @brief Sends the packet to all the current cluster heads
+            /// @param packet Packet to send
             void SendPacketToClusterHeads(Ptr<Packet> packet);
 
+            /// @brief Prints out all the current cluster heads
             void PrintCHTable();
 
 
@@ -70,7 +73,13 @@ namespace ns3
              */
             virtual void DoInitialize() override;
 
-            void RegisterHandlers() override;
+            /**
+             * @brief Registers packet handlers for different FANET services.
+             * 
+             * This method overrides the base class implementation to register service-specific handlers,
+             * ensuring the application processes incoming packets correctly.
+             */
+            virtual void RegisterHandlers() override;
     };
 }
 

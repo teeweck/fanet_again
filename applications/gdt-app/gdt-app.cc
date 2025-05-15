@@ -27,7 +27,6 @@ namespace ns3
     void GDTApp::StartApplication()
     {
         NS_LOG_DEBUG("GDT App started on GDT");
-        //Simulator::Schedule(Seconds(19), &GDTApp::PrintCHTable, this);
     }
 
     void GDTApp::StopApplication()
@@ -52,14 +51,12 @@ namespace ns3
     void GDTApp::RegisterHandlers()
     {
         FANETApplication::RegisterHandlers();
-
-        //packetProcessor.RegisterHandler(HELLO, CH_PROMO, [this] (FANETHeader* header, Ptr<Packet> packet, Address from ) { HandleCHPromo(header, packet, from); }); 
-        packetProcessor->RegisterHandler(serviceHandlers, HELLO, CH_PROMO, [this] (FANETHeader* header, Ptr<Packet> packet, Address from) { chPromoManager.HandleCHPromo(this, header, packet, from); });
-        
+        packetProcessor->RegisterHandler(serviceHandlers, HELLO, CH_PROMO, [this] (FANETHeader* header, Ptr<Packet> packet, Address from) { chPromoManager.HandleCHPromo(this, header, packet, from); }); 
     }
 
     void GDTApp::SendPacketToClusterHeads(Ptr<Packet> packet)
     { 
+        // Loop through the updated cluster head addresses and send the packet to all those addresses
         for (size_t i = 0; i < CHAddresses.size(); i++)
         {
             Ptr<FANETApplication> app = DynamicCast<FANETApplication>(Ptr<Object>(this));
@@ -82,14 +79,10 @@ namespace ns3
     {
         LogComponentEnable("GDTApp", LOG_LEVEL_INFO);
         LogComponentDisable("GDTApp", LOG_LEVEL_DEBUG);
-        //LogComponentEnable("GdtChPromo", LOG_LEVEL_INFO);
-        LogComponentEnable("CHPromoManager", LOG_LEVEL_INFO);
     }
 
     void GDTApp::EnableDebugLog()
     {
         LogComponentEnable("GDTApp", LOG_LEVEL_DEBUG);
-        //LogComponentEnable("GdtChPromo", LOG_LEVEL_DEBUG);
-        LogComponentEnable("CHPromoManager", LOG_LEVEL_DEBUG);
     }
 }
