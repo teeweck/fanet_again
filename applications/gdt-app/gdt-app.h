@@ -37,12 +37,6 @@ namespace ns3
             /// @brief 
             std::vector<Ipv4Address> CHAddresses;
 
-            /**
-             * @brief Configure the application with the port number to listen to
-             * @param the port number used for communication
-             */
-            void SetPort(uint16_t port);
-
             /// @brief Enable NS_LOG_INFO for this component
             void EnableInfoLog();
             

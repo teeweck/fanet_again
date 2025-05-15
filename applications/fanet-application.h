@@ -15,59 +15,63 @@
 
 namespace ns3
 {
+    /// @brief Enum to distiguish the type of request
     enum class RequestType {
         NETSTAT_UPDATE,
         NETSTAT_QUERY
     };
 
+    /// @brief Enum to signify the status of the request
     enum class RequestStatus {
         IN_PROGRESS,
         COMPLETED,
         FAILED
     };
     
+    /// @brief Structure to store information regarding a request
     typedef struct _RequestEvent {
+
+        /// @brief Event ID of the scheduled timeout if the request is not fulfilled
         EventId timeoutEvent;
+        
+        /// @brief Type of the request
         RequestType type;
+
+        /// @brief Current status of the request
         RequestStatus status;
+
+        /// @brief Number of times this request has timed out and been resent
         uint32_t retryCount = 0;
+
+        /// @brief Unique ID assigned to this request
         uint64_t requestId;
     } RequestEvent;
 
-
     class NetworkStatisticManager;
+
+    ///
     class FANETApplication : public Application  
     {
         public:
-            /// @brief FANETApplication constructor
-            FANETApplication();
-
-            /// @brief FANETApplication destructor
-            virtual ~FANETApplication();
-
-            /// @class FANETPacketProcessor
+        
             /// @brief Handles packet processing logic for the application, including queuing, 
             ///        and dispatching packets to appropriate handlers.
             Ptr<FANETPacketProcessor> packetProcessor;
-
-            Ptr<NetworkStatisticManager> netStatManager;
-
-            CHPromoManager chPromoManager;
-
 
             /// @brief Stores dynamically registered service handlers for processing different types of FANET packets.
             /// @details The outer map key represents the service type, while the inner map key represents 
             ///          the specific packet type. Each entry maps to a function that processes the packet.
             std::unordered_map<int, std::unordered_map<int, std::function<void(FANETHeader*, Ptr<Packet>, Address)>>> serviceHandlers;
 
-            /**
-             * @brief Sets the destination IPv4 address.
-             * 
-             * This function updates the destination address used for communication.
-             * 
-             * @param destAddr The IPv4 address to be set as the destination.
-             */
-            void SetDestAddr(Ipv4Address destAddr);
+            Ptr<NetworkStatisticManager> netStatManager;
+
+            CHPromoManager chPromoManager;
+
+            /// @brief FANETApplication constructor
+            FANETApplication();
+
+            /// @brief FANETApplication destructor
+            virtual ~FANETApplication();
 
             /**
              * @brief Sets the communication port.
@@ -111,6 +115,15 @@ namespace ns3
             FANETHeader CreateHeader(PacketType type, ServiceType service, Ipv4Address destAddress);
 
         protected:
+
+            /// @brief UDP socket for receiving and sending data
+            Ptr<Socket> m_socket;
+            /// @brief  Destination IP Address to send packets to
+            Ipv4Address m_destAddr;
+            /// @brief Port to listen to
+            uint16_t m_port;
+
+
             /**
              * @brief Starts the application.
              * 
@@ -135,13 +148,6 @@ namespace ns3
              * It sets up the appropriate handlers for processing different types of packets.
              */
             virtual void RegisterHandlers();
-
-            /// @brief UDP socket for receiving and sending data
-            Ptr<Socket> m_socket;
-            /// @brief  Destination IP Address to send packets to
-            Ipv4Address m_destAddr;
-            /// @brief Port to listen to
-            uint16_t m_port;
 
 
             /**

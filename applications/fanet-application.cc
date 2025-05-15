@@ -24,8 +24,6 @@ namespace ns3
 
     FANETApplication::~FANETApplication(){}
 
-    void FANETApplication::SetDestAddr(Ipv4Address destAddr) { m_destAddr = destAddr; }
-
     void FANETApplication::SetPort(uint16_t port) { m_port = port; }
 
     Ptr<Socket> FANETApplication::GetSocket() { return m_socket; }

@@ -19,11 +19,6 @@ namespace ns3
         }
     }
 
-    void GDTApp::SetPort(uint16_t port)
-    {
-        m_port = port;
-    }
-
     void GDTApp::StartApplication()
     {
         NS_LOG_DEBUG("GDT App started on GDT");
