@@ -9,6 +9,8 @@
 #include "ns3/fanet-application.h"
 #include "ns3/fanet-ch-promo.h"
 
+#define GDT_CLUSTER 9999
+
 namespace ns3
 {
 

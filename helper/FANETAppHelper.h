@@ -11,8 +11,6 @@
 #include "ns3/gdt-app.h"
 #include "ns3/cluster-node-app.h"
 
-#define GDT_CLUSTER 9999
-
 namespace ns3
 {
     /**

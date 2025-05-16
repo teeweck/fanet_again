@@ -63,11 +63,14 @@ namespace ns3
             ///          the specific packet type. Each entry maps to a function that processes the packet.
             std::unordered_map<int, std::unordered_map<int, std::function<void(FANETHeader*, Ptr<Packet>, Address)>>> serviceHandlers;
 
+            /// @brief Handles the network statistic collection and querying
             Ptr<NetworkStatisticManager> netStatManager;
 
+            /// @brief Handles cluster promotion notification logic
             CHPromoManager chPromoManager;
 
             /// @brief FANETApplication constructor
+            /// @details Creates the FANETPacketProcessor and NetworkStatisticManager objects
             FANETApplication();
 
             /// @brief FANETApplication destructor
@@ -109,9 +112,27 @@ namespace ns3
              */
             uint16_t GetPort();
 
+            /// @brief Enables NS3 log level INFO for this component
             static void EnableInfoLog();
+
+            /// @brief Enables NS3 log level DEBUG for this component
             static void EnableDebugLog();
 
+            /**
+             * @brief Creates a FANETHeader with the specified configuration.
+             * 
+             * This function constructs a FANETHeader using the provided packet type, 
+             * service type, and destination address. If the destination address indicates 
+             * a network-wide broadcast, the IsBroadcast field will be set, also if the node is 
+             * a GDT, set the IsBroadcastForwarding field to be true
+             * 
+             * @param type The packet type of the header to create.
+             * @param service The service type associated with the packet.
+             * @param destAddress The destination IPv4 address used to determine if the 
+             *                    packet is intended for a network-wide broadcast.
+             * 
+             * @return A FANETHeader configured with the given parameters.
+             */
             FANETHeader CreateHeader(PacketType type, ServiceType service, Ipv4Address destAddress);
 
         protected:
