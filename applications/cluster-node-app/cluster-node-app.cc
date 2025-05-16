@@ -23,7 +23,6 @@ namespace ns3
 
     void ClusterNodeApp::SetUp(Ipv4Address gdtIp, NodeContainer clusterNodes, Ipv4InterfaceContainer clusterInterfaces, uint16_t port, uint32_t clusterIndex, Ipv4Address clusterBaseIP)
     {
-        m_destAddr = gdtIp;
         m_gdtIp = gdtIp;
         m_port = port;
         m_clusterIndex = clusterIndex;

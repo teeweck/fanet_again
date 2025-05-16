@@ -49,7 +49,8 @@ namespace ns3
 
     class NetworkStatisticManager;
 
-    ///
+    /// @class FANETApplication
+    /// @brief Base class for all applications installed to the fanet
     class FANETApplication : public Application  
     {
         public:
@@ -95,15 +96,6 @@ namespace ns3
             Ptr<Socket> GetSocket();
 
             /**
-             * @brief Retrieves the destination IPv4 address.
-             * 
-             * This function returns the currently set destination address.
-             * 
-             * @return The destination IPv4 address.
-             */
-            Ipv4Address GetDestAddr();
-
-            /**
              * @brief Retrieves the communication port.
              * 
              * This function returns the currently assigned port number.
@@ -139,8 +131,7 @@ namespace ns3
 
             /// @brief UDP socket for receiving and sending data
             Ptr<Socket> m_socket;
-            /// @brief  Destination IP Address to send packets to
-            Ipv4Address m_destAddr;
+
             /// @brief Port to listen to
             uint16_t m_port;
 
@@ -190,8 +181,6 @@ namespace ns3
              * DoInitialize() to ensure proper NS-3 application setup.
              */
             virtual void DoInitialize() override;
-            
-            
     };
 }
 

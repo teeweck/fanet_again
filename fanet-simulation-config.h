@@ -59,6 +59,11 @@ namespace ns3
             uint16_t clusterPort;
             uint32_t pktProcDelay;
             uint32_t pktSendDelay;
+            uint32_t rcvBufferSize;
+            uint8_t ipTos;
+            bool allowBroadcast;
+
+
 
             // Network Device Configurations
             double chUpdateInterval;

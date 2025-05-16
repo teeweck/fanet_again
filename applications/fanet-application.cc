@@ -6,6 +6,7 @@
 #include "ns3/cluster-node-app.h"
 #include "ns3/gdt-app.h"
 #include "ns3/fanet-network-statistic.h"
+#include "ns3/fanet-simulation-config.h"
 
 namespace ns3 
 {
@@ -14,7 +15,6 @@ namespace ns3
     FANETApplication::FANETApplication()
         : 
         m_socket(nullptr), 
-        m_destAddr(Ipv4Address("0.0.0.0")), 
         m_port(8080)
     {
         packetProcessor = CreateObject<FANETPacketProcessor>();
@@ -27,8 +27,6 @@ namespace ns3
     void FANETApplication::SetPort(uint16_t port) { m_port = port; }
 
     Ptr<Socket> FANETApplication::GetSocket() { return m_socket; }
-
-    Ipv4Address FANETApplication::GetDestAddr() { return m_destAddr; }
 
     uint16_t FANETApplication::GetPort() { return m_port; }
 
@@ -58,19 +56,15 @@ namespace ns3
         if (!m_socket)
         {
             // Creation of the socket as well as its parameters.
+            FANETSimulationConfig* config = FANETSimulationConfig::GetInstance();
             m_socket = Socket::CreateSocket(GetNode(), UdpSocketFactory::GetTypeId());
-            InetSocketAddress local = InetSocketAddress(Ipv4Address::GetAny(), m_port);
+            InetSocketAddress local = InetSocketAddress(Ipv4Address::GetAny(), config->gdtPort);
             m_socket->Bind(local);
             m_socket->SetRecvCallback(MakeCallback(&FANETApplication::HandleRead, this));
-            
-            m_socket->SetAttribute("RcvBufSize", UintegerValue(65536));
-            m_socket->SetAttribute("SndBufSize", UintegerValue(65536));
-            m_socket->SetIpTos(0x00);
-            m_socket->SetIpRecvTos(false);
-            m_socket->SetIpTtl(64);
-            m_socket->SetIpRecvTtl(64);
-            m_socket->SetRecvPktInfo(true);
-            m_socket->SetAllowBroadcast(true);
+
+            m_socket->SetAttribute("RcvBufSize", UintegerValue(config->rcvBufferSize));
+            m_socket->SetIpTos(config->ipTos);
+            m_socket->SetAllowBroadcast(config->allowBroadcast);
 
             // Enable the RSSI manager to start automatically storing the RSSIData calculated when receiving packets
             netStatManager->m_rssiManager->SetupTrace(this);

@@ -31,6 +31,9 @@ namespace ns3
         clusterPort = config["appData"]["clusterPort"];
         pktProcDelay = config["appData"]["pktProcDelay"];
         pktSendDelay = config["appData"]["pktSendDelay"];
+        rcvBufferSize = config["appData"]["rcvBufferSize"];
+        ipTos = config["appData"]["ipTos"];
+        allowBroadcast = config["appData"]["allowBroadcast"];
 
         // Devices
         chUpdateInterval = config["fanetDevices"]["chUpdateInterval"];
