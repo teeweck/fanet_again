@@ -1,0 +1,100 @@
+#ifndef FANET_SIMULATION_CONFIG_H
+#define FANET_SIMULATION_CONFIG_H
+
+#include "ns3/core-module.h"
+#include "ns3/wifi-module.h"
+#include "ns3/FANETRoutingHelper.h"
+
+namespace ns3
+{
+    template <typename T>
+    T GetEnumFromMap(const std::unordered_map<std::string, T>& map, const std::string& key, const std::string& errorMsgPrefix) {
+        auto it = map.find(key);
+        if (it != map.end()) {
+            return it->second;
+        }
+        NS_ABORT_MSG(errorMsgPrefix << ": " << key);
+    }
+
+    class FANETSimulationConfig
+    {
+        public:
+            
+            FANETSimulationConfig() = default;
+            static FANETSimulationConfig* GetInstance();
+
+            void LoadFromJson(const std::string& path);
+
+            void PrintConfig() const;
+
+            std::unordered_map<std::string, WifiStandard> wifiStandardMap = {
+                {"WIFI_STANDARD_80211a", WIFI_STANDARD_80211a},
+                {"WIFI_STANDARD_80211b", WIFI_STANDARD_80211b},
+                {"WIFI_STANDARD_80211g", WIFI_STANDARD_80211g},
+                {"WIFI_STANDARD_80211p", WIFI_STANDARD_80211p},
+                {"WIFI_STANDARD_80211n", WIFI_STANDARD_80211n},
+                {"WIFI_STANDARD_80211ac", WIFI_STANDARD_80211ac},
+                {"WIFI_STANDARD_80211ax", WIFI_STANDARD_80211ax},
+                {"WIFI_STANDARD_80211ad", WIFI_STANDARD_80211ad},
+                {"WIFI_STANDARD_80211be", WIFI_STANDARD_80211be}
+            };
+
+            std::unordered_map<std::string, RoutingProtocol> routingProtocolMap = {
+                {"AODV", AODV},
+                {"OLSR", OLSR},
+                {"DSDV", DSDV},
+                {"DSR", DSR}
+            };
+
+            // Overall Simulation Configurations
+            uint32_t nNodes;
+            std::string nClusterNodes;
+            uint32_t nClusters;
+            uint32_t cycleDuration;
+            std::string netanimFilename;
+            double simulationDuration;
+
+            // Application Configurations
+            uint16_t gdtPort;
+            uint16_t clusterPort;
+            uint32_t pktProcDelay;
+            uint32_t pktSendDelay;
+
+            // Network Device Configurations
+            double chUpdateInterval;
+            double txPowerStart;
+            double txPowerEnd;
+
+            WifiStandard clusterWifiStandard = WIFI_STANDARD_80211b; /**< WiFi standard used for clusters. */
+            std::string clusterWifiChannelPropagationDelay; /**< Propagation delay model for cluster WiFi channels. */
+            std::string clusterPropagationLossModel; /**< Propagation loss model for clusters. */
+            std::string clusterMacType; /**< MAC type used for cluster devices. */
+
+            WifiStandard linkWifiStandard = WIFI_STANDARD_80211b; /**< WiFi standard used for links. */
+            std::string linkWifiChannelPropagationDelay; /**< Propagation delay model for link WiFi channels. */
+            std::string linkPropagationLossModel; /**< Propagation loss model for links. */
+            std::string linkMacType; /**< MAC type used for link devices. */
+
+            // Mobility Configurations
+            double centerX;
+            double centerY;
+
+            // Routing Configurations
+            std::string routingProtocol;
+
+            // Fanet Addressing Configurations
+            Ipv4Address baseNetworkAddress;
+            Ipv4Address baseLinkAddress;
+            Ipv4MaskValue baseSubnetMask;
+
+            // Network Statistics Configurations
+            double updateInterval;
+            uint8_t nTimeout;
+            uint8_t nMaxRetries;
+            uint16_t congestionThreshold;
+            uint16_t nPlrDataPkt;
+            double plrDataPktInterval;
+    };
+}
+
+#endif

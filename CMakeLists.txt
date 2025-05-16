@@ -24,6 +24,7 @@ build_lib(
     applications/fanet-byte-tracker.cc
     applications/fanet-network-statistic-info.cc
     applications/fanet-netstat-collection-manager.cc
+    fanet-simulation-config.cc
     FANETHeader.cc
     FANETSimulator.cc
   HEADER_FILES
@@ -50,6 +51,7 @@ build_lib(
     applications/fanet-byte-tracker.h
     applications/fanet-network-statistic-info.h
     applications/fanet-netstat-collection-manager.h
+    fanet-simulation-config.h
     FANETHeader.h
     FANETSimulator.h
     json.hpp

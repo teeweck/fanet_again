@@ -5,6 +5,7 @@
 #include "ns3/cluster-node-app.h"
 #include "ns3/gdt-app.h"
 #include "ns3/FANETAppHelper.h"
+#include "ns3/fanet-simulation-config.h"
 #include "ns3/json.hpp"
 
 namespace ns3 
@@ -319,6 +320,8 @@ namespace ns3
 
     void FANETSimulator::SetupSimulation(std::string jsonFilePath)
     {
+        FANETSimulationConfig::GetInstance()->LoadFromJson(jsonFilePath);
+
         std::ifstream file(jsonFilePath);
         json config;
         file >> config;

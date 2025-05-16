@@ -1,0 +1,118 @@
+#include "fanet-simulation-config.h"
+
+#include "ns3/json.hpp"
+
+namespace ns3
+{
+    using json = nlohmann::json;
+
+    FANETSimulationConfig* FANETSimulationConfig::GetInstance()
+    {
+        return SimulationSingleton<FANETSimulationConfig>::Get();
+    }
+
+    void FANETSimulationConfig::LoadFromJson(const std::string& path)
+    {
+        std::ifstream file(path);
+        json config;
+        file >> config;
+
+        // Top Level
+        nClusters = config["nClusters"];
+        nClusterNodes = config["nClusterNodes"];
+        nNodes = config["nNodes"];
+        cycleDuration = config["cycleDuration"];
+        netanimFilename = config["filename"];
+        simulationDuration = config["simulationDuration"];
+
+
+        // Application
+        gdtPort = config["appData"]["gdtPort"];
+        clusterPort = config["appData"]["clusterPort"];
+        pktProcDelay = config["appData"]["pktProcDelay"];
+        pktSendDelay = config["appData"]["pktSendDelay"];
+
+        // Devices
+        chUpdateInterval = config["fanetDevices"]["chUpdateInterval"];
+        txPowerStart = config["fanetDevices"]["txPowerStart"];
+        txPowerEnd = config["fanetDevices"]["txPowerEnd"];
+
+        clusterWifiStandard = GetEnumFromMap(wifiStandardMap, config["fanetDevices"]["clusterWifiStandard"], "Invalid WiFi standard");
+        clusterWifiChannelPropagationDelay = config["fanetDevices"]["clusterWifiChannelPropagationDelay"];
+        clusterPropagationLossModel = config["fanetDevices"]["clusterPropagationLossModel"];
+        clusterMacType = config["fanetDevices"]["clusterMacType"];
+
+        linkWifiStandard = GetEnumFromMap(wifiStandardMap, config["fanetDevices"]["linkWifiStandard"], "Invalid WiFi standard");
+        linkWifiChannelPropagationDelay = config["fanetDevices"]["linkWifiChannelPropagationDelay"];
+        linkPropagationLossModel = config["fanetDevices"]["linkPropagationLossModel"];
+        linkMacType = config["fanetDevices"]["linkMacType"];
+
+        // Mobility
+        centerX = config["mobility"]["centerX"];
+        centerY = config["mobility"]["centerY"];
+
+        // Routing
+        routingProtocol = config["router"]["routingProtocol"];
+
+        // IP Config
+        baseNetworkAddress = Ipv4Address(config["ipv4"]["baseNetworkAddress"].get<std::string>().c_str());
+        baseLinkAddress = Ipv4Address(config["ipv4"]["baseLinkAddress"].get<std::string>().c_str());
+        baseSubnetMask = Ipv4Mask(config["ipv4"]["baseSubnetMask"].get<std::string>().c_str());
+
+        // Network Statistics
+        updateInterval = config["networkStatistics"]["interval"];
+        nTimeout = config["networkStatistics"]["timeout"];
+        nMaxRetries = config["networkStatistics"]["maxRetries"];
+        congestionThreshold = config["networkStatistics"]["congestionThreshold"];
+        nPlrDataPkt = config["networkStatistics"]["plrDataPktToSend"];
+        plrDataPktInterval = config["networkStatistics"]["plrDataPktInterval"];
+    }
+
+    void FANETSimulationConfig::PrintConfig() const
+    {
+        NS_LOG_UNCOND("=== FANET Simulation Configuration ===");
+        NS_LOG_UNCOND("nNodes: " << nNodes);
+        NS_LOG_UNCOND("nClusterNodes: " << nClusterNodes);
+        NS_LOG_UNCOND("nClusters: " << nClusters);
+        NS_LOG_UNCOND("cycleDuration: " << cycleDuration);
+        NS_LOG_UNCOND("netanimFilename: " << netanimFilename);
+        NS_LOG_UNCOND("simulationDuration: " << simulationDuration);
+
+        NS_LOG_UNCOND("gdtPort: " << gdtPort);
+        NS_LOG_UNCOND("clusterPort: " << clusterPort);
+        NS_LOG_UNCOND("pktProcDelay: " << pktProcDelay);
+        NS_LOG_UNCOND("pktSendDelay: " << pktSendDelay);
+
+        NS_LOG_UNCOND("chUpdateInterval: " << chUpdateInterval);
+        NS_LOG_UNCOND("txPowerStart: " << txPowerStart);
+        NS_LOG_UNCOND("txPowerEnd: " << txPowerEnd);
+
+        NS_LOG_UNCOND("clusterWifiStandard: " << clusterWifiStandard);
+        NS_LOG_UNCOND("clusterWifiChannelPropagationDelay: " << clusterWifiChannelPropagationDelay);
+        NS_LOG_UNCOND("clusterPropagationLossModel: " << clusterPropagationLossModel);
+        NS_LOG_UNCOND("clusterMacType: " << clusterMacType);
+
+        NS_LOG_UNCOND("linkWifiStandard: " << linkWifiStandard);
+        NS_LOG_UNCOND("linkWifiChannelPropagationDelay: " << linkWifiChannelPropagationDelay);
+        NS_LOG_UNCOND("linkPropagationLossModel: " << linkPropagationLossModel);
+        NS_LOG_UNCOND("linkMacType: " << linkMacType);
+
+        NS_LOG_UNCOND("centerX: " << centerX);
+        NS_LOG_UNCOND("centerY: " << centerY);
+
+        NS_LOG_UNCOND("routingProtocol: " << routingProtocol);
+
+        NS_LOG_UNCOND("baseNetworkAddress: " << baseNetworkAddress);
+        NS_LOG_UNCOND("baseLinkAddress: " << baseLinkAddress);
+        //NS_LOG_UNCOND("baseSubnetMask: " << baseSubnetMask);
+
+        NS_LOG_UNCOND("updateInterval: " << updateInterval);
+        NS_LOG_UNCOND("nTimeout: " << static_cast<uint32_t>(nTimeout)); // cast to print as number
+        NS_LOG_UNCOND("nMaxRetries: " << static_cast<uint32_t>(nMaxRetries));
+        NS_LOG_UNCOND("congestionThreshold: " << congestionThreshold);
+        NS_LOG_UNCOND("nPlrDataPkt: " << nPlrDataPkt);
+        NS_LOG_UNCOND("plrDataPktInterval: " << plrDataPktInterval);
+
+        NS_LOG_UNCOND("======================================");
+    }
+}
