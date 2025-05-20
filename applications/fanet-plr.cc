@@ -45,7 +45,6 @@ namespace ns3
         m_packetsSentPLR.assign(nNodes, 0);
         m_seqNumRcv.resize(nNodes);
 
-        m_retryCount.assign(nNodes, 0);
         m_timeout = timeout;
         m_maxRetries = maxRetries;
         m_fanet = fanet;
@@ -81,7 +80,8 @@ namespace ns3
             m_seqNumRcv[nodeId].insert(seqNum);
         } 
         // handling for incorrect sequence of plr packets e.g. receive seq 2->3->4->1
-        //if this occured, it means that the other node has scheduled a new PLR test
+        //if this occured, check for the possibility of an out of orther sequence in the test
+        // if the sequence number has already been received it indicates a new test has been initiated
         else 
         {
             if (m_seqNumRcv[nodeId].count(seqNum) == 0)
@@ -119,21 +119,10 @@ namespace ns3
         Ipv4Address senderIp;
         if (header->GetIsBroadcast())
         {
-            // if (!header->GetIsBroadcastForwarding())
-            //     senderIp = InetSocketAddress::ConvertFrom(from).GetIpv4();
-            // else senderIp = header->GetBroadCastFrom();
             senderIp = header->GetBroadCastFrom();
         }
         else
             senderIp = InetSocketAddress::ConvertFrom(from).GetIpv4();
-
-        double plr = CalculatePLR(header->GetNodeId());
-        app->netStatManager->m_networkStatisticInfo->StoreRxPLR(header->GetNodeId(), plr, Simulator::Now().GetSeconds());
-        m_plrTracker.AddPLR(plr);
-        m_seqNumRcv[header->GetNodeId()].clear();
-        m_expectedSeqPLR[header->GetNodeId()] = 0;
-        m_lostPacketsPLR[header->GetNodeId()] = 0;
-        m_receivedPacketsPLR[header->GetNodeId()] = 0;
         
         NS_LOG_INFO("At time " << Simulator::Now().GetSeconds() 
             << "s, Node " << app->GetNode()->GetId() 
@@ -141,7 +130,21 @@ namespace ns3
             << " request from Node " << header->GetNodeId());
         
         if (header->GetService() == PLR_UPDATE)
+        {
+            double plr = CalculatePLR(header->GetNodeId());
+
+            // Store the PLR data into its on RxPLR
+            app->netStatManager->m_networkStatisticInfo->StoreRxPLR(header->GetNodeId(), plr, Simulator::Now().GetSeconds());
+            m_plrTracker.AddPLR(plr);
+
+            // Clear the vectors to prepare for the next test
+            m_seqNumRcv[header->GetNodeId()].clear();
+            m_expectedSeqPLR[header->GetNodeId()] = 0;
+            m_lostPacketsPLR[header->GetNodeId()] = 0;
+            m_receivedPacketsPLR[header->GetNodeId()] = 0;
+
             Simulator::ScheduleNow(&PLRManager::SendResponse, this, app, header->GetNodeId(), senderIp, RequestType::NETSTAT_UPDATE);
+        }
         else
             Simulator::ScheduleNow(&PLRManager::SendResponse, this, app, header->GetNodeId(), senderIp, RequestType::NETSTAT_QUERY);
 
@@ -155,10 +158,11 @@ namespace ns3
             double plr;
             packet->CopyData(reinterpret_cast<uint8_t*>(&plr), sizeof(plr));
 
+            // Reset vectors for next test
             m_packetsSentPLR[header->GetNodeId()] = 0;
             m_sequenceNumberPLR[header->GetNodeId()] = 0;
             
-
+            // Store the txPLR into its own storage
             app->netStatManager->m_networkStatisticInfo->StoreTxPLR(header->GetNodeId(), plr, Simulator::Now().GetSeconds());
         }
         else 
@@ -169,6 +173,7 @@ namespace ns3
             packet->CopyData(reinterpret_cast<uint8_t*>(&plrString[0]), packetSize);
 
             json parsed;
+            // Handle compression
             if (FANETSimulationConfig::GetInstance()->baseConfig.enableCompression)
             {
                 std::string decompressedPlrString = FANETCommunication::DecompressString(plrString);
@@ -177,6 +182,7 @@ namespace ns3
             else
                 parsed = json::parse(plrString);
 
+            // Store the received collated PLR data
             std::map<uint32_t, PLRData> nodePLR;
             for (const auto& [nodeIdStr, plrData] : parsed.items())
             {
@@ -184,6 +190,8 @@ namespace ns3
                 nodePLR[nodeId] = PLRData{.plr = plrData["plr"], .lastUpdated = plrData["lastUpdated"]};
             }
             app->netStatManager->m_networkStatisticInfo->StoreNetworkTxPLR(header->GetNodeId(), nodePLR);
+
+            // Store own PLR data
             app->netStatManager->m_networkStatisticInfo->StoreNetworkTxPLR(app->GetNode()->GetId(), app->netStatManager->m_networkStatisticInfo->GetOwnTxPLR());
         }
 
@@ -192,6 +200,7 @@ namespace ns3
                     << (header->GetService() == PLR_UPDATE ? "update" : "query")
                     << " response from Node " << header->GetNodeId());
 
+        // Cancel timeout request now that the response packet has been received
         auto &requests = m_timeoutEvent[header->GetNodeId()];
         RequestType type = header->GetService() == ServiceType::PLR_UPDATE ? RequestType::NETSTAT_UPDATE : RequestType::NETSTAT_QUERY;
         auto it = std::find_if(requests.begin(), requests.end(), [type](const RequestEvent &event) { return event.type == type; });
