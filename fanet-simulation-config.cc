@@ -18,13 +18,13 @@ namespace ns3
         file >> config;
 
         // Top Level
-        nClusters = config["nClusters"];
-        nClusterNodes = config["nClusterNodes"];
-        nNodes = config["nNodes"];
-        cycleDuration = config["cycleDuration"];
-        netanimFilename = config["filename"];
-        simulationDuration = config["simulationDuration"];
-
+        baseConfig.nClusters = config["nClusters"];
+        baseConfig.nClusterNodesStr = config["nClusterNodes"];
+        baseConfig.cycleDuration = config["cycleDuration"];
+        baseConfig.netanimFilename = config["filename"];
+        baseConfig.simulationDuration = config["simulationDuration"];
+        baseConfig.ParseClusterNodesStr();
+        baseConfig.CalculateNNodes();
 
         // Application
         gdtPort = config["appData"]["gdtPort"];
@@ -50,7 +50,7 @@ namespace ns3
         linkPropagationLossModel = config["fanetDevices"]["linkPropagationLossModel"];
         linkMacType = config["fanetDevices"]["linkMacType"];
 
-        // Mobility
+        // Mobility 
         centerX = config["mobility"]["centerX"];
         centerY = config["mobility"]["centerY"];
 
@@ -74,12 +74,12 @@ namespace ns3
     void FANETSimulationConfig::PrintConfig() const
     {
         NS_LOG_UNCOND("=== FANET Simulation Configuration ===");
-        NS_LOG_UNCOND("nNodes: " << nNodes);
-        NS_LOG_UNCOND("nClusterNodes: " << nClusterNodes);
-        NS_LOG_UNCOND("nClusters: " << nClusters);
-        NS_LOG_UNCOND("cycleDuration: " << cycleDuration);
-        NS_LOG_UNCOND("netanimFilename: " << netanimFilename);
-        NS_LOG_UNCOND("simulationDuration: " << simulationDuration);
+        NS_LOG_UNCOND("nNodes: " << baseConfig.nNodes);
+        NS_LOG_UNCOND("nClusterNodes: " << baseConfig.nClusterNodesStr);
+        NS_LOG_UNCOND("nClusters: " << baseConfig.nClusters);
+        NS_LOG_UNCOND("cycleDuration: " << baseConfig.cycleDuration);
+        NS_LOG_UNCOND("netanimFilename: " << baseConfig.netanimFilename);
+        NS_LOG_UNCOND("simulationDuration: " << baseConfig.simulationDuration);
 
         NS_LOG_UNCOND("gdtPort: " << gdtPort);
         NS_LOG_UNCOND("clusterPort: " << clusterPort);

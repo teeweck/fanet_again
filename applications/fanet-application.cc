@@ -57,6 +57,7 @@ namespace ns3
         {
             // Creation of the socket as well as its parameters.
             FANETSimulationConfig* config = FANETSimulationConfig::GetInstance();
+            
             m_socket = Socket::CreateSocket(GetNode(), UdpSocketFactory::GetTypeId());
             InetSocketAddress local = InetSocketAddress(Ipv4Address::GetAny(), config->gdtPort);
             m_socket->Bind(local);

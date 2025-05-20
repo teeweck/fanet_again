@@ -16,6 +16,37 @@ namespace ns3
         NS_ABORT_MSG(errorMsgPrefix << ": " << key);
     }
 
+
+    typedef struct _baseConfig {
+        uint32_t nNodes;
+        std::string nClusterNodesStr;
+        std::vector<uint32_t> nClusterNodes;
+        uint32_t nClusters;
+        uint32_t cycleDuration;
+        std::string netanimFilename;
+        double simulationDuration;
+
+        // Member function to parse the cluster nodes string
+        void ParseClusterNodesStr() {
+            std::stringstream ss(nClusterNodesStr);
+            uint32_t value;
+            nClusterNodes.clear();  // Ensure it's empty before filling
+            while (ss >> value) {
+                nClusterNodes.push_back(value);
+            }
+        }
+
+        void CalculateNNodes() {
+            if (nClusterNodes.empty()) return;
+
+            nNodes = 1;
+            for (size_t i = 0; i < nClusterNodes.size(); i++)
+            {
+                nNodes += nClusterNodes[i];
+            }
+        }
+    } BaseConfig;
+
     class FANETSimulationConfig
     {
         public:
@@ -47,12 +78,7 @@ namespace ns3
             };
 
             // Overall Simulation Configurations
-            uint32_t nNodes;
-            std::string nClusterNodes;
-            uint32_t nClusters;
-            uint32_t cycleDuration;
-            std::string netanimFilename;
-            double simulationDuration;
+            BaseConfig baseConfig;
 
             // Application Configurations
             uint16_t gdtPort;
@@ -99,6 +125,9 @@ namespace ns3
             uint16_t congestionThreshold;
             uint16_t nPlrDataPkt;
             double plrDataPktInterval;
+
+        private:
+            
     };
 }
 

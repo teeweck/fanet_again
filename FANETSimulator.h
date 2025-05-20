@@ -11,23 +11,6 @@ namespace ns3
         private:
 
             // Variables to store basic information of the network
-
-            /// @brief Number of clusters in the FANET.
-            uint32_t nClusters;
-
-            /// @brief Number of cluster nodes in each cluster.
-            std::vector<uint32_t> nClusterNodes;
-
-            std::string nClusterNodesString;
-
-            /// @brief File name for NetAnim to run on.
-            std::string fileName;
-
-            /// @brief Duration of each cycle in TDMA
-            uint32_t cycleDuration;
-
-            double simDuration;
-
             std::unordered_map<std::string, WifiStandard> wifiStandardMap = {
                 {"WIFI_STANDARD_80211a", WIFI_STANDARD_80211a},
                 {"WIFI_STANDARD_80211b", WIFI_STANDARD_80211b},
@@ -46,6 +29,8 @@ namespace ns3
                 {"DSDV", DSDV},
                 {"DSR", DSR}
             };
+
+            FANETSimulationConfig* configInstance;
 
             // Methods
             
@@ -103,8 +88,6 @@ namespace ns3
             FANETAnimationHelper *anim;
 
             Ptr<FANETAppHelper> appHelper;
-
-            void ParseClusterNodesString();
 
             void Setup();
 

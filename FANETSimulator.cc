@@ -20,32 +20,32 @@ namespace ns3
         static TypeId tid = 
             TypeId("ns3::FANETSimulator")
                 .SetParent<ns3::Object>()
-                .AddConstructor<FANETSimulator>()
-                .AddAttribute(  "nClusters",
-                                "The number of clusters in the FANET Network",
-                                UintegerValue(3),
-                                MakeUintegerAccessor(&FANETSimulator::nClusters),
-                                MakeUintegerChecker<uint32_t>())
-                .AddAttribute(  "nClusterNodes",
-                                "Space-separated list of number of nodes in each cluster: 'x1 y1 z1 x2 y2 z2 ...'",
-                                StringValue("3 3 3"),
-                                MakeStringAccessor(&FANETSimulator::nClusterNodesString),
-                                MakeStringChecker())
-                .AddAttribute(  "cycleDuration",
-                                "Period of each cycle",
-                                UintegerValue(200),
-                                MakeUintegerAccessor(&FANETSimulator::cycleDuration),
-                                MakeUintegerChecker<uint32_t>())
-                .AddAttribute(  "filename",
-                                "Output .xml file name for NetAnim",
-                                StringValue("animation.xml"),
-                                MakeStringAccessor(&FANETSimulator::fileName),
-                                MakeStringChecker())
-                .AddAttribute(  "simulationDuration",
-                                "Duration of simulation",
-                                DoubleValue(0.0),
-                                MakeDoubleAccessor(&FANETSimulator::simDuration),
-                                MakeDoubleChecker<double>());
+                .AddConstructor<FANETSimulator>();
+                // .AddAttribute(  "nClusters",
+                //                 "The number of clusters in the FANET Network",
+                //                 UintegerValue(3),
+                //                 MakeUintegerAccessor(&FANETSimulator::nClusters),
+                //                 MakeUintegerChecker<uint32_t>())
+                // .AddAttribute(  "nClusterNodes",
+                //                 "Space-separated list of number of nodes in each cluster: 'x1 y1 z1 x2 y2 z2 ...'",
+                //                 StringValue("3 3 3"),
+                //                 MakeStringAccessor(&FANETSimulator::nClusterNodesString),
+                //                 MakeStringChecker())
+                // .AddAttribute(  "cycleDuration",
+                //                 "Period of each cycle",
+                //                 UintegerValue(200),
+                //                 MakeUintegerAccessor(&FANETSimulator::cycleDuration),
+                //                 MakeUintegerChecker<uint32_t>())
+                // .AddAttribute(  "filename",
+                //                 "Output .xml file name for NetAnim",
+                //                 StringValue("animation.xml"),
+                //                 MakeStringAccessor(&FANETSimulator::fileName),
+                //                 MakeStringChecker())
+                // .AddAttribute(  "simulationDuration",
+                //                 "Duration of simulation",
+                //                 DoubleValue(0.0),
+                //                 MakeDoubleAccessor(&FANETSimulator::simDuration),
+                //                 MakeDoubleChecker<double>());
 
         return tid;
     }
@@ -62,7 +62,7 @@ namespace ns3
 
     void FANETSimulator::Setup()
     {
-        this->fanet = CreateObject<FANETTopologyHelper>(nClusters, nClusterNodes);
+        this->fanet = CreateObject<FANETTopologyHelper>(configInstance->baseConfig.nClusters, configInstance->baseConfig.nClusterNodes);
         this->fanetDevices = CreateObject<FANETDeviceHelper>();
         this->router = CreateObject<FANETRoutingHelper>();
         this->ipv4 = CreateObject<FANETAddressHelper>();
@@ -70,65 +70,11 @@ namespace ns3
         this->mobility = CreateObject<FANETMobilityHelper>();
     }
 
-    void FANETSimulator::GetNClusters()
-    {
-        std::cout << "Number of clusters to simulate: ";
-        std::string input;
-        std::getline(std::cin, input);  // Read input as a string
-
-        this->nClusters = std::stoul(input);  // Convert string to uint32_t
-    }
-
-    void FANETSimulator::GetNClusterNodes()
-    {
-        std::string input;
-        uint32_t temp;
-
-        for (uint32_t i = 0; i < this->nClusters; i++)
-        {
-            std::cout << "Number of cluster nodes in Cluster " << i << ": ";
-            std::getline(std::cin, input);
-
-            temp = std::stoul(input);
-            this->nClusterNodes.push_back(temp);
-        }
-    }
-
-    void FANETSimulator::SetConstNClusterNodes(uint32_t nClusters, uint32_t nClusterNodes)
-    {
-        for (uint32_t i = 0; i < nClusters; i++)
-            this->nClusterNodes.push_back(nClusterNodes);
-    }
-
-    void FANETSimulator::GetCycleDuration()
-    {
-        std::string input;
-        uint32_t temp;
-
-        std::cout << "Duration of each cycle for TDMA (ms) " << ": ";
-        std::getline(std::cin, input);
-
-        temp = std::stoul(input);
-        this->cycleDuration = temp;
-    }
-
-    void FANETSimulator::GetSimulationDuration()
-    {
-        std::string input;
-        double duration;
-
-        std::cout << "Duration of simulation (s) : ";
-        std::getline(std::cin, input);
-
-        duration = std::stod(input);
-        this->simDuration = duration;
-    }
-
     void FANETSimulator::CreateNetwork()
     {
         
         //this->mobility = new FANETMobilityHelper();
-        this->fanet->CreateFANET(this->nClusters, this->nClusterNodes);
+        this->fanet->CreateFANET(configInstance->baseConfig.nClusters, configInstance->baseConfig.nClusterNodes);
     }
 
     void FANETSimulator::SetMobility()
@@ -141,7 +87,7 @@ namespace ns3
         this->fanetDevices->SetupGDTWifi(this->fanet->GDTNode);
         this->fanetDevices->SetupClustersWifi(this->fanet->clusters);
         this->fanetDevices->SetUpLinksWifi(this->fanet);
-        this->fanetDevices->AssignTdmaSlots(this->fanet->allNodes, MilliSeconds(this->cycleDuration));
+        this->fanetDevices->AssignTdmaSlots(this->fanet->allNodes, MilliSeconds(configInstance->baseConfig.cycleDuration));
 
         FANETDeviceHelper::MapMacToNodeId(this->fanet->allNodes);
     }
@@ -161,22 +107,14 @@ namespace ns3
 
     void FANETSimulator::SetUpNetAnim()
     {
-        this->anim = new FANETAnimationHelper(this->fileName);
+        this->anim = new FANETAnimationHelper(configInstance->baseConfig.netanimFilename);
         anim->SetMaxPktsPerTraceFile(500000000);
-    }
-
-    void FANETSimulator::ParseClusterNodesString()
-    {
-        std::stringstream ss(nClusterNodesString);
-        uint32_t value;
-        while (ss >> value) nClusterNodes.push_back(value);
-
     }
 
     void FANETSimulator::InstallApplications()
     {
         this->appHelper->Setup(this->fanet, this->ipv4);
-        this->appHelper->InstallBasicFanetApp(simDuration);
+        this->appHelper->InstallBasicFanetApp(configInstance->baseConfig.simulationDuration);
     }
 
 
@@ -293,8 +231,9 @@ namespace ns3
 
         Ptr<GDTApp> app = DynamicCast<GDTApp>(fanet->GDTNode.Get(0)->GetApplication(0));
         Simulator::Schedule(Seconds(38), &GDTApp::PrintCHTable, app);
+        Simulator::Schedule(Seconds(39.5), &NetworkStatisticInfo::PrintNetworkStatistics, app->netStatManager->m_networkStatisticInfo);
 
-        Simulator::Stop(Seconds(simDuration));
+        Simulator::Stop(Seconds(configInstance->baseConfig.simulationDuration));
         Simulator::Run();
         Simulator::Destroy();
 
@@ -306,11 +245,11 @@ namespace ns3
         LatencyManager::m_rttTracker.PrintStats();
         RSSIManager::m_rssiTracker.PrintStats();
         CongestionManager::m_congestionStatusTracker.PrintStats();
-        PLRManager::m_plrTracker.AppendStatisticsToCSV(nClusters, nClusterNodesString, "plr.csv");
-        LatencyManager::m_rttTracker.AppendStatisticsToCSV(nClusters, nClusterNodesString, "rtt.csv");
-        RSSIManager::m_rssiTracker.AppendStatisticsToCSV(nClusters, nClusterNodesString, "rssi.csv");
-        CongestionManager::m_congestionStatusTracker.AppendStatisticsToCSV(nClusters, nClusterNodesString, "congestion.csv");
-        FANETCommunication::byteTracker.AppendStatisticToCSV(nClusters, nClusterNodesString, "bytes.csv", "KB");
+        PLRManager::m_plrTracker.AppendStatisticsToCSV(configInstance->baseConfig.nClusters, configInstance->baseConfig.nClusterNodesStr, "plr.csv");
+        LatencyManager::m_rttTracker.AppendStatisticsToCSV(configInstance->baseConfig.nClusters, configInstance->baseConfig.nClusterNodesStr, "rtt.csv");
+        RSSIManager::m_rssiTracker.AppendStatisticsToCSV(configInstance->baseConfig.nClusters, configInstance->baseConfig.nClusterNodesStr, "rssi.csv");
+        CongestionManager::m_congestionStatusTracker.AppendStatisticsToCSV(configInstance->baseConfig.nClusters, configInstance->baseConfig.nClusterNodesStr, "congestion.csv");
+        FANETCommunication::byteTracker.AppendStatisticToCSV(configInstance->baseConfig.nClusters, configInstance->baseConfig.nClusterNodesStr, "bytes.csv", "KB");
         
 
 
@@ -320,19 +259,15 @@ namespace ns3
 
     void FANETSimulator::SetupSimulation(std::string jsonFilePath)
     {
-        FANETSimulationConfig::GetInstance()->LoadFromJson(jsonFilePath);
+        configInstance = FANETSimulationConfig::GetInstance();
+        configInstance->LoadFromJson(jsonFilePath);
+        configInstance->PrintConfig();
 
         std::ifstream file(jsonFilePath);
         json config;
         file >> config;
 
         Setup();
-        SetAttribute("nClusters", UintegerValue(config["nClusters"]));
-        SetAttribute("nClusterNodes", StringValue(config["nClusterNodes"].get<std::string>()));
-        ParseClusterNodesString();
-        SetAttribute("cycleDuration", UintegerValue(config["cycleDuration"]));
-        SetAttribute("filename", StringValue(config["filename"].get<std::string>()));
-        SetAttribute("simulationDuration", DoubleValue(config["simulationDuration"]));
  
         fanetDevices->SetAttribute("chUpdateInterval", DoubleValue(config["fanetDevices"]["chUpdateInterval"]));
         fanetDevices->SetAttribute("clusterWifiStandard", EnumValue(wifiStandardMap[config["fanetDevices"]["clusterWifiStandard"].get<std::string>()]));
