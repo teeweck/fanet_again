@@ -37,8 +37,6 @@ namespace ns3
             if (GetNode()->GetId() == clusterNodes.Get(i)->GetId()) continue;
             m_addressBook.push_back(ContactableNodesInfo{ .nodeId = clusterNodes.Get(i)->GetId(), .addr = clusterInterfaces.GetAddress(i) });
         }
-
-        chPromoManager.Setup(gdtIp);
     }
 
     void ClusterNodeApp::StartApplication()
