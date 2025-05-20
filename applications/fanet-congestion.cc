@@ -58,10 +58,6 @@ namespace ns3
         Ipv4Address senderIp;
         if (header->GetIsBroadcast())
         {
-            // if (!header->GetIsBroadcastForwarding())
-            //     senderIp = InetSocketAddress::ConvertFrom(from).GetIpv4();
-            // else senderIp = header->GetBroadCastFrom();
-
             senderIp = header->GetBroadCastFrom();
         }
         else
@@ -71,6 +67,7 @@ namespace ns3
             << "s, Node " << app->GetNode()->GetId() 
             << " received congestion request from Node " << header->GetNodeId());
 
+        // Send the response packet
         Simulator::ScheduleNow(&CongestionManager::SendResponse, this, app, header->GetNodeId(), senderIp);
 
         FANETCommunication::HandleNetworkBroadcast(app, header, packet);
@@ -81,14 +78,18 @@ namespace ns3
         CongestionData data;
         packet->CopyData((uint8_t*) &data, sizeof(CongestionData));
    
+        // Store the received congestion status and add it to the tracker
         app->netStatManager->m_networkStatisticInfo->StoreNetworkCongestionStatus(header->GetNodeId(), data);
         m_congestionStatusTracker.RecordStatus(data.isCongested);
         
+        // Store own congestion status as well
         app->netStatManager->m_networkStatisticInfo->StoreNetworkCongestionStatus(app->GetNode()->GetId(), CongestionData{.isCongested = isCongested(app->packetProcessor), .lastUpdated = Simulator::Now().GetSeconds()});
 
+        // Check if timeout event for the dest node request is still running if it is cancel it
         if (m_timeoutEvent[header->GetNodeId()].IsRunning())
         {
             Simulator::Cancel(m_timeoutEvent[header->GetNodeId()]);
+            // reset the retry count for that dest node for future requests
             m_retryCount[header->GetNodeId()] = 0;
         }
 
@@ -105,6 +106,7 @@ namespace ns3
         Ptr<Packet> packet = Create<Packet>();
         packet->AddHeader(header);
 
+        // To handle when the GDT wants to query its cluster heads
         if (nodeId == 0 && destAddress == Ipv4Address("0.0.0.0"))
         {
             Ptr<GDTApp> gdtApp = DynamicCast<GDTApp>(app);
@@ -119,8 +121,10 @@ namespace ns3
             return;
         }
 
+        // Send the query
         int sentBytes = FANETCommunication::SendPacket(app, packet, destAddress);
 
+        // Handle the Scheduling of timeouts for the different cases
         if (destAddress.IsBroadcast())
         {
             for (uint32_t i = 0; i < m_fanet->allNodes.GetN(); i++)
@@ -132,16 +136,13 @@ namespace ns3
         else if (FANETAddressHelper::IsClusterBroadcast(destAddress))
         {
             Ptr<ClusterNodeApp> clusterNodeApp = DynamicCast<ClusterNodeApp>(app);
-            // if (clusterNodeApp->chPromoManager.GetCHStatus() && type == RequestType::)
-            //     FANETCommunication::SendPacket(app, packet, clusterNodeApp->GetGdtIp());
-                
             if (clusterNodeApp)
             {
                 NodeContainer cluster = m_fanet->clusters[clusterNodeApp->GetClusterIndex()];
                 for (uint32_t i = 0; i < cluster.GetN(); i++)
                 {
+                    // Skip itself
                     if (app->GetNode()->GetId() == cluster.Get(i)->GetId()) continue;
-
                     m_timeoutEvent[cluster.Get(i)->GetId()] = Simulator::Schedule(Seconds(m_timeout), &CongestionManager::HandleTimeout, this, app, cluster.Get(i)->GetId());
                 }
             }
@@ -166,15 +167,15 @@ namespace ns3
         
         FANETHeader header = app->CreateHeader(RESPONSE, CONGESTION_QUERY, destAddress);
 
+        // Get the congestion status and store own congestion status
         bool results = isCongested(app->packetProcessor);
         double time = Simulator::Now().GetSeconds();
         app->netStatManager->m_networkStatisticInfo->StoreCongestionStatus(results, time);
         
+        // Sending the Congestion Status
         CongestionData data = app->netStatManager->m_networkStatisticInfo->GetCongestionSatus();
-
         Ptr<Packet> packet = Create<Packet>((uint8_t*) &data, sizeof(CongestionData));
         packet->AddHeader(header);
-        
         int sentBytes = FANETCommunication::SendPacket(app, packet, destAddress);
 
         if (sentBytes > 0)

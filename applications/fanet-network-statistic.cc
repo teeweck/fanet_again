@@ -4,6 +4,7 @@
 #include "ns3/wifi-net-device.h"
 #include "ns3/cluster-node-app.h"
 #include "ns3/gdt-app.h"
+#include "ns3/fanet-simulation-config.h"
 
 namespace ns3 
 {
@@ -99,15 +100,21 @@ namespace ns3
         node->AggregateObject(m_latencyManager);
         node->AggregateObject(m_networkStatisticInfo);
         node->AggregateObject(m_netstatCollectionManager);
+
+        FANETSimulationConfig* config = FANETSimulationConfig::GetInstance();
         
         m_plrManager->Setup(m_nNodes, fanet, m_timeout, m_maxRetries);
         m_latencyManager->Setup(m_nNodes, fanet, m_timeout, m_maxRetries);
         m_rssiManager->Setup(m_txPower, m_nNodes, fanet, m_timeout, m_maxRetries);
         m_netstatCollectionManager->Setup(m_timeout, m_maxRetries, 5);
+
+
         Ptr<WifiNetDevice> netDevice = DynamicCast<WifiNetDevice>(node->GetDevice(0));
         Ptr<TdmaWifiMac> mac;
         if (netDevice) mac = DynamicCast<TdmaWifiMac>(netDevice->GetMac());
-        m_congestionManager->Setup(m_nNodes, fanet, mac, m_congestionThreshold, m_timeout, m_maxRetries);
+        CongestionManagerConfig congestConfig = config->congestionManagerConfig;
+        m_congestionManager->Setup(config->baseConfig.nNodes, fanet, mac, congestConfig.congestionThreshold, congestConfig.timeout, congestConfig.maxRetryCount);
+        
         m_app = DynamicCast<FANETApplication>(node->GetApplication(0));
     }
 

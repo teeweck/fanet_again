@@ -69,6 +69,10 @@ namespace ns3
         congestionThreshold = config["networkStatistics"]["congestionThreshold"];
         nPlrDataPkt = config["networkStatistics"]["plrDataPktToSend"];
         plrDataPktInterval = config["networkStatistics"]["plrDataPktInterval"];
+
+        congestionManagerConfig.congestionThreshold = config["networkStatistics"]["congestionManager"]["congestionThreshold"];
+        congestionManagerConfig.maxRetryCount = config["networkStatistics"]["congestionManager"]["maxRetryCount"];
+        congestionManagerConfig.timeout = config["networkStatistics"]["congestionManager"]["timeout"];
     }
 
     void FANETSimulationConfig::PrintConfig() const
@@ -112,7 +116,6 @@ namespace ns3
         NS_LOG_UNCOND("updateInterval: " << updateInterval);
         NS_LOG_UNCOND("nTimeout: " << static_cast<uint32_t>(nTimeout)); // cast to print as number
         NS_LOG_UNCOND("nMaxRetries: " << static_cast<uint32_t>(nMaxRetries));
-        NS_LOG_UNCOND("congestionThreshold: " << congestionThreshold);
         NS_LOG_UNCOND("nPlrDataPkt: " << nPlrDataPkt);
         NS_LOG_UNCOND("plrDataPktInterval: " << plrDataPktInterval);
 

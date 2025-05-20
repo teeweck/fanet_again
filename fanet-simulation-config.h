@@ -59,6 +59,13 @@ namespace ns3
         bool allowBroadcast;
     } AppConfig;
 
+
+    typedef struct _congestionManagerConfig {
+        uint32_t congestionThreshold;
+        uint32_t maxRetryCount;
+        double timeout;
+    } CongestionManagerConfig;
+
     class FANETSimulationConfig
     {
         public:
@@ -125,6 +132,7 @@ namespace ns3
             Ipv4MaskValue baseSubnetMask;
 
             // Network Statistics Configurations
+            CongestionManagerConfig congestionManagerConfig;
             double updateInterval;
             uint8_t nTimeout;
             uint8_t nMaxRetries;
