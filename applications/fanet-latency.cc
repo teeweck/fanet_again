@@ -5,6 +5,7 @@
 #include "ns3/inet-socket-address.h"
 #include "ns3/FANETAddressHelper.h"
 #include "ns3/fanet-network-statistic.h"
+#include "ns3/fanet-simulation-config.h"
 
 
 namespace ns3
@@ -117,7 +118,7 @@ namespace ns3
             packet->CopyData(reinterpret_cast<uint8_t*>(&latencyString[0]), packetSize);
 
             json parsed;
-            if (FANETCommunication::doCompressString)
+            if (FANETSimulationConfig::GetInstance()->baseConfig.enableCompression)
             {
                 std::string decompressedLatencyString = FANETCommunication::DecompressString(latencyString);
                 parsed = json::parse(decompressedLatencyString);
@@ -298,7 +299,7 @@ namespace ns3
         {
             header = app->CreateHeader(RESPONSE, LATENCY_QUERY, destAddress);
             std::string latencyJsonStr = app->netStatManager->m_networkStatisticInfo->GetLatencyJsonStr();
-            if (FANETCommunication::doCompressString)
+            if (FANETSimulationConfig::GetInstance()->baseConfig.enableCompression)
             {
                 std::string compressedLatencyJsonStr = FANETCommunication::CompressString(latencyJsonStr);
                 packet = Create<Packet>(reinterpret_cast<const uint8_t*>(compressedLatencyJsonStr.data()),  compressedLatencyJsonStr.size());

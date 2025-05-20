@@ -4,6 +4,7 @@
 #include "ns3/gdt-app.h"
 #include "ns3/cluster-node-app.h"
 #include "ns3/FANETAddressHelper.h"
+#include "ns3/fanet-simulation-config.h"
 
 namespace ns3
 {
@@ -83,7 +84,7 @@ namespace ns3
         packet->CopyData(reinterpret_cast<uint8_t*>(&netstatStr[0]), packetSize); 
 
         json parsed;
-        if (FANETCommunication::doCompressString)
+        if (FANETSimulationConfig::GetInstance()->baseConfig.enableCompression)
         {
             std::string decompressedNetstat = FANETCommunication::DecompressString(netstatStr);
             parsed = json::parse(decompressedNetstat);
@@ -153,7 +154,7 @@ namespace ns3
             std::string netstat = app->netStatManager->m_networkStatisticInfo->GetNetworkStatisticJsonStr();
             Ptr<Packet> packet;
 
-            if (FANETCommunication::doCompressString)
+            if (FANETSimulationConfig::GetInstance()->baseConfig.enableCompression)
             {
                 std::string compressedNetstat = FANETCommunication::CompressString(netstat);
                 packet = Create<Packet>(reinterpret_cast<const uint8_t*>(compressedNetstat.data()), compressedNetstat.size());

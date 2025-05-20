@@ -7,6 +7,7 @@
 #include "ns3/cluster-node-app.h"
 #include "ns3/FANETAddressHelper.h"
 #include "ns3/fanet-network-statistic.h"
+#include "ns3/fanet-simulation-config.h"
 
 
 namespace ns3
@@ -168,7 +169,7 @@ namespace ns3
             packet->CopyData(reinterpret_cast<uint8_t*>(&plrString[0]), packetSize);
 
             json parsed;
-            if (FANETCommunication::doCompressString)
+            if (FANETSimulationConfig::GetInstance()->baseConfig.enableCompression)
             {
                 std::string decompressedPlrString = FANETCommunication::DecompressString(plrString);
                 parsed = json::parse(decompressedPlrString);
@@ -441,7 +442,7 @@ namespace ns3
         {
             header = app->CreateHeader(PacketType::RESPONSE, ServiceType::PLR_QUERY, destAddress);
             std::string plrJsonStr = app->netStatManager->m_networkStatisticInfo->GetTxPLRJsonStr();
-            if (FANETCommunication::doCompressString)
+            if (FANETSimulationConfig::GetInstance()->baseConfig.enableCompression)
             {
                 std::string compressedPlrJsonStr = FANETCommunication::CompressString(plrJsonStr);
                 packet = Create<Packet>(reinterpret_cast<const uint8_t*>(compressedPlrJsonStr.data()), compressedPlrJsonStr.size());

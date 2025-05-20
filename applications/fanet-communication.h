@@ -9,10 +9,10 @@
 
 namespace ns3 
 {
+    /// @brief Class that provide the utility for sending and receiving packets
     class FANETCommunication
     {
         public:
-            static bool doCompressString;
             static FANETByteTracker byteTracker;
             static PLRTracker plrTracker;
             static int SendPacket(Ptr<FANETApplication> app, Ptr<Packet> packet, Ipv4Address destAddr);

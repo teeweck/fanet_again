@@ -11,8 +11,6 @@ namespace ns3
 {
     NS_LOG_COMPONENT_DEFINE("FANETCommunication");
 
-    bool FANETCommunication::doCompressString = true;
-
     int FANETCommunication::SendPacket(Ptr<FANETApplication> app, Ptr<Packet> packet, Ipv4Address destAddr)
     {
         if (!app->GetSocket())
@@ -25,33 +23,6 @@ namespace ns3
         packet->PeekHeader(header);
         ServiceType service = header.GetService();
         PacketType type = header.GetType();
-
-        // if (doCompressString)
-        // {
-        //     if (type == PacketType::RESPONSE)
-        //     {
-        //         if (service == ServiceType::NETSTAT_QUERY)
-        //         {
-        //             // Remove the header before copying payload
-        //             packet->RemoveHeader(header);
-
-        //             // Copy payload into a string
-        //             uint32_t packetSize = packet->GetSize();
-        //             std::vector<uint8_t> buffer(packetSize);
-        //             packet->CopyData(buffer.data(), packetSize);
-        //             std::string data(buffer.begin(), buffer.end());
-
-        //             // Compress the string
-        //             std::string compressedData = CompressString(data);
-
-        //             // Recreate the packet with compressed payload
-        //             packet = Create<Packet>(reinterpret_cast<const uint8_t*>(compressedData.data()), compressedData.size());
-
-        //             // Add the header back
-        //             packet->AddHeader(header);
-        //         }
-        //     }
-        // }
 
         switch (service)
         {

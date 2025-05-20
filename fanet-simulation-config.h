@@ -25,6 +25,7 @@ namespace ns3
         uint32_t cycleDuration;
         std::string netanimFilename;
         double simulationDuration;
+        bool enableCompression;
 
         // Member function to parse the cluster nodes string
         void ParseClusterNodesStr() {

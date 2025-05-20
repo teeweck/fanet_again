@@ -9,6 +9,7 @@
 #include "ns3/FANETHeader.h"
 #include "ns3/FANETDeviceHelper.h"
 #include "ns3/fanet-network-statistic-info.h"
+#include "ns3/fanet-simulation-config.h"
 
 #include <sstream>   
 #include <iomanip>   
@@ -148,7 +149,7 @@ namespace ns3
         rssiString.resize(packetSize);  // Resize string to match the packet size
         packet->CopyData(reinterpret_cast<uint8_t*>(&rssiString[0]), packetSize);
 
-        if (FANETCommunication::doCompressString)
+        if (FANETSimulationConfig::GetInstance()->baseConfig.enableCompression)
         {
             rssiString = FANETCommunication::DecompressString(rssiString);
         }
@@ -277,7 +278,7 @@ namespace ns3
         Ptr<NetworkStatisticInfo> netStatInfo = app->netStatManager->m_networkStatisticInfo;
         std::string rssiStr = netStatInfo->GetRSSIJsonStr();
 
-        if (FANETCommunication::doCompressString)
+        if (FANETSimulationConfig::GetInstance()->baseConfig.enableCompression)
         {
             rssiStr = FANETCommunication::CompressString(rssiStr);
         }

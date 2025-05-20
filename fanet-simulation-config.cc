@@ -1,5 +1,4 @@
 #include "fanet-simulation-config.h"
-
 #include "ns3/json.hpp"
 
 namespace ns3
@@ -23,6 +22,7 @@ namespace ns3
         baseConfig.cycleDuration = config["cycleDuration"];
         baseConfig.netanimFilename = config["filename"];
         baseConfig.simulationDuration = config["simulationDuration"];
+        baseConfig.enableCompression = config["enableCompression"];
         baseConfig.ParseClusterNodesStr();
         baseConfig.CalculateNNodes();
 
