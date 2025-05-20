@@ -104,16 +104,17 @@ namespace ns3
         FANETSimulationConfig* config = FANETSimulationConfig::GetInstance();
         
         m_plrManager->Setup(m_nNodes, fanet, m_timeout, m_maxRetries);
-        m_latencyManager->Setup(m_nNodes, fanet, m_timeout, m_maxRetries);
+        
         m_rssiManager->Setup(m_txPower, m_nNodes, fanet, m_timeout, m_maxRetries);
         m_netstatCollectionManager->Setup(m_timeout, m_maxRetries, 5);
 
+        m_latencyManager->Setup(config->baseConfig.nNodes, fanet, config->latencyManagerConfig.timeout, config->latencyManagerConfig.maxRetryCount);
 
         Ptr<WifiNetDevice> netDevice = DynamicCast<WifiNetDevice>(node->GetDevice(0));
         Ptr<TdmaWifiMac> mac;
         if (netDevice) mac = DynamicCast<TdmaWifiMac>(netDevice->GetMac());
         CongestionManagerConfig congestConfig = config->congestionManagerConfig;
-        m_congestionManager->Setup(config->baseConfig.nNodes, fanet, mac, congestConfig.congestionThreshold, congestConfig.timeout, congestConfig.maxRetryCount);
+        m_congestionManager->Setup(config->baseConfig.nNodes, fanet, mac, congestConfig.congestionThreshold, congestConfig.timeoutConfig.timeout, congestConfig.timeoutConfig.maxRetryCount);
         
         m_app = DynamicCast<FANETApplication>(node->GetApplication(0));
     }

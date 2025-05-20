@@ -59,11 +59,15 @@ namespace ns3
         bool allowBroadcast;
     } AppConfig;
 
+    typedef struct _timeoutConfig {
+        uint32_t maxRetryCount;
+        double timeout;
+    } TimeoutConfig;
+
 
     typedef struct _congestionManagerConfig {
         uint32_t congestionThreshold;
-        uint32_t maxRetryCount;
-        double timeout;
+        TimeoutConfig timeoutConfig;
     } CongestionManagerConfig;
 
     class FANETSimulationConfig
@@ -133,6 +137,8 @@ namespace ns3
 
             // Network Statistics Configurations
             CongestionManagerConfig congestionManagerConfig;
+            TimeoutConfig latencyManagerConfig;
+
             double updateInterval;
             uint8_t nTimeout;
             uint8_t nMaxRetries;

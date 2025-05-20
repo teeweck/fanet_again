@@ -71,8 +71,11 @@ namespace ns3
         plrDataPktInterval = config["networkStatistics"]["plrDataPktInterval"];
 
         congestionManagerConfig.congestionThreshold = config["networkStatistics"]["congestionManager"]["congestionThreshold"];
-        congestionManagerConfig.maxRetryCount = config["networkStatistics"]["congestionManager"]["maxRetryCount"];
-        congestionManagerConfig.timeout = config["networkStatistics"]["congestionManager"]["timeout"];
+        congestionManagerConfig.timeoutConfig.maxRetryCount = config["networkStatistics"]["congestionManager"]["maxRetryCount"];
+        congestionManagerConfig.timeoutConfig.timeout = config["networkStatistics"]["congestionManager"]["timeout"];
+
+        latencyManagerConfig.maxRetryCount = config["networkStatistics"]["latencyManager"]["maxRetryCount"];
+        latencyManagerConfig.timeout = config["networkStatistics"]["latencyManager"]["timeout"];
     }
 
     void FANETSimulationConfig::PrintConfig() const
