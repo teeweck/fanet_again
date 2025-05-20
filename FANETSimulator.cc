@@ -290,34 +290,9 @@ namespace ns3
         ipv4->SetAttribute("baseLinkAddress", Ipv4AddressValue(Ipv4Address(config["ipv4"]["baseLinkAddress"].get<std::string>().c_str())));
         ipv4->SetAttribute("baseSubnetMask", Ipv4MaskValue(Ipv4Mask(config["ipv4"]["baseSubnetMask"].get<std::string>().c_str())));
 
-        appHelper->SetAttribute("clusterPort", UintegerValue(config["appData"]["clusterPort"]));
-        appHelper->SetAttribute("gdtPort", UintegerValue(config["appData"]["gdtPort"]));
-        appHelper->SetAttribute("pktProcDelay", UintegerValue(config["appData"]["pktProcDelay"]));
-        appHelper->SetAttribute("pktSendDelay", UintegerValue(config["appData"]["pktSendDelay"]));
-
         appHelper->SetAttribute("interval", DoubleValue(config["networkStatistics"]["interval"]));
         appHelper->SetAttribute("timeout", DoubleValue(config["networkStatistics"]["timeout"]));
         appHelper->SetAttribute("maxRetries", UintegerValue(config["networkStatistics"]["maxRetries"]));
-        appHelper->SetAttribute("txPower", DoubleValue(config["networkStatistics"]["txPower"]));
-        appHelper->SetAttribute("congestionThreshold", UintegerValue(config["networkStatistics"]["congestionThreshold"]));
-        appHelper->SetAttribute("nNodes", UintegerValue(config["nNodes"]));
-        appHelper->SetAttribute("plrDataPktToSend", UintegerValue(config["networkStatistics"]["plrDataPktToSend"]));
-        appHelper->SetAttribute("plrDataPktInterval", DoubleValue(config["networkStatistics"]["plrDataPktInterval"]));
     }
 }
 
-void PrintAllRSSI(const NodeContainer& nodes)
-{
-    for (uint32_t i = 0; i < nodes.GetN(); i++)
-    {
-        Ptr<FANETApplication> app = DynamicCast<FANETApplication>(nodes.Get(i)->GetApplication(0));
-        if (app && app->netStatManager && app->netStatManager->m_networkStatisticInfo)
-        {
-            app->netStatManager->m_networkStatisticInfo->PrintRSSI();
-        }
-        else
-        {
-            std::cout << "Null pointer at Node " << nodes.Get(i)->GetId() << std::endl;
-        }
-    }
-}

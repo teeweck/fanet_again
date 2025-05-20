@@ -14,53 +14,12 @@ namespace ns3
             TypeId("ns3::FANETAppHelper")
                 .SetParent<ns3::Object>()
                 .AddConstructor<FANETAppHelper>()
-                .AddAttribute(  "gdtPort",
-                                "Port number that GDT app socket binds to",
-                                UintegerValue(8080),
-                                MakeUintegerAccessor(&FANETAppHelper::m_gdtPort),
-                                MakeUintegerChecker<uint16_t>())
-                .AddAttribute(  "clusterPort",
-                                "Port number that cluster node app socket binds to",
-                                UintegerValue(8080),
-                                MakeUintegerAccessor(&FANETAppHelper::m_clusterPort),
-                                MakeUintegerChecker<uint16_t>())
-                .AddAttribute(  "pktProcDelay",
-                                "Delay between processing of each packet in microseconds",
-                                UintegerValue(0),
-                                MakeUintegerAccessor(&FANETAppHelper::m_pktProcDelay),
-                                MakeUintegerChecker<uint32_t>())
-                .AddAttribute(  "pktSendDelay",
-                                "Delay between sending of each packet in microseconds",
-                                UintegerValue(0),
-                                MakeUintegerAccessor(&FANETAppHelper::m_pktSendDelay),
-                                MakeUintegerChecker<uint32_t>())
                 .AddAttribute(
                         "interval",
                         "Interval before the next network statistic gathering",
                         DoubleValue(7.0),
                         MakeDoubleAccessor(&FANETAppHelper::m_interval),
                         MakeDoubleChecker<double>()
-                    )
-                    .AddAttribute(
-                        "plrDataPktToSend",
-                        "Number of data packets to send in order to determine PLR",
-                        UintegerValue(20),
-                        MakeUintegerAccessor(&FANETAppHelper::m_plrDataPktToSend),
-                        MakeUintegerChecker<uint32_t>()
-                    )
-                    .AddAttribute(
-                        "plrDataPktInterval",
-                        "Interval between each sending of PLR packets",
-                        DoubleValue(0.5),
-                        MakeDoubleAccessor(&FANETAppHelper::m_plrDataPktInterval),
-                        MakeDoubleChecker<double>() 
-                    )
-                    .AddAttribute(
-                        "nNodes",
-                        "Number of nodes in the FANET",
-                        UintegerValue(0),
-                        MakeUintegerAccessor(&FANETAppHelper::m_nNodes),
-                        MakeUintegerChecker<uint32_t>()
                     )
                     .AddAttribute( 
                         "timeout",
@@ -74,20 +33,6 @@ namespace ns3
                         "Number of times to resend request packets",
                         UintegerValue(0),
                         MakeUintegerAccessor(&FANETAppHelper::m_maxRetries),
-                        MakeUintegerChecker<uint32_t>()
-                    )
-                    .AddAttribute(
-                        "txPower",
-                        "Transmission power of the nodes for RSSI calculation",
-                        DoubleValue(20.0),
-                        MakeDoubleAccessor(&FANETAppHelper::m_txPower),
-                        MakeDoubleChecker<double>()
-                    )
-                    .AddAttribute(
-                        "congestionThreshold",
-                        "Threshold number of packets in tx/rx queue before considering that there is a network congestion",
-                        UintegerValue(10),
-                        MakeUintegerAccessor(&FANETAppHelper::m_congestionThreshold),
                         MakeUintegerChecker<uint32_t>()
                     );
         return tid;
@@ -114,19 +59,14 @@ namespace ns3
         InstallApplication<GDTApp>(
             m_fanet->GDTNode.Get(0), 0.0, simDuration,
             [this](Ptr<GDTApp> app) {
-                
-                app->SetPort(m_gdtPort);
-                //app->EnableInfoLog();
                 FANETSimulationConfig* config = FANETSimulationConfig::GetInstance();
+                app->SetPort(config->appConfig.gdtPort);
+                //app->EnableInfoLog();
+                
                 app->packetProcessor->Setup(config->appConfig.pktProcDelay, config->appConfig.pktSendDelay);
                 app->netStatManager->SetAttribute("interval", DoubleValue(m_interval));
-                app->netStatManager->SetAttribute("nNodes", UintegerValue(m_nNodes));
-                app->netStatManager->SetAttribute("plrDataPktToSend", UintegerValue(m_plrDataPktToSend));
-                app->netStatManager->SetAttribute("plrDataPktInterval", DoubleValue(m_plrDataPktInterval));
                 app->netStatManager->SetAttribute("timeout", DoubleValue(m_timeout));
                 app->netStatManager->SetAttribute("maxRetries", UintegerValue(m_maxRetries));
-                app->netStatManager->SetAttribute("txPower", DoubleValue(m_txPower));
-                app->netStatManager->SetAttribute("congestionThreshold", UintegerValue(m_congestionThreshold));
                 app->netStatManager->Setup(app->GetNode(), m_fanet);
                 app->netStatManager->StartNetStat(7.0);
                 app->netStatManager->m_netstatCollectionManager->StartGatherNetstat(7.0, 7.0);
@@ -142,18 +82,13 @@ namespace ns3
                     m_fanet->clusters[i].Get(j), 0.0, simDuration,
                     [this, i](Ptr<ClusterNodeApp> app) {
                         FANETSimulationConfig* config = FANETSimulationConfig::GetInstance();
-                        app->SetUp(m_ipv4->GDTInterface.GetAddress(0), m_fanet->clusters[i], m_ipv4->clustersInterfaces[i], m_clusterPort, i, m_ipv4->GetClusterBaseIP(i));
+                        app->SetUp(m_ipv4->GDTInterface.GetAddress(0), m_fanet->clusters[i], m_ipv4->clustersInterfaces[i], config->appConfig.clusterPort, i, m_ipv4->GetClusterBaseIP(i));
                         //app->EnableInfoLog();
 
                         app->packetProcessor->Setup(config->appConfig.pktProcDelay, config->appConfig.pktSendDelay);
                         app->netStatManager->SetAttribute("interval", DoubleValue(m_interval));
-                        app->netStatManager->SetAttribute("nNodes", UintegerValue(m_nNodes));
-                        app->netStatManager->SetAttribute("plrDataPktToSend", UintegerValue(m_plrDataPktToSend));
-                        app->netStatManager->SetAttribute("plrDataPktInterval", DoubleValue(m_plrDataPktInterval));
                         app->netStatManager->SetAttribute("timeout", DoubleValue(m_timeout));
                         app->netStatManager->SetAttribute("maxRetries", UintegerValue(m_maxRetries));
-                        app->netStatManager->SetAttribute("txPower", DoubleValue(m_txPower));
-                        app->netStatManager->SetAttribute("congestionThreshold", UintegerValue(m_congestionThreshold));
                         app->netStatManager->Setup(app->GetNode(), m_fanet);
                         app->netStatManager->StartNetStat(7.0);
                     }

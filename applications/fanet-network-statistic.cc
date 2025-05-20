@@ -25,27 +25,6 @@ namespace ns3
                         MakeDoubleChecker<double>()
                     )
                     .AddAttribute(
-                        "nNodes",
-                        "Number of nodes in the FANET",
-                        UintegerValue(0),
-                        MakeUintegerAccessor(&NetworkStatisticManager::m_nNodes),
-                        MakeUintegerChecker<uint32_t>()
-                    )
-                    .AddAttribute(
-                        "plrDataPktToSend",
-                        "Number of data packets to send in order to determine PLR",
-                        UintegerValue(20),
-                        MakeUintegerAccessor(&NetworkStatisticManager::m_plrDataPktToSend),
-                        MakeUintegerChecker<uint32_t>()
-                    )
-                    .AddAttribute(
-                        "plrDataPktInterval",
-                        "Interval between each sending of PLR packets",
-                        DoubleValue(0.5),
-                        MakeDoubleAccessor(&NetworkStatisticManager::m_plrDataPktInterval),
-                        MakeDoubleChecker<double>()
-                    )
-                    .AddAttribute(
                         "timeout",
                         "Time before resending a request packet",
                         DoubleValue(3.0),
@@ -57,20 +36,6 @@ namespace ns3
                         "Number of times to resend request packets",
                         UintegerValue(0),
                         MakeUintegerAccessor(&NetworkStatisticManager::m_maxRetries),
-                        MakeUintegerChecker<uint32_t>()
-                    )
-                    .AddAttribute(
-                        "txPower",
-                        "Transmission power of the nodes for RSSI calculation",
-                        DoubleValue(20.0),
-                        MakeDoubleAccessor(&NetworkStatisticManager::m_txPower),
-                        MakeDoubleChecker<double>()
-                    )
-                    .AddAttribute(
-                        "congestionThreshold",
-                        "Threshold number of packets in tx/rx queue before considering that there is a network congestion",
-                        UintegerValue(10),
-                        MakeUintegerAccessor(&NetworkStatisticManager::m_congestionThreshold),
                         MakeUintegerChecker<uint32_t>()
                     );
 
@@ -159,16 +124,17 @@ namespace ns3
     void NetworkStatisticManager::UpdateNetStat()
     {
         uint32_t nodeId = m_app->GetNode()->GetId();
+        FANETSimulationConfig* config = FANETSimulationConfig::GetInstance();
         if (Ptr<ClusterNodeApp> clusterNodeApp = DynamicCast<ClusterNodeApp>(m_app))
         {
             Ipv4Address clusterBroadcastAddress = clusterNodeApp->GetClusterBroadcastIP();
-            m_plrManager->StartPLRTest(m_app, 0.0, nodeId, clusterBroadcastAddress, m_plrDataPktToSend, m_plrDataPktInterval);
+            m_plrManager->StartPLRTest(m_app, 0.0, nodeId, clusterBroadcastAddress, config->plrManagerConfig.dataPktToSend, config->plrManagerConfig.dataPktInterval);
             m_latencyManager->MeasureLatencyToNode(m_app, 0.2, nodeId, clusterBroadcastAddress);
         }
         else if (Ptr<GDTApp> gdtApp = DynamicCast<GDTApp>(m_app))
         {
             gdtApp->netStatManager->m_latencyManager->MeasureLatencyToNode(m_app, 0.0, 0, Ipv4Address("0.0.0.0"));
-            gdtApp->netStatManager->m_plrManager->StartPLRTest(m_app, 0.2, 0, Ipv4Address("0.0.0.0"), m_plrDataPktToSend, m_plrDataPktInterval);
+            gdtApp->netStatManager->m_plrManager->StartPLRTest(m_app, 0.2, 0, Ipv4Address("0.0.0.0"), config->plrManagerConfig.dataPktToSend, config->plrManagerConfig.dataPktInterval);
         }
     }
 

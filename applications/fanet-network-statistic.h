@@ -41,13 +41,8 @@ namespace ns3
         private:
 
             double m_interval;
-            uint32_t m_nNodes;
-            uint32_t m_plrDataPktToSend;
-            double m_plrDataPktInterval;
             double m_timeout;
             uint32_t m_maxRetries;
-            double m_txPower;
-            uint32_t m_congestionThreshold;
             Ptr<WifiNetDevice> netDevice;
             Ptr<FANETApplication> m_app;
 
