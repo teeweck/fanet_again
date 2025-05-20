@@ -138,7 +138,7 @@ namespace ns3
         SendResponse(app, header->GetNodeId(), senderIp);
 
         //HandleNetworkBroadcast(app, header, packet, from);
-        FANETCommunication::HandleNetworkBroadcast(app, header, packet, from);
+        FANETCommunication::HandleNetworkBroadcast(app, header, packet);
     }
 
     void RSSIManager::HandleResponse(Ptr<FANETApplication> app, FANETHeader* header, Ptr<Packet> packet, Address from)

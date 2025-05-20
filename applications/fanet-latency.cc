@@ -85,7 +85,7 @@ namespace ns3
             Simulator::ScheduleNow(&LatencyManager::SendResponse, this, app, header->GetNodeId(), senderIp, RequestType::NETSTAT_QUERY, 0.0);
        
 
-        FANETCommunication::HandleNetworkBroadcast(app, header, packet, from);
+        FANETCommunication::HandleNetworkBroadcast(app, header, packet);
     }
 
     void LatencyManager::HandleResponse(Ptr<FANETApplication> app, FANETHeader* header, Ptr<Packet> packet, Address from)

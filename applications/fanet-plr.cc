@@ -108,7 +108,7 @@ namespace ns3
             << app->GetNode()->GetId() << " received PLR packet from Node " << header->GetNodeId() << " (Seq no. = " << seqNum << ") . Current PLR: " << CalculatePLR(nodeId) * 100 << "%");
 
         //HandleNetworkBroadcast(app, header, packet, from);
-        FANETCommunication::HandleNetworkBroadcast(app, header, packet, from);
+        FANETCommunication::HandleNetworkBroadcast(app, header, packet);
     }
 
     void PLRManager::HandleRequest(Ptr<FANETApplication> app, FANETHeader* header, Ptr<Packet> packet, Address from)
@@ -145,7 +145,7 @@ namespace ns3
         else
             Simulator::ScheduleNow(&PLRManager::SendResponse, this, app, header->GetNodeId(), senderIp, RequestType::NETSTAT_QUERY);
 
-        FANETCommunication::HandleNetworkBroadcast(app, header, packet, from);
+        FANETCommunication::HandleNetworkBroadcast(app, header, packet);
     }
 
     void PLRManager::HandleResponse(Ptr<FANETApplication> app, FANETHeader* header, Ptr<Packet> packet, Address from)

@@ -19,6 +19,7 @@ namespace ns3
             return -1;
         }
 
+        // Taking a peek into the packet being sent in order to know which field to add the number of bytes to
         FANETHeader header;
         packet->PeekHeader(header);
         ServiceType service = header.GetService();
@@ -96,21 +97,10 @@ namespace ns3
 
         }
 
+        // Sending the packet
         Ptr<Socket> socket = app->GetSocket();
         socket->Connect(InetSocketAddress(destAddr, app->GetPort()));
         int sentBytes = socket->Send(packet);
-        
-        // Simulator::Schedule(MicroSeconds(app->packetProcessor->m_sendDelay), [app, destAddr, packet](){
-        //         Ptr<Socket> socket = app->GetSocket();
-        //         socket->Connect(InetSocketAddress(destAddr, app->GetPort()));
-        //         int bytesSent = socket->Send(packet);
-        //         if (bytesSent > 0)
-        //             NS_LOG_DEBUG("Packet Sent");
-        //         else
-        //             NS_LOG_DEBUG("Failed to send packet");
-
-        //         NS_LOG_UNCOND(bytesSent);
-        //     });
 
         return sentBytes;
     }
@@ -127,57 +117,25 @@ namespace ns3
         {
             NS_LOG_DEBUG("At time " << Simulator::Now().GetSeconds() << " Node " << app->GetNode()->GetId() << " received a packet of size " << packet->GetSize());
 
-            // FANETHeader header;
-            // packet->PeekHeader(header);
-            // PacketType type = header.GetType();
-            // ServiceType service = header.GetService();
-
-            // if (doCompressString)
-            // {
-            //     if (type == PacketType::RESPONSE)
-            //     {
-            //         if (service == ServiceType::NETSTAT_QUERY )
-            //         {
-            //             std::string compressedData;
-            //             uint32_t packetSize = packet->GetSize();
-            //             compressedData.resize(packetSize);
-            //             packet->CopyData(reinterpret_cast<uint8_t*>(&compressedData[0]), packetSize);
-
-            //             // Decompress
-            //             std::string decompressedData;
-            //             try {
-            //                 decompressedData = DecompressString(compressedData);
-            //             } catch (const std::exception& e) {
-            //                 NS_LOG_ERROR("Decompression failed: " << e.what());
-            //                 continue;  // Skip this packet
-            //             }
-
-            //             // Create new packet from decompressed data
-            //             packet = Create<Packet>(
-            //                 reinterpret_cast<const uint8_t*>(decompressedData.data()),
-            //                 decompressedData.size());
-
-            //             // Add the header back
-            //             packet->AddHeader(header);
-            //         }
-            //     }
-            // }
+            // Push the packet into the processing queue to be scheduled for processing
             packetQueue.push(packet);
             addressQueue.push(from);
         }
 
+        // Schedules the processing of the packet after specified delay
         if (!packetQueue.empty())
             Simulator::Schedule(MicroSeconds(app->packetProcessor->m_procDelay), [app](){
-              app->packetProcessor->ProcessNextPacket(app->serviceHandlers);  
+                app->packetProcessor->ProcessNextPacket(app->serviceHandlers);  
             });
     }
 
     bool FANETCommunication::HasReceivedNetworkBroadcast(Ptr<FANETApplication> app, FANETHeader* header)
     {
         // if the application is GDTApp, check if the packet have past through the gdt before
-        // if the packet have past through before perform no further actions
+        // if the packet have pass through before perform no further actions
         if (Ptr<GDTApp> gdtApp = DynamicCast<GDTApp>(app))
             if (header->GetIsBroadcastForwarding()) return true;
+        
         // if the application is ClusterNodeApp,
         if (Ptr<ClusterNodeApp> clusterNodeApp = DynamicCast<ClusterNodeApp>(app))
         {
@@ -190,7 +148,7 @@ namespace ns3
         return false;
     }
 
-    void FANETCommunication::HandleNetworkBroadcast(Ptr<FANETApplication> app, FANETHeader* header, Ptr<Packet> packet, Address from)
+    void FANETCommunication::HandleNetworkBroadcast(Ptr<FANETApplication> app, FANETHeader* header, Ptr<Packet> packet)
     {
         // if not a network broadcast no further action is required
         if (!header->GetIsBroadcast()) return;
