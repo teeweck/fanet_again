@@ -66,9 +66,6 @@ namespace ns3
         updateInterval = config["networkStatistics"]["interval"];
         nTimeout = config["networkStatistics"]["timeout"];
         nMaxRetries = config["networkStatistics"]["maxRetries"];
-        congestionThreshold = config["networkStatistics"]["congestionThreshold"];
-        nPlrDataPkt = config["networkStatistics"]["plrDataPktToSend"];
-        plrDataPktInterval = config["networkStatistics"]["plrDataPktInterval"];
 
         congestionManagerConfig.congestionThreshold = config["networkStatistics"]["congestionManager"]["congestionThreshold"];
         congestionManagerConfig.timeoutConfig.maxRetryCount = config["networkStatistics"]["congestionManager"]["maxRetryCount"];
@@ -76,6 +73,15 @@ namespace ns3
 
         latencyManagerConfig.maxRetryCount = config["networkStatistics"]["latencyManager"]["maxRetryCount"];
         latencyManagerConfig.timeout = config["networkStatistics"]["latencyManager"]["timeout"];
+
+        rssiManagerConfig.maxRetryCount = config["networkStatistics"]["rssiManager"]["maxRetryCount"];
+        rssiManagerConfig.timeout = config["networkStatistics"]["rssiManager"]["timeout"];
+
+        plrManagerConfig.dataPktToSend = config["networkStatistics"]["plrManager"]["dataPktToSend"];
+        plrManagerConfig.dataPktInterval = config["networkStatistics"]["plrManager"]["dataPktInterval"];
+        plrManagerConfig.timeoutConfig.maxRetryCount = config["networkStatistics"]["plrManager"]["maxRetryCount"];
+        plrManagerConfig.timeoutConfig.timeout = config["networkStatistics"]["plrManager"]["timeout"];
+
     }
 
     void FANETSimulationConfig::PrintConfig() const
@@ -119,8 +125,6 @@ namespace ns3
         NS_LOG_UNCOND("updateInterval: " << updateInterval);
         NS_LOG_UNCOND("nTimeout: " << static_cast<uint32_t>(nTimeout)); // cast to print as number
         NS_LOG_UNCOND("nMaxRetries: " << static_cast<uint32_t>(nMaxRetries));
-        NS_LOG_UNCOND("nPlrDataPkt: " << nPlrDataPkt);
-        NS_LOG_UNCOND("plrDataPktInterval: " << plrDataPktInterval);
 
         NS_LOG_UNCOND("======================================");
     }

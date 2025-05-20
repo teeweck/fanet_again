@@ -70,6 +70,12 @@ namespace ns3
         TimeoutConfig timeoutConfig;
     } CongestionManagerConfig;
 
+    typedef struct _plrManagerConfig {
+        uint32_t dataPktToSend;
+        double dataPktInterval;
+        TimeoutConfig timeoutConfig;
+    } PlrManagerConfig;
+
     class FANETSimulationConfig
     {
         public:
@@ -138,13 +144,12 @@ namespace ns3
             // Network Statistics Configurations
             CongestionManagerConfig congestionManagerConfig;
             TimeoutConfig latencyManagerConfig;
+            TimeoutConfig rssiManagerConfig;
+            PlrManagerConfig plrManagerConfig;
 
             double updateInterval;
             uint8_t nTimeout;
             uint8_t nMaxRetries;
-            uint16_t congestionThreshold;
-            uint16_t nPlrDataPkt;
-            double plrDataPktInterval;
 
         private:
             

@@ -103,9 +103,9 @@ namespace ns3
 
         FANETSimulationConfig* config = FANETSimulationConfig::GetInstance();
         
-        m_plrManager->Setup(m_nNodes, fanet, m_timeout, m_maxRetries);
+        m_plrManager->Setup(config->baseConfig.nNodes, fanet, m_timeout, m_maxRetries);
         
-        m_rssiManager->Setup(m_txPower, m_nNodes, fanet, m_timeout, m_maxRetries);
+        m_rssiManager->Setup(config->baseConfig.nNodes, fanet, m_timeout, m_maxRetries);
         m_netstatCollectionManager->Setup(m_timeout, m_maxRetries, 5);
 
         m_latencyManager->Setup(config->baseConfig.nNodes, fanet, config->latencyManagerConfig.timeout, config->latencyManagerConfig.maxRetryCount);
