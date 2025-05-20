@@ -45,7 +45,18 @@ namespace ns3
                 nNodes += nClusterNodes[i];
             }
         }
+
     } BaseConfig;
+
+    typedef struct _appConfig {
+        uint16_t gdtPort;
+        uint16_t clusterPort;
+        uint32_t pktProcDelay;
+        uint32_t pktSendDelay;
+        uint32_t rcvBufferSize;
+        uint8_t ipTos;
+        bool allowBroadcast;
+    } AppConfig;
 
     class FANETSimulationConfig
     {
@@ -81,13 +92,7 @@ namespace ns3
             BaseConfig baseConfig;
 
             // Application Configurations
-            uint16_t gdtPort;
-            uint16_t clusterPort;
-            uint32_t pktProcDelay;
-            uint32_t pktSendDelay;
-            uint32_t rcvBufferSize;
-            uint8_t ipTos;
-            bool allowBroadcast;
+            AppConfig appConfig;
 
 
 

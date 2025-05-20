@@ -27,13 +27,13 @@ namespace ns3
         baseConfig.CalculateNNodes();
 
         // Application
-        gdtPort = config["appData"]["gdtPort"];
-        clusterPort = config["appData"]["clusterPort"];
-        pktProcDelay = config["appData"]["pktProcDelay"];
-        pktSendDelay = config["appData"]["pktSendDelay"];
-        rcvBufferSize = config["appData"]["rcvBufferSize"];
-        ipTos = config["appData"]["ipTos"];
-        allowBroadcast = config["appData"]["allowBroadcast"];
+        appConfig.gdtPort = config["appData"]["gdtPort"];
+        appConfig.clusterPort = config["appData"]["clusterPort"];
+        appConfig.pktProcDelay = config["appData"]["pktProcDelay"];
+        appConfig.pktSendDelay = config["appData"]["pktSendDelay"];
+        appConfig.rcvBufferSize = config["appData"]["rcvBufferSize"];
+        appConfig.ipTos = config["appData"]["ipTos"];
+        appConfig.allowBroadcast = config["appData"]["allowBroadcast"];
 
         // Devices
         chUpdateInterval = config["fanetDevices"]["chUpdateInterval"];
@@ -81,10 +81,10 @@ namespace ns3
         NS_LOG_UNCOND("netanimFilename: " << baseConfig.netanimFilename);
         NS_LOG_UNCOND("simulationDuration: " << baseConfig.simulationDuration);
 
-        NS_LOG_UNCOND("gdtPort: " << gdtPort);
-        NS_LOG_UNCOND("clusterPort: " << clusterPort);
-        NS_LOG_UNCOND("pktProcDelay: " << pktProcDelay);
-        NS_LOG_UNCOND("pktSendDelay: " << pktSendDelay);
+        NS_LOG_UNCOND("gdtPort: " << appConfig.gdtPort);
+        NS_LOG_UNCOND("clusterPort: " << appConfig.clusterPort);
+        NS_LOG_UNCOND("pktProcDelay: " << appConfig.pktProcDelay);
+        NS_LOG_UNCOND("pktSendDelay: " << appConfig.pktSendDelay);
 
         NS_LOG_UNCOND("chUpdateInterval: " << chUpdateInterval);
         NS_LOG_UNCOND("txPowerStart: " << txPowerStart);

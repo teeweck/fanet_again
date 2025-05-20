@@ -57,15 +57,15 @@ namespace ns3
         {
             // Creation of the socket as well as its parameters.
             FANETSimulationConfig* config = FANETSimulationConfig::GetInstance();
-            
+
             m_socket = Socket::CreateSocket(GetNode(), UdpSocketFactory::GetTypeId());
-            InetSocketAddress local = InetSocketAddress(Ipv4Address::GetAny(), config->gdtPort);
+            InetSocketAddress local = InetSocketAddress(Ipv4Address::GetAny(), config->appConfig.gdtPort);
             m_socket->Bind(local);
             m_socket->SetRecvCallback(MakeCallback(&FANETApplication::HandleRead, this));
 
-            m_socket->SetAttribute("RcvBufSize", UintegerValue(config->rcvBufferSize));
-            m_socket->SetIpTos(config->ipTos);
-            m_socket->SetAllowBroadcast(config->allowBroadcast);
+            m_socket->SetAttribute("RcvBufSize", UintegerValue(config->appConfig.rcvBufferSize));
+            m_socket->SetIpTos(config->appConfig.ipTos);
+            m_socket->SetAllowBroadcast(config->appConfig.allowBroadcast);
 
             // Enable the RSSI manager to start automatically storing the RSSIData calculated when receiving packets
             netStatManager->m_rssiManager->SetupTrace(this);
