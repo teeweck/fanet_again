@@ -44,18 +44,24 @@
     "interval": 7.0,
     "timeout": 7,
     "maxRetries": 3,
-    "txPower": 20.0,
-    "congestionThreshold": 30,
-    "plrDataPktToSend": 20,
-    "plrDataPktInterval": 0.2,
-    "congestionManager" : {
+    "congestionManager": {
       "congestionThreshold": 10,
-      "maxRetryCount" : 3,
-      "timeout" : 5.0
+      "maxRetryCount": 3,
+      "timeout": 5.0
     },
     "latencyManager": {
-      "maxRetryCount" : 3,
-      "timeout" : 5.0
+      "maxRetryCount": 3,
+      "timeout": 5.0
+    },
+    "rssiManager": {
+      "maxRetryCount": 3,
+      "timeout": 5.0
+    },
+    "plrManager": {
+      "maxRetryCount": 3,
+      "timeout": 5.0,
+      "dataPktToSend": 20,
+      "dataPktInterval": 0.2
     }
   },
   "simulationStatistics": {
