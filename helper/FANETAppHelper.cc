@@ -2,6 +2,7 @@
 
 #include "ns3/wifi-net-device.h"
 #include "ns3/fanet-network-statistic.h"
+#include "ns3/fanet-simulation-config.h"
 
 namespace ns3
 {
@@ -110,14 +111,14 @@ namespace ns3
 
     void FANETAppHelper::InstallBasicFanetApp(double simDuration)
     {
-        
         InstallApplication<GDTApp>(
             m_fanet->GDTNode.Get(0), 0.0, simDuration,
             [this](Ptr<GDTApp> app) {
+                
                 app->SetPort(m_gdtPort);
                 //app->EnableInfoLog();
-                app->packetProcessor->SetAttribute("pktProcDelay", UintegerValue(m_pktProcDelay));
-                app->packetProcessor->SetAttribute("pktSendDelay", UintegerValue(m_pktSendDelay));
+                FANETSimulationConfig* config = FANETSimulationConfig::GetInstance();
+                app->packetProcessor->Setup(config->appConfig.pktProcDelay, config->appConfig.pktSendDelay);
                 app->netStatManager->SetAttribute("interval", DoubleValue(m_interval));
                 app->netStatManager->SetAttribute("nNodes", UintegerValue(m_nNodes));
                 app->netStatManager->SetAttribute("plrDataPktToSend", UintegerValue(m_plrDataPktToSend));
@@ -140,10 +141,11 @@ namespace ns3
                 InstallApplication<ClusterNodeApp>(
                     m_fanet->clusters[i].Get(j), 0.0, simDuration,
                     [this, i](Ptr<ClusterNodeApp> app) {
+                        FANETSimulationConfig* config = FANETSimulationConfig::GetInstance();
                         app->SetUp(m_ipv4->GDTInterface.GetAddress(0), m_fanet->clusters[i], m_ipv4->clustersInterfaces[i], m_clusterPort, i, m_ipv4->GetClusterBaseIP(i));
                         //app->EnableInfoLog();
-                        app->packetProcessor->SetAttribute("pktProcDelay", UintegerValue(m_pktProcDelay));
-                        app->packetProcessor->SetAttribute("pktSendDelay", UintegerValue(m_pktSendDelay));
+
+                        app->packetProcessor->Setup(config->appConfig.pktProcDelay, config->appConfig.pktSendDelay);
                         app->netStatManager->SetAttribute("interval", DoubleValue(m_interval));
                         app->netStatManager->SetAttribute("nNodes", UintegerValue(m_nNodes));
                         app->netStatManager->SetAttribute("plrDataPktToSend", UintegerValue(m_plrDataPktToSend));

@@ -36,6 +36,12 @@ namespace ns3
 
     }
 
+    void FANETPacketProcessor::Setup(uint32_t procDelay, uint32_t sendDelay)
+    {
+        m_procDelay = procDelay;
+        m_sendDelay = sendDelay;
+    }
+
     std::queue<Ptr<Packet>>& FANETPacketProcessor::GetPacketQueue()
     {
         return m_packetQueue;
@@ -51,6 +57,7 @@ namespace ns3
         if (m_packetQueue.empty())
             return;
 
+        // Pop the packet and information from the queue for processing
         Ptr<Packet> packet = m_packetQueue.front();
         Address addr = m_addressQueue.front();
         m_packetQueue.pop();
@@ -70,11 +77,6 @@ namespace ns3
         packet->RemoveHeader(header);
 
         ProcessPacket(serviceHandlers, &header, packet, addr);
-
-        // if (!m_packetQueue.empty()) {
-        //     Simulator::Schedule(Seconds(m_procDelay), &FANETPacketProcessor::ProcessNextPacket, this, serviceHandlers);
-        //     NS_LOG_UNCOND("Time" << Seconds(m_procDelay).As(Time::MS));
-        // }
     }
 
     void FANETPacketProcessor::RegisterHandler(
