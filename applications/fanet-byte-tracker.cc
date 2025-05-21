@@ -8,21 +8,27 @@ namespace ns3
     NS_LOG_COMPONENT_DEFINE("FANETByteTracker");
 
     PLRTracker::PLRTracker()
-        : plrBuckets(10, 0), totalCount(0)
     {
-
     }
+
 
     PLRTracker::~PLRTracker()
     {
-        
+    }
+
+    void PLRTracker::Setup(int numBuckets)
+    {
+        plrBuckets.assign(numBuckets, 0);
+        totalCount = 0;
+        bucketCount = numBuckets;
+        bucketWidth = 1.0 / numBuckets;
     }
 
     void PLRTracker::AddPLR(double plr) {
         if (plr < 0.0) return;
 
-        int bucket = static_cast<int>(plr * 10);
-        if (bucket >= 10) bucket = 9;
+        int bucket = static_cast<int>(plr / bucketWidth);
+        if (bucket >= bucketCount) bucket = bucketCount - 1;
         plrBuckets[bucket]++;
         totalCount++;
     }
@@ -36,9 +42,9 @@ namespace ns3
                 << std::setw(10) << "Count"
                 << std::setw(10) << "Percentage" << "\n";
 
-        for (int i = 0; i < 10; ++i) {
-            double lower = i * 0.1;
-            double upper = (i + 1) * 0.1;
+        for (int i = 0; i < bucketCount; ++i) {
+            double lower = i * bucketWidth;
+            double upper = (i + 1) * bucketWidth;
             int count = plrBuckets[i];
             double percent = (totalCount > 0) ? (100.0 * count / totalCount) : 0.0;
 
@@ -53,13 +59,6 @@ namespace ns3
         }
     }
 
-    const std::vector<int>& PLRTracker::GetBuckets() const {
-        return plrBuckets;
-    }
-
-    int PLRTracker::GetTotalCount() {
-        return totalCount;
-    }
 
     void PLRTracker::AppendStatisticsToCSV(uint32_t nClusters, const std::string& clusterNodes, const std::string& filename)
     {
@@ -78,15 +77,13 @@ namespace ns3
         {
             file << "nClusters,clusterNodes,";
 
-            for (int i = 0; i < 10; ++i)
-            {
-                double lower = i * 0.1;
-                double upper = (i + 1) * 0.1;
-                std::ostringstream range;
-                range << std::fixed << std::setprecision(2) << lower << "-" << upper;
-                file << range.str() << " Count,"
-                    << range.str() << " %,";
-            }
+        for (int i = 0; i < bucketCount; ++i) {
+            double lower = i * bucketWidth;
+            double upper = (i + 1) * bucketWidth;
+            std::ostringstream range;
+            range << std::fixed << std::setprecision(2) << lower << "-" << upper;
+            file << range.str() << " Count," << range.str() << " %,";
+        }
 
             file << "totalCount\n";
         }
@@ -111,6 +108,14 @@ namespace ns3
 
     }
 
+    void RTTTracker::Setup(int numBuckets, double bucketSize)
+    {
+        bucketCount = numBuckets;
+        bucketWidth = bucketSize;
+        rttBuckets.assign(numBuckets, 0);
+        totalCount = 0;
+    }
+
     void RTTTracker::RecordRTT(double rttSeconds)
     {
         totalRtt += rttSeconds;
@@ -119,10 +124,10 @@ namespace ns3
         if (rttSeconds < minRtt) minRtt = rttSeconds;
         if (rttSeconds > maxRtt) maxRtt = rttSeconds;
 
-        int bucketIndex = static_cast<int>(rttSeconds / BUCKET_SIZE);
-        if (bucketIndex >= NUM_BUCKETS)
-            bucketIndex = NUM_BUCKETS - 1;
-        ++rttBuckets[bucketIndex];
+        int bucketIndex = static_cast<int>(rttSeconds / bucketWidth);
+        if (bucketIndex >= bucketCount)
+            bucketIndex = bucketCount - 1;
+        rttBuckets[bucketIndex]++;
     }
 
     void RTTTracker::PrintStats() {
@@ -137,9 +142,9 @@ namespace ns3
         std::cout << "Avg RTT:   " << avgRtt << " s\n\n";
 
         std::cout << "RTT Range (s)\tCount\tPercentage\n";
-        for (int i = 0; i < NUM_BUCKETS; ++i) {
-            double lower = i * BUCKET_SIZE; 
-            double upper = (i + 1) * BUCKET_SIZE;
+        for (int i = 0; i < bucketCount; ++i) {
+            double lower = i * bucketWidth; 
+            double upper = (i + 1) * bucketWidth;
             int count = rttBuckets[i];
             double percent = (totalCount > 0) ? (100.0 * count / totalCount) : 0.0;
 
@@ -167,10 +172,10 @@ namespace ns3
         {
             file << "nClusters,clusterNodes,";
 
-            for (int i = 0; i < 10; ++i)
+            for (int i = 0; i < bucketCount; ++i)
             {
-                double lower = i * BUCKET_SIZE; 
-                double upper = (i + 1) * BUCKET_SIZE;
+                double lower = i * bucketWidth; 
+                double upper = (i + 1) * bucketWidth;
                 std::ostringstream range;
                 range << std::fixed << std::setprecision(2) << lower << "-" << upper;
                 file << range.str() << " Count,"
@@ -192,14 +197,25 @@ namespace ns3
         file << totalCount << "," << minRtt << "," << maxRtt << "," << avgRtt  << "\n";       
     }
 
+    RSSITracker::RSSITracker() : rssiBuckets(20, 0) { }
+
+    void RSSITracker::Setup(int buckets)
+    {
+        numBuckets = buckets;
+        bucketSize = (MAX_RSSI - MIN_RSSI) / numBuckets;
+        rssiBuckets.assign(numBuckets, 0);
+        totalCount = 0;
+        totalRssi = 0.0;
+    }
+
     void RSSITracker::RecordRSSI(double rssiDbm )
     {
         if (rssiDbm < MIN_RSSI) rssiDbm = MIN_RSSI;
         if (rssiDbm > MAX_RSSI) rssiDbm = MAX_RSSI;
 
-        int bucket = static_cast<int>((rssiDbm - MIN_RSSI) / BUCKET_SIZE);
+        int bucket = static_cast<int>((rssiDbm - MIN_RSSI) / bucketSize);
         if (bucket < 0) bucket = 0;
-        if (bucket >= NUM_BUCKETS) bucket = NUM_BUCKETS - 1;
+        if (bucket >= numBuckets) bucket = numBuckets - 1;
 
         rssiBuckets[bucket]++;
         totalCount++;
@@ -226,9 +242,9 @@ namespace ns3
                   << std::setw(10) << "Count"
                   << std::setw(10) << "Percentage" << "\n";
 
-        for (int i = 0; i < NUM_BUCKETS; ++i) {
-            double lower = MIN_RSSI + i * BUCKET_SIZE;
-            double upper = lower + BUCKET_SIZE;
+        for (int i = 0; i < numBuckets; ++i) {
+            double lower = MIN_RSSI + i * bucketSize;
+            double upper = lower + bucketSize;
             int count = rssiBuckets[i];
             double percent = (totalCount > 0) ? (100.0 * count / totalCount) : 0.0;
 
@@ -261,8 +277,8 @@ namespace ns3
 
             for (int i = 0; i < 10; ++i)
             {
-                double lower = MIN_RSSI + i * BUCKET_SIZE;
-                double upper = lower + BUCKET_SIZE;
+                double lower = MIN_RSSI + i * bucketSize;
+                double upper = lower + bucketSize;
                 std::ostringstream range;
                 range << std::fixed << std::setprecision(2) << lower << "-" << upper;
                 file << range.str() << " Count,"

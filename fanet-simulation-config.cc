@@ -18,7 +18,7 @@ namespace ns3
 
         // Top Level
         baseConfig.nClusters = config["nClusters"];
-        baseConfig.nClusterNodesStr = config["nClusterNodes"];
+        baseConfig.nClusterNodesStr = config["nClusterNodes"].get<std::string>();
         baseConfig.cycleDuration = config["cycleDuration"];
         baseConfig.netanimFilename = config["filename"];
         baseConfig.simulationDuration = config["simulationDuration"];
@@ -82,6 +82,11 @@ namespace ns3
         plrManagerConfig.timeoutConfig.maxRetryCount = config["networkStatistics"]["plrManager"]["maxRetryCount"];
         plrManagerConfig.timeoutConfig.timeout = config["networkStatistics"]["plrManager"]["timeout"];
 
+        // Simulation Statistics
+        simulationStatisticConfig.plrTrackerConfig.numBuckets = config["simulationStatistics"]["PLRTracker"]["numBuckets"];
+        simulationStatisticConfig.rttTrackerConfig.numBuckets = config["simulationStatistics"]["RTTTracker"]["numBuckets"];
+        simulationStatisticConfig.rttTrackerConfig.bucketSize = config["simulationStatistics"]["RTTTracker"]["bucketSize"];
+        simulationStatisticConfig.rssiTrackerConfig.numBuckets = config["simulationStatistics"]["RSSITracker"]["numBuckets"];
     }
 
     void FANETSimulationConfig::PrintConfig() const

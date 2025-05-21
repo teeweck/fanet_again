@@ -64,7 +64,6 @@ namespace ns3
         double timeout;
     } TimeoutConfig;
 
-
     typedef struct _congestionManagerConfig {
         uint32_t congestionThreshold;
         TimeoutConfig timeoutConfig;
@@ -75,6 +74,28 @@ namespace ns3
         double dataPktInterval;
         TimeoutConfig timeoutConfig;
     } PlrManagerConfig;
+
+    typedef struct _plrTrackerConfig {
+        std::string filename;
+        int numBuckets;
+    } PlrTrackerConfig;
+
+    typedef struct _rttTrackerConfig {
+        std::string filename;
+        int numBuckets;
+        double bucketSize;
+    } RttTrackerConfig;
+
+    typedef struct _rssiTrackerConfig {
+        std::string filename;
+        int numBuckets;
+    } RssiTrackerConfig;
+
+    typedef struct _simulationStatisticConfig {
+        PlrTrackerConfig plrTrackerConfig;
+        RttTrackerConfig rttTrackerConfig;
+        RssiTrackerConfig rssiTrackerConfig;
+    } SimulationStatisticConfig;
 
     class FANETSimulationConfig
     {
@@ -87,32 +108,11 @@ namespace ns3
 
             void PrintConfig() const;
 
-            std::unordered_map<std::string, WifiStandard> wifiStandardMap = {
-                {"WIFI_STANDARD_80211a", WIFI_STANDARD_80211a},
-                {"WIFI_STANDARD_80211b", WIFI_STANDARD_80211b},
-                {"WIFI_STANDARD_80211g", WIFI_STANDARD_80211g},
-                {"WIFI_STANDARD_80211p", WIFI_STANDARD_80211p},
-                {"WIFI_STANDARD_80211n", WIFI_STANDARD_80211n},
-                {"WIFI_STANDARD_80211ac", WIFI_STANDARD_80211ac},
-                {"WIFI_STANDARD_80211ax", WIFI_STANDARD_80211ax},
-                {"WIFI_STANDARD_80211ad", WIFI_STANDARD_80211ad},
-                {"WIFI_STANDARD_80211be", WIFI_STANDARD_80211be}
-            };
-
-            std::unordered_map<std::string, RoutingProtocol> routingProtocolMap = {
-                {"AODV", AODV},
-                {"OLSR", OLSR},
-                {"DSDV", DSDV},
-                {"DSR", DSR}
-            };
-
             // Overall Simulation Configurations
             BaseConfig baseConfig;
 
             // Application Configurations
             AppConfig appConfig;
-
-
 
             // Network Device Configurations
             double chUpdateInterval;
@@ -151,7 +151,28 @@ namespace ns3
             uint8_t nTimeout;
             uint8_t nMaxRetries;
 
+            // Simulation Statistic Configurations
+            SimulationStatisticConfig simulationStatisticConfig;
+
         private:
+            std::unordered_map<std::string, WifiStandard> wifiStandardMap = {
+                {"WIFI_STANDARD_80211a", WIFI_STANDARD_80211a},
+                {"WIFI_STANDARD_80211b", WIFI_STANDARD_80211b},
+                {"WIFI_STANDARD_80211g", WIFI_STANDARD_80211g},
+                {"WIFI_STANDARD_80211p", WIFI_STANDARD_80211p},
+                {"WIFI_STANDARD_80211n", WIFI_STANDARD_80211n},
+                {"WIFI_STANDARD_80211ac", WIFI_STANDARD_80211ac},
+                {"WIFI_STANDARD_80211ax", WIFI_STANDARD_80211ax},
+                {"WIFI_STANDARD_80211ad", WIFI_STANDARD_80211ad},
+                {"WIFI_STANDARD_80211be", WIFI_STANDARD_80211be}
+            };
+
+            std::unordered_map<std::string, RoutingProtocol> routingProtocolMap = {
+                {"AODV", AODV},
+                {"OLSR", OLSR},
+                {"DSDV", DSDV},
+                {"DSR", DSR}
+            };
             
     };
 }

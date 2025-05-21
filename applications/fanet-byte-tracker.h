@@ -6,42 +6,61 @@
 
 namespace ns3
 {
+    /// @brief Utility class to store number of bytes
     class BytesSent {
         public:
+            /// @brief Number of bytes
             uint32_t bytes;
+            /// @brief Number of kilobytes
             uint32_t kilobytes;
+            /// @brief Number of megabytes
             uint32_t megabytes;
+            /// @brief Number of gigabytes
             uint32_t gigabytes;
 
+            /// @brief Constructor of BytesSent
             BytesSent();
-            ~BytesSent();
+            /// @brief Destructor of BytesSent
+            virtual ~BytesSent();
 
+            /// @brief Method to add new number of bytes to the existing number of bytes
+            /// @param newBytes Bytes to add to current number of bytes
             void AddBytes(uint32_t newBytes);
+            
+            /// @brief Method to obtain the number of bytes in string format
+            /// @return Number of bytes in string format
             std::string GetBytesSentStr() const;
+
+            /// @brief Overloading of the + operator to enable to addition of 2 BytesSent class
+            /// @param other The other BytesSent class to add
+            /// @return Result of addition between 2 BytesSent
             BytesSent operator+(const BytesSent& other) const;
     };
 
+    /// @brief Class to help track the PLR across the network for the entire duration of the simulation
     class PLRTracker {
         private:
             std::vector<int> plrBuckets;
             uint64_t totalCount;
-        
+            int bucketCount;
+            double bucketWidth;
+
         public:
             PLRTracker();
             virtual ~PLRTracker();
+            void Setup(int numBuckets);
 
             void AddPLR(double plr);
             void PrintStats();
-            const std::vector<int>& GetBuckets() const;
-            int GetTotalCount();
             void AppendStatisticsToCSV(uint32_t nClusters, const std::string& clusterNodes, const std::string& filename);
     };
 
+
     class RTTTracker {
         private:
-            static const int NUM_BUCKETS = 10;
-            static constexpr double BUCKET_SIZE = 0.3; // 10 ms = 0.01 sec
-            int rttBuckets[NUM_BUCKETS] = {0};
+            int bucketCount = 10;
+            double bucketWidth = 0.3; // 10 ms = 0.01 sec
+            std::vector<int> rttBuckets;
             double totalRtt = 0.0;
             double minRtt = std::numeric_limits<double>::max();
             double maxRtt = std::numeric_limits<double>::lowest();
@@ -49,6 +68,7 @@ namespace ns3
         public:
             RTTTracker();
             virtual ~RTTTracker();
+            void Setup(int numBuckets, double bucketSize);
             void RecordRTT(double rttSeconds);
             void PrintStats();
             void AppendStatisticsToCSV(uint32_t nClusters, const std::string& clusterNodes, const std::string& filename);
@@ -56,21 +76,23 @@ namespace ns3
 
     class RSSITracker {
         private:
-            static const int NUM_BUCKETS = 10;
+            int numBuckets = 20;
             static constexpr int MIN_RSSI = -100;
             static constexpr int MAX_RSSI = 0;
-            static constexpr int BUCKET_SIZE = (MAX_RSSI - MIN_RSSI) / NUM_BUCKETS;
+            int bucketSize = (MAX_RSSI - MIN_RSSI) / numBuckets;
 
-            int rssiBuckets[NUM_BUCKETS] = {0};
+            std::vector<int> rssiBuckets;
             int totalCount = 0;
             double totalRssi = 0.0;
             double minRssi = std::numeric_limits<double>::max();
             double maxRssi = std::numeric_limits<double>::lowest();
+
+            
         
         public:
-            RSSITracker() = default;
+            RSSITracker();
             virtual ~RSSITracker() = default;
-
+            void Setup(int buckets);
             void RecordRSSI(double rssiDbm);
             void PrintStats();
             void AppendStatisticsToCSV(uint32_t nClusters, const std::string& clusterNodes, const std::string& filename);

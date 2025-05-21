@@ -231,7 +231,7 @@ namespace ns3
 
         Ptr<GDTApp> app = DynamicCast<GDTApp>(fanet->GDTNode.Get(0)->GetApplication(0));
         Simulator::Schedule(Seconds(38), &GDTApp::PrintCHTable, app);
-        Simulator::Schedule(Seconds(39.5), &NetworkStatisticInfo::PrintNetworkStatistics, app->netStatManager->m_networkStatisticInfo);
+        //Simulator::Schedule(Seconds(39.5), &NetworkStatisticInfo::PrintNetworkStatistics, app->netStatManager->m_networkStatisticInfo);
 
         Simulator::Stop(Seconds(configInstance->baseConfig.simulationDuration));
         Simulator::Run();
@@ -245,15 +245,13 @@ namespace ns3
         LatencyManager::m_rttTracker.PrintStats();
         RSSIManager::m_rssiTracker.PrintStats();
         CongestionManager::m_congestionStatusTracker.PrintStats();
-        PLRManager::m_plrTracker.AppendStatisticsToCSV(configInstance->baseConfig.nClusters, configInstance->baseConfig.nClusterNodesStr, "plr.csv");
-        LatencyManager::m_rttTracker.AppendStatisticsToCSV(configInstance->baseConfig.nClusters, configInstance->baseConfig.nClusterNodesStr, "rtt.csv");
-        RSSIManager::m_rssiTracker.AppendStatisticsToCSV(configInstance->baseConfig.nClusters, configInstance->baseConfig.nClusterNodesStr, "rssi.csv");
-        CongestionManager::m_congestionStatusTracker.AppendStatisticsToCSV(configInstance->baseConfig.nClusters, configInstance->baseConfig.nClusterNodesStr, "congestion.csv");
-        FANETCommunication::byteTracker.AppendStatisticToCSV(configInstance->baseConfig.nClusters, configInstance->baseConfig.nClusterNodesStr, "bytes.csv", "KB");
-        
 
-
-
+        FANETSimulationConfig* config = FANETSimulationConfig::GetInstance();
+        PLRManager::m_plrTracker.AppendStatisticsToCSV(config->baseConfig.nClusters, config->baseConfig.nClusterNodesStr, "plr.csv");
+        LatencyManager::m_rttTracker.AppendStatisticsToCSV(config->baseConfig.nClusters, config->baseConfig.nClusterNodesStr, "rtt.csv");
+        RSSIManager::m_rssiTracker.AppendStatisticsToCSV(config->baseConfig.nClusters, config->baseConfig.nClusterNodesStr, "rssi.csv");
+        CongestionManager::m_congestionStatusTracker.AppendStatisticsToCSV(config->baseConfig.nClusters, config->baseConfig.nClusterNodesStr, "congestion.csv");
+        FANETCommunication::byteTracker.AppendStatisticToCSV(config->baseConfig.nClusters, config->baseConfig.nClusterNodesStr, "bytes.csv", "KB");
         //FANETCommunication::byteTracker.AppendStatisticToCSV(nClusters, nClusterNodes[0], "incrementClusterNodes.csv");
     }
 

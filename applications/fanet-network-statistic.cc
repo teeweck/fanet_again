@@ -69,11 +69,13 @@ namespace ns3
         FANETSimulationConfig* config = FANETSimulationConfig::GetInstance();
         
         m_plrManager->Setup(config->baseConfig.nNodes, fanet, m_timeout, m_maxRetries);
-        
+        m_plrManager->m_plrTracker.Setup(config->simulationStatisticConfig.plrTrackerConfig.numBuckets);
         m_rssiManager->Setup(config->baseConfig.nNodes, fanet, m_timeout, m_maxRetries);
+        m_rssiManager->m_rssiTracker.Setup(config->simulationStatisticConfig.rssiTrackerConfig.numBuckets);
         m_netstatCollectionManager->Setup(m_timeout, m_maxRetries, 5);
 
         m_latencyManager->Setup(config->baseConfig.nNodes, fanet, config->latencyManagerConfig.timeout, config->latencyManagerConfig.maxRetryCount);
+        m_latencyManager->m_rttTracker.Setup(config->simulationStatisticConfig.rttTrackerConfig.numBuckets, config->simulationStatisticConfig.rttTrackerConfig.bucketSize);
 
         Ptr<WifiNetDevice> netDevice = DynamicCast<WifiNetDevice>(node->GetDevice(0));
         Ptr<TdmaWifiMac> mac;
