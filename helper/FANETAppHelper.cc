@@ -14,13 +14,6 @@ namespace ns3
             TypeId("ns3::FANETAppHelper")
                 .SetParent<ns3::Object>()
                 .AddConstructor<FANETAppHelper>()
-                .AddAttribute(
-                        "interval",
-                        "Interval before the next network statistic gathering",
-                        DoubleValue(7.0),
-                        MakeDoubleAccessor(&FANETAppHelper::m_interval),
-                        MakeDoubleChecker<double>()
-                    )
                     .AddAttribute( 
                         "timeout",
                         "Time before resending a request packet",
@@ -64,12 +57,9 @@ namespace ns3
                 //app->EnableInfoLog();
                 
                 app->packetProcessor->Setup(config->appConfig.pktProcDelay, config->appConfig.pktSendDelay);
-                app->netStatManager->SetAttribute("interval", DoubleValue(m_interval));
-                app->netStatManager->SetAttribute("timeout", DoubleValue(m_timeout));
-                app->netStatManager->SetAttribute("maxRetries", UintegerValue(m_maxRetries));
                 app->netStatManager->Setup(app->GetNode(), m_fanet);
-                app->netStatManager->StartNetStat(7.0);
-                app->netStatManager->m_netstatCollectionManager->StartGatherNetstat(7.0, 7.0);
+                app->netStatManager->StartNetStat(config->updateInterval);
+                app->netStatManager->m_netstatCollectionManager->StartGatherNetstat(config->netstatCollectionConfig.startTime, config->netstatCollectionConfig.interval);
             }     
         );
 
@@ -86,11 +76,8 @@ namespace ns3
                         //app->EnableInfoLog();
 
                         app->packetProcessor->Setup(config->appConfig.pktProcDelay, config->appConfig.pktSendDelay);
-                        app->netStatManager->SetAttribute("interval", DoubleValue(m_interval));
-                        app->netStatManager->SetAttribute("timeout", DoubleValue(m_timeout));
-                        app->netStatManager->SetAttribute("maxRetries", UintegerValue(m_maxRetries));
                         app->netStatManager->Setup(app->GetNode(), m_fanet);
-                        app->netStatManager->StartNetStat(7.0);
+                        app->netStatManager->StartNetStat(config->updateInterval);
                     }
                 ); 
             }

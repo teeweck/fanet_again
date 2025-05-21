@@ -69,7 +69,6 @@ namespace ns3
             // void InstallRSSITestNetworkBroadcast(double startTime, uint32_t srcClus, uint32_t srcClusNodeId);
 
         private:
-            double m_interval;
             double m_timeout;
             uint32_t m_maxRetries;
 

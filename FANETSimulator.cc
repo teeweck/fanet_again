@@ -290,10 +290,6 @@ namespace ns3
         ipv4->SetAttribute("baseNetworkAddress", Ipv4AddressValue(Ipv4Address(config["ipv4"]["baseNetworkAddress"].get<std::string>().c_str())));
         ipv4->SetAttribute("baseLinkAddress", Ipv4AddressValue(Ipv4Address(config["ipv4"]["baseLinkAddress"].get<std::string>().c_str())));
         ipv4->SetAttribute("baseSubnetMask", Ipv4MaskValue(Ipv4Mask(config["ipv4"]["baseSubnetMask"].get<std::string>().c_str())));
-
-        appHelper->SetAttribute("interval", DoubleValue(config["networkStatistics"]["interval"]));
-        appHelper->SetAttribute("timeout", DoubleValue(config["networkStatistics"]["timeout"]));
-        appHelper->SetAttribute("maxRetries", UintegerValue(config["networkStatistics"]["maxRetries"]));
     }
 }
 

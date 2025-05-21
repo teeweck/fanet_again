@@ -59,6 +59,14 @@ namespace ns3
         bool allowBroadcast;
     } AppConfig;
 
+    typedef struct _netstatCollectionConfig {
+        double startTime;
+        double timeout;
+        double interval;
+        double waitTime;
+        uint32_t maxRetryCount; 
+    } NetstatCollectionConfig;
+
     typedef struct _timeoutConfig {
         uint32_t maxRetryCount;
         double timeout;
@@ -154,14 +162,12 @@ namespace ns3
             Ipv4MaskValue baseSubnetMask;
 
             // Network Statistics Configurations
+            double updateInterval;
+            NetstatCollectionConfig netstatCollectionConfig;
             CongestionManagerConfig congestionManagerConfig;
             TimeoutConfig latencyManagerConfig;
             TimeoutConfig rssiManagerConfig;
             PlrManagerConfig plrManagerConfig;
-
-            double updateInterval;
-            uint8_t nTimeout;
-            uint8_t nMaxRetries;
 
             // Simulation Statistic Configurations
             SimulationStatisticConfig simulationStatisticConfig;

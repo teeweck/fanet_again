@@ -16,28 +16,7 @@ namespace ns3
         static TypeId tid = 
                 TypeId("NetworkStatisticManager")
                     .SetParent<ns3::Object>()
-                    .AddConstructor<NetworkStatisticManager>()
-                    .AddAttribute(
-                        "interval",
-                        "Interval before the next network statistic gathering",
-                        DoubleValue(7.0),
-                        MakeDoubleAccessor(&NetworkStatisticManager::m_interval),
-                        MakeDoubleChecker<double>()
-                    )
-                    .AddAttribute(
-                        "timeout",
-                        "Time before resending a request packet",
-                        DoubleValue(3.0),
-                        MakeDoubleAccessor(&NetworkStatisticManager::m_timeout),
-                        MakeDoubleChecker<double>()
-                    )
-                    .AddAttribute(
-                        "maxRetries",
-                        "Number of times to resend request packets",
-                        UintegerValue(0),
-                        MakeUintegerAccessor(&NetworkStatisticManager::m_maxRetries),
-                        MakeUintegerChecker<uint32_t>()
-                    );
+                    .AddConstructor<NetworkStatisticManager>();
 
         return tid;
     }
@@ -68,11 +47,11 @@ namespace ns3
 
         FANETSimulationConfig* config = FANETSimulationConfig::GetInstance();
         
-        m_plrManager->Setup(config->baseConfig.nNodes, fanet, m_timeout, m_maxRetries);
+        m_plrManager->Setup(config->baseConfig.nNodes, fanet, config->plrManagerConfig.timeoutConfig.timeout, config->plrManagerConfig.timeoutConfig.maxRetryCount);
         m_plrManager->m_plrTracker.Setup(config->simulationStatisticConfig.plrTrackerConfig.numBuckets);
-        m_rssiManager->Setup(config->baseConfig.nNodes, fanet, m_timeout, m_maxRetries);
+        
+        m_rssiManager->Setup(config->baseConfig.nNodes, fanet, config->rssiManagerConfig.timeout, config->rssiManagerConfig.maxRetryCount);
         m_rssiManager->m_rssiTracker.Setup(config->simulationStatisticConfig.rssiTrackerConfig.numBuckets);
-        m_netstatCollectionManager->Setup(m_timeout, m_maxRetries, 5);
 
         m_latencyManager->Setup(config->baseConfig.nNodes, fanet, config->latencyManagerConfig.timeout, config->latencyManagerConfig.maxRetryCount);
         m_latencyManager->m_rttTracker.Setup(config->simulationStatisticConfig.rttTrackerConfig.numBuckets, config->simulationStatisticConfig.rttTrackerConfig.bucketSize);
@@ -83,6 +62,8 @@ namespace ns3
         CongestionManagerConfig congestConfig = config->congestionManagerConfig;
         m_congestionManager->Setup(config->baseConfig.nNodes, fanet, mac, congestConfig.congestionThreshold, congestConfig.timeoutConfig.timeout, congestConfig.timeoutConfig.maxRetryCount);
         
+        NetstatCollectionConfig netstatConfig = config->netstatCollectionConfig;
+        m_netstatCollectionManager->Setup(netstatConfig.timeout, netstatConfig.maxRetryCount, netstatConfig.waitTime);
         m_app = DynamicCast<FANETApplication>(node->GetApplication(0));
     }
 

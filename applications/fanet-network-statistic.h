@@ -39,10 +39,6 @@ namespace ns3
             
 
         private:
-
-            double m_interval;
-            double m_timeout;
-            uint32_t m_maxRetries;
             Ptr<WifiNetDevice> netDevice;
             Ptr<FANETApplication> m_app;
 
