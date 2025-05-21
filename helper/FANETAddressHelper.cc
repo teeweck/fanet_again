@@ -181,7 +181,6 @@ namespace ns3
             Ptr<Ipv4> ipv4 = node->GetObject<Ipv4>();
             if (ipv4)
             {
-                // Assuming you want the first non-loopback address
                 for (uint32_t i = 0; i < ipv4->GetNInterfaces(); ++i)
                 {
                     for (uint32_t j = 0; j < ipv4->GetNAddresses(i); ++j)
