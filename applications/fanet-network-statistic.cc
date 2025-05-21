@@ -38,6 +38,7 @@ namespace ns3
 
     void NetworkStatisticManager::Setup(Ptr<Node> node, Ptr<FANETTopologyHelper> fanet)
     {
+        // Aggregate so that GetObject works for all these
         node->AggregateObject(m_rssiManager);
         node->AggregateObject(m_congestionManager);
         node->AggregateObject(m_plrManager);
@@ -47,6 +48,7 @@ namespace ns3
 
         FANETSimulationConfig* config = FANETSimulationConfig::GetInstance();
         
+        // Set up all the netstat maanagers
         m_plrManager->Setup(config->baseConfig.nNodes, fanet, config->plrManagerConfig.timeoutConfig.timeout, config->plrManagerConfig.timeoutConfig.maxRetryCount);
         m_plrManager->m_plrTracker.Setup(config->simulationStatisticConfig.plrTrackerConfig.numBuckets);
         
