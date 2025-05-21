@@ -69,7 +69,7 @@ namespace ns3
 
         std::ofstream file(filename, std::ios::app);
         if (!file.is_open()) {
-            NS_LOG_ERROR("Failed to open CSV file: " << filename);
+            NS_LOG_UNCOND("Failed to open CSV file: " << filename);
             return;
         }
 
@@ -89,7 +89,7 @@ namespace ns3
         }
 
         file << nClusters << "," << clusterNodes << ",";
-        for (int i = 0; i < 10; i++)
+        for (int i = 0; i < bucketCount; i++)
         {
             double percent = (totalCount > 0) ? (100.0 * plrBuckets[i] / totalCount) : 0.0;
             file << plrBuckets[i] << "," << percent << ",";
@@ -186,7 +186,7 @@ namespace ns3
         }
 
         file << nClusters << "," << clusterNodes << ",";
-        for (int i = 0; i < 10; i++)
+        for (int i = 0; i < bucketCount; i++)
         {
             double percent = (totalCount > 0) ? (100.0 * rttBuckets[i] / totalCount) : 0.0;
             file << rttBuckets[i] << "," << percent << ",";
@@ -275,7 +275,7 @@ namespace ns3
         {
             file << "nClusters,clusterNodes,";
 
-            for (int i = 0; i < 10; ++i)
+            for (int i = 0; i < numBuckets; ++i)
             {
                 double lower = MIN_RSSI + i * bucketSize;
                 double upper = lower + bucketSize;
@@ -289,7 +289,7 @@ namespace ns3
         }
 
         file << nClusters << "," << clusterNodes << ",";
-        for (int i = 0; i < 10; i++)
+        for (int i = 0; i < numBuckets; i++)
         {
             double percent = (totalCount > 0) ? (100.0 * rssiBuckets[i] / totalCount) : 0.0;
             file << rssiBuckets[i] << "," << percent << ",";

@@ -91,10 +91,22 @@ namespace ns3
         int numBuckets;
     } RssiTrackerConfig;
 
+    typedef struct _congestionTrackerConfig {
+        std::string filename;
+    } CongestionTrackerConfig;
+
+    typedef struct _byteTrackerConfig {
+        std::string filename;
+        std::string units;
+    } ByteTrackerConfig;
+
     typedef struct _simulationStatisticConfig {
+        bool enableDataSaving;
+        ByteTrackerConfig byteTrackerConfig;
         PlrTrackerConfig plrTrackerConfig;
         RttTrackerConfig rttTrackerConfig;
         RssiTrackerConfig rssiTrackerConfig;
+        CongestionTrackerConfig congestionTrackerConfig;
     } SimulationStatisticConfig;
 
     class FANETSimulationConfig

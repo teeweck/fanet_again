@@ -83,10 +83,17 @@ namespace ns3
         plrManagerConfig.timeoutConfig.timeout = config["networkStatistics"]["plrManager"]["timeout"];
 
         // Simulation Statistics
+        simulationStatisticConfig.enableDataSaving = config["simulationStatistics"]["enableDataSaving"];
+        simulationStatisticConfig.byteTrackerConfig.filename = config["simulationStatistics"]["byteTracker"]["filename"].get<std::string>();
+        simulationStatisticConfig.byteTrackerConfig.units = config["simulationStatistics"]["byteTracker"]["units"].get<std::string>();
         simulationStatisticConfig.plrTrackerConfig.numBuckets = config["simulationStatistics"]["PLRTracker"]["numBuckets"];
+        simulationStatisticConfig.plrTrackerConfig.filename = config["simulationStatistics"]["PLRTracker"]["filename"].get<std::string>();
         simulationStatisticConfig.rttTrackerConfig.numBuckets = config["simulationStatistics"]["RTTTracker"]["numBuckets"];
         simulationStatisticConfig.rttTrackerConfig.bucketSize = config["simulationStatistics"]["RTTTracker"]["bucketSize"];
+        simulationStatisticConfig.rttTrackerConfig.filename = config["simulationStatistics"]["RTTTracker"]["filename"].get<std::string>();
         simulationStatisticConfig.rssiTrackerConfig.numBuckets = config["simulationStatistics"]["RSSITracker"]["numBuckets"];
+        simulationStatisticConfig.rssiTrackerConfig.filename = config["simulationStatistics"]["RSSITracker"]["filename"].get<std::string>();
+        simulationStatisticConfig.congestionTrackerConfig.filename = config["simulationStatistics"]["CongestionStatusTracker"]["filename"].get<std::string>();
     }
 
     void FANETSimulationConfig::PrintConfig() const

@@ -235,7 +235,6 @@ namespace ns3
 
         Simulator::Stop(Seconds(configInstance->baseConfig.simulationDuration));
         Simulator::Run();
-        Simulator::Destroy();
 
         //std::cout << "Press Enter to display statistics..." << std::endl;
         //std::cin.get();  // Waits until Enter is pressed
@@ -247,12 +246,16 @@ namespace ns3
         CongestionManager::m_congestionStatusTracker.PrintStats();
 
         FANETSimulationConfig* config = FANETSimulationConfig::GetInstance();
-        PLRManager::m_plrTracker.AppendStatisticsToCSV(config->baseConfig.nClusters, config->baseConfig.nClusterNodesStr, "plr.csv");
-        LatencyManager::m_rttTracker.AppendStatisticsToCSV(config->baseConfig.nClusters, config->baseConfig.nClusterNodesStr, "rtt.csv");
-        RSSIManager::m_rssiTracker.AppendStatisticsToCSV(config->baseConfig.nClusters, config->baseConfig.nClusterNodesStr, "rssi.csv");
-        CongestionManager::m_congestionStatusTracker.AppendStatisticsToCSV(config->baseConfig.nClusters, config->baseConfig.nClusterNodesStr, "congestion.csv");
-        FANETCommunication::byteTracker.AppendStatisticToCSV(config->baseConfig.nClusters, config->baseConfig.nClusterNodesStr, "bytes.csv", "KB");
-        //FANETCommunication::byteTracker.AppendStatisticToCSV(nClusters, nClusterNodes[0], "incrementClusterNodes.csv");
+        if (config->simulationStatisticConfig.enableDataSaving)
+        {
+            PLRManager::m_plrTracker.AppendStatisticsToCSV(config->baseConfig.nClusters, config->baseConfig.nClusterNodesStr, config->simulationStatisticConfig.plrTrackerConfig.filename);
+            LatencyManager::m_rttTracker.AppendStatisticsToCSV(config->baseConfig.nClusters, config->baseConfig.nClusterNodesStr, config->simulationStatisticConfig.rttTrackerConfig.filename);
+            RSSIManager::m_rssiTracker.AppendStatisticsToCSV(config->baseConfig.nClusters, config->baseConfig.nClusterNodesStr, config->simulationStatisticConfig.rssiTrackerConfig.filename);
+            CongestionManager::m_congestionStatusTracker.AppendStatisticsToCSV(config->baseConfig.nClusters, config->baseConfig.nClusterNodesStr, config->simulationStatisticConfig.congestionTrackerConfig.filename);
+            FANETCommunication::byteTracker.AppendStatisticToCSV(config->baseConfig.nClusters, config->baseConfig.nClusterNodesStr, config->simulationStatisticConfig.byteTrackerConfig.filename, config->simulationStatisticConfig.byteTrackerConfig.units);
+        }
+        
+        Simulator::Destroy();
     }
 
     void FANETSimulator::SetupSimulation(std::string jsonFilePath)
