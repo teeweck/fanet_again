@@ -40,14 +40,6 @@ namespace ns3
         return cluster;
     }
 
-    // void FANETTopologyHelper::StoreClusterMembers(uint32_t nClusters)
-    // {
-    //     for (uint32_t i = 0; i < nClusters; i++){
-
-    //         clustersCMNodes.push_back(clusters[i]);
-    //     }
-    // }
-
     void FANETTopologyHelper::CreateClusters(uint32_t nClusters, std::vector<uint32_t> nClusterNodes)
     {
         for (uint32_t i = 0; i < nClusters; i++)

@@ -12,7 +12,7 @@
 // Current most of the methods in this manager has alot of lines might want to break it into small methods in the future
 namespace ns3
 {
-    NS_LOG_COMPONENT_DEFINE("FANETPlr");
+    NS_LOG_COMPONENT_DEFINE("PLRManager");
 
     PLRTracker PLRManager::m_plrTracker;
 

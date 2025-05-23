@@ -40,7 +40,6 @@ namespace ns3
             [this](Ptr<GDTApp> app) {
                 FANETSimulationConfig* config = FANETSimulationConfig::GetInstance();
                 app->SetPort(config->appConfig.gdtPort);
-                //app->EnableInfoLog();
                 
                 // Set up the packetProcessor and netStatManager
                 app->packetProcessor->Setup(config->appConfig.pktProcDelay, config->appConfig.pktSendDelay);
@@ -63,7 +62,6 @@ namespace ns3
                     [this, i](Ptr<ClusterNodeApp> app) {
                         FANETSimulationConfig* config = FANETSimulationConfig::GetInstance();
                         app->SetUp(m_ipv4->GDTInterface.GetAddress(0), m_fanet->clusters[i], m_ipv4->clustersInterfaces[i], config->appConfig.clusterPort, i, m_ipv4->GetClusterBaseIP(i));
-                        //app->EnableInfoLog();
 
                         app->packetProcessor->Setup(config->appConfig.pktProcDelay, config->appConfig.pktSendDelay);
                         app->netStatManager->Setup(app->GetNode(), m_fanet);
@@ -98,6 +96,7 @@ namespace ns3
 
         uint32_t destNodeId = srcNode->GetId();
 
+        // Assumes that base network subnet is 255.255.255.0
         Ipv4Address clustBroadcastAddr = Ipv4Address(m_ipv4->clustersInterfaces[srcClus].GetAddress(srcClusNodeId).Get() | 0x000000FF);
 
         RunTest(service, srcNode, startTime, destNodeId, clustBroadcastAddr, pktsToSend, interval);
