@@ -96,6 +96,22 @@ namespace ns3
             olsrConfig.hnaInterval   = Time(Seconds(olsrJson["HnaInterval"]));
             olsrConfig.willingness   = olsrJson["Willingness"];
         }
+        else if (routingProtocol == RoutingProtocol::DSDV)
+        {
+            auto dsdvJson = config["router"]["dsdv"];
+            
+            dsdvConfig.periodicUpdateInterval  = Time(Seconds(dsdvJson["PeriodicUpdateInterval"]));
+            dsdvConfig.settlingTime            = Time(Seconds(dsdvJson["SettlingTime"]));
+            dsdvConfig.maxQueueLen             = dsdvJson["MaxQueueLen"];
+            dsdvConfig.maxQueuedPacketsPerDst = dsdvJson["MaxQueuedPacketsPerDst"];
+            dsdvConfig.maxQueueTime           = Time(Seconds(dsdvJson["MaxQueueTime"]));
+            dsdvConfig.enableBuffering        = dsdvJson["EnableBuffering"];
+            dsdvConfig.enableWST              = dsdvJson["EnableWST"];
+            dsdvConfig.holdtimes              = dsdvJson["Holdtimes"];
+            dsdvConfig.weightedFactor         = dsdvJson["WeightedFactor"];
+            dsdvConfig.enableRouteAggregation = dsdvJson["EnableRouteAggregation"];
+            dsdvConfig.routeAggregationTime   = Time(Seconds(dsdvJson["RouteAggregationTime"]));
+        }
  
 
         // IP Config

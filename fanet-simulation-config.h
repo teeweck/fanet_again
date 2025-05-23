@@ -152,6 +152,21 @@ namespace ns3
         uint32_t willingness; // 0 - never, 1 - low, 3 - default, 6 - high, 7 - always
     } OlsrConfig;
 
+
+    typedef struct _DsdvConfig {
+        Time periodicUpdateInterval;
+        Time settlingTime;
+        uint32_t maxQueueLen;
+        uint32_t maxQueuedPacketsPerDst;
+        Time maxQueueTime;
+        bool enableBuffering;
+        bool enableWST;
+        uint32_t holdtimes;
+        double weightedFactor;
+        bool enableRouteAggregation;
+        Time routeAggregationTime;
+    } DsdvConfig;
+
     class FANETSimulationConfig
     {
         public:
@@ -192,7 +207,7 @@ namespace ns3
             RoutingProtocol routingProtocol;
             AodvConfig aodvConfig;
             OlsrConfig olsrConfig;
-            
+            DsdvConfig dsdvConfig;
 
 
             // Fanet Addressing Configurations

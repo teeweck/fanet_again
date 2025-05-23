@@ -105,9 +105,21 @@ namespace ns3
 
     void FANETRoutingHelper::SetDSDV(NodeContainer nodes){
         DsdvHelper dsdv;
+        DsdvConfig config = FANETSimulationConfig::GetInstance()->dsdvConfig;
 
-        // Adjust dsdv parameters here
-        
+        // Adjust DSDV parameters here
+        dsdv.Set("PeriodicUpdateInterval", TimeValue(config.periodicUpdateInterval));
+        dsdv.Set("SettlingTime", TimeValue(config.settlingTime));
+        dsdv.Set("MaxQueueLen", UintegerValue(config.maxQueueLen));
+        dsdv.Set("MaxQueuedPacketsPerDst", UintegerValue(config.maxQueuedPacketsPerDst));
+        dsdv.Set("MaxQueueTime", TimeValue(config.maxQueueTime));
+        dsdv.Set("EnableBuffering", BooleanValue(config.enableBuffering));
+        dsdv.Set("EnableWST", BooleanValue(config.enableWST));
+        dsdv.Set("Holdtimes", UintegerValue(config.holdtimes));
+        dsdv.Set("WeightedFactor", DoubleValue(config.weightedFactor));
+        dsdv.Set("EnableRouteAggregation", BooleanValue(config.enableRouteAggregation));
+        dsdv.Set("RouteAggregationTime", TimeValue(config.routeAggregationTime));
+
         this->list.Add(dsdv, 100);
         InstallInternetStackToAllNodes(nodes);
     }
