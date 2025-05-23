@@ -1,7 +1,6 @@
 {
   "nClusters": 3,
   "nClusterNodes": "3 3 3",
-  "nNodes": 10,
   "cycleDuration": 200,
   "filename": "hello.xml",
   "simulationDuration": 40,
@@ -33,17 +32,68 @@
     "centerY": 200.0
   },
   "router": {
-    "routingProtocol": "AODV"
+    "routingProtocol": "AODV",
+    "aodv": {
+      "HelloInterval": 1,
+      "TtlStart": 1,
+      "TtlIncrement": 2,
+      "TtlThreshold": 7,
+      "TimeoutBuffer": 2,
+      "RreqRetries": 2,
+      "RreqRateLimit": 10,
+      "RerrRateLimit": 10,
+      "NodeTraversalTime": 40,
+      "NextHopWait": 50,
+      "ActiveRouteTimeout": 3,
+      "MyRouteTimeout": 11.2,
+      "BlackListTimeout": 5.6,
+      "DeletePeriod": 15,
+      "NetDiameter": 35,
+      "NetTraversalTime": 2.8,
+      "PathDiscoveryTime": 5.6,
+      "MaxQueueLen": 64,
+      "MaxQueueTime": 30,
+      "AllowedHelloLoss": 2,
+      "GratuitousReply": true,
+      "DestinationOnly": false,
+      "EnableHello": true,
+      "EnableBroadcast": true
+    },
+    "olsr": {
+      "HelloInterval": 2.0,
+      "TcInterval": 5.0,
+      "MidInterval": 5.0,
+      "HnaInterval": 5.0,
+      "Willingness": 3
+    },
+    "dsdv": {
+      "PeriodicUpdateInterval": 15,
+      "SettlingTime": 5,
+      "MaxQueueLen": 500,
+      "MaxQueuedPacketsPerDst": 5,
+      "MaxQueueTime": 30,
+      "EnableBuffering": true,
+      "EnableWST": true,
+      "Holdtimes": 3,
+      "WeightedFactor": 0.875,
+      "EnableRouteAggregation": false,
+      "RouteAggregationTime": 1
+    }
   },
   "ipv4": {
     "baseNetworkAddress": "10.1.0.0",
     "baseLinkAddress": "10.2.0.0",
     "baseSubnetMask": "255.255.255.0"
   },
-  "networkStatistics": {
-    "interval": 7.0,
-    "timeout": 7,
-    "maxRetries": 3,
+"networkStatistics": {
+    "netstatUpdateInterval": 5.0,
+    "netstatCollection": {
+      "startTime": 7.0,
+      "interval": 7.0,
+      "maxRetryCount": 3,
+      "timeout": 7.0,
+      "waitTime": 5.0
+    },
     "congestionManager": {
       "congestionThreshold": 10,
       "maxRetryCount": 3,
@@ -65,17 +115,23 @@
     }
   },
   "simulationStatistics": {
+    "enableDataSaving": true,
     "byteTracker": {
-      "filename": "byteTracker.csv"
+      "filename": "byteTracker.csv",
+      "units": "bytes"
     },
     "PLRTracker": {
-      "filename": "plrTracker.csv"
+      "filename": "plrTracker.csv",
+      "numBuckets": 10
     },
     "RTTTracker": {
-      "filename": "rttTracker.csv"
+      "filename": "rttTracker.csv",
+      "numBuckets": 10,
+      "bucketSize": 0.3
     },
     "RSSITracker": {
-      "filename": "rssiTracker.csv"
+      "filename": "rssiTracker.csv",
+      "numBuckets": 10
     },
     "CongestionStatusTracker": {
       "filename": "congestionStatusTracker.csv"
