@@ -55,7 +55,48 @@ namespace ns3
         centerY = config["mobility"]["centerY"];
 
         // Routing
-        routingProtocol = config["router"]["routingProtocol"];
+        routingProtocol = routingProtocolMap[config["router"]["routingProtocol"].get<std::string>()];
+
+        // AODV
+        if (routingProtocol == RoutingProtocol::AODV) {
+            auto aodvJson = config["router"]["aodv"];
+
+            aodvConfig.helloInterval = Time(Seconds(aodvJson["HelloInterval"]));
+            aodvConfig.ttlStart = aodvJson["TtlStart"];
+            aodvConfig.ttlIncrement = aodvJson["TtlIncrement"];
+            aodvConfig.ttlThreshold = aodvJson["TtlThreshold"];
+            aodvConfig.timeoutBuffer = aodvJson["TimeoutBuffer"];
+            aodvConfig.rreqRetries = aodvJson["RreqRetries"];
+            aodvConfig.rreqRateLimit = aodvJson["RreqRateLimit"];
+            aodvConfig.rerrRateLimit = aodvJson["RerrRateLimit"];
+            aodvConfig.nodeTraversalTime = Time(MilliSeconds(aodvJson["NodeTraversalTime"]));
+            aodvConfig.nextHopWait = Time(MilliSeconds(aodvJson["NextHopWait"]));
+            aodvConfig.activeRouteTimeout = Time(Seconds(aodvJson["ActiveRouteTimeout"]));
+            aodvConfig.myRouteTimeout = Time(Seconds(aodvJson["MyRouteTimeout"]));
+            aodvConfig.blackListTimeout = Time(Seconds(aodvJson["BlackListTimeout"]));
+            aodvConfig.deletePeriod = Time(Seconds(aodvJson["DeletePeriod"]));
+            aodvConfig.netDiameter = aodvJson["NetDiameter"];
+            aodvConfig.netTraversalTime = Time(Seconds(aodvJson["NetTraversalTime"]));
+            aodvConfig.pathDiscoveryTime = Time(Seconds(aodvJson["PathDiscoveryTime"]));
+            aodvConfig.maxQueueLen = aodvJson["MaxQueueLen"];
+            aodvConfig.maxQueueTime = Time(Seconds(aodvJson["MaxQueueTime"]));
+            aodvConfig.allowedHelloLoss = aodvJson["AllowedHelloLoss"];
+            aodvConfig.gratuitousReply = aodvJson["GratuitousReply"];
+            aodvConfig.destinationOnly = aodvJson["DestinationOnly"];
+            aodvConfig.enableHello = aodvJson["EnableHello"];
+            aodvConfig.enableBroadcast = aodvJson["EnableBroadcast"];
+        }
+        else if (routingProtocol == RoutingProtocol::OLSR)
+        {
+            auto olsrJson = config["router"]["olsr"];
+            olsrConfig.helloInterval = Time(Seconds(olsrJson["HelloInterval"]));
+            olsrConfig.helloInterval = Time(Seconds(olsrJson["HelloInterval"]));
+            olsrConfig.tcInterval    = Time(Seconds(olsrJson["TcInterval"]));
+            olsrConfig.midInterval   = Time(Seconds(olsrJson["MidInterval"]));
+            olsrConfig.hnaInterval   = Time(Seconds(olsrJson["HnaInterval"]));
+            olsrConfig.willingness   = olsrJson["Willingness"];
+        }
+ 
 
         // IP Config
         baseNetworkAddress = Ipv4Address(config["ipv4"]["baseNetworkAddress"].get<std::string>().c_str());

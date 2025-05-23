@@ -1,9 +1,11 @@
 #include "FANETRoutingHelper.h"
+#include "ns3/core-module.h"
 #include "ns3/aodv-module.h"
 #include "ns3/dsdv-module.h"
 #include "ns3/olsr-module.h"
 #include "ns3/dsr-module.h"
 #include "ns3/ff-mac-common.h"
+#include "ns3/fanet-simulation-config.h"
 
 namespace ns3
 {
@@ -38,27 +40,66 @@ namespace ns3
 
     }
 
+    void FANETRoutingHelper::SetRoutingProtocol(RoutingProtocol protocol)
+    {
+        m_protocol = protocol;
+    }
+
     void FANETRoutingHelper::InstallInternetStackToAllNodes(NodeContainer nodes){
         this->internet.SetRoutingHelper(this->list);
         this->internet.Install(nodes);
     }
 
-    void FANETRoutingHelper::SetAODV(NodeContainer nodes){
+    void FANETRoutingHelper::SetAODV(NodeContainer nodes) {
         AodvHelper aodv;
+        AodvConfig config = FANETSimulationConfig::GetInstance()->aodvConfig;
 
-        // Adjust aodv parameters here
+        // Set all AODV parameters explicitly
+        aodv.Set("HelloInterval", TimeValue(config.helloInterval));
+        aodv.Set("TtlStart", UintegerValue(config.ttlStart));
+        aodv.Set("TtlIncrement", UintegerValue(config.ttlIncrement));
+        aodv.Set("TtlThreshold", UintegerValue(config.ttlThreshold));
+        aodv.Set("TimeoutBuffer", UintegerValue(config.timeoutBuffer));
+        aodv.Set("RreqRetries", UintegerValue(config.rreqRetries));
+        aodv.Set("RreqRateLimit", UintegerValue(config.rreqRateLimit));
+        aodv.Set("RerrRateLimit", UintegerValue(config.rerrRateLimit));
+        aodv.Set("NodeTraversalTime", TimeValue(config.nodeTraversalTime));  
+        aodv.Set("NextHopWait", TimeValue(config.nextHopWait));            
+        aodv.Set("ActiveRouteTimeout", TimeValue(config.activeRouteTimeout));
+        aodv.Set("MyRouteTimeout", TimeValue(config.myRouteTimeout));
+        aodv.Set("BlackListTimeout", TimeValue(config.blackListTimeout));
+        aodv.Set("DeletePeriod", TimeValue(config.deletePeriod));
+        aodv.Set("NetDiameter", UintegerValue(config.netDiameter));
+        aodv.Set("NetTraversalTime", TimeValue(config.netTraversalTime));
+        aodv.Set("PathDiscoveryTime", TimeValue(config.pathDiscoveryTime));
+        aodv.Set("MaxQueueLen", UintegerValue(config.maxQueueLen));
+        aodv.Set("MaxQueueTime", TimeValue(config.maxQueueTime));
+        aodv.Set("AllowedHelloLoss", UintegerValue(config.allowedHelloLoss));
+        aodv.Set("GratuitousReply", BooleanValue(config.gratuitousReply));
+        aodv.Set("DestinationOnly", BooleanValue(config.destinationOnly));
+        aodv.Set("EnableHello", BooleanValue(config.enableHello));
+        aodv.Set("EnableBroadcast", BooleanValue(config.enableBroadcast));
 
-        this->list.Add (aodv, 100);
+        // Add AODV routing protocol to the helper list with priority 100
+        this->list.Add(aodv, 100);
 
+        // Install the internet stack with this routing protocol to all nodes
         InstallInternetStackToAllNodes(nodes);
     }
 
+
     void FANETRoutingHelper::SetOLSR(NodeContainer nodes){
-        OlsrHelper oslr;
+        OlsrHelper olsr;
+        OlsrConfig config = FANETSimulationConfig::GetInstance()->olsrConfig;
 
         // Adjust OSLR parameters here
+        olsr.Set("HelloInterval", TimeValue(config.helloInterval));
+        olsr.Set("TcInterval", TimeValue(config.tcInterval));
+        olsr.Set("MidInterval", TimeValue(config.midInterval));
+        olsr.Set("HnaInterval", TimeValue(config.hnaInterval));
+        olsr.Set("Willingness", EnumValue(config.willingness));
         
-        this->list.Add(oslr, 100);
+        this->list.Add(olsr, 100);
         InstallInternetStackToAllNodes(nodes);
     }
 
@@ -70,15 +111,6 @@ namespace ns3
         this->list.Add(dsdv, 100);
         InstallInternetStackToAllNodes(nodes);
     }
-
-    // void FANETRoutingHelper::SetDSR(NodeContainer nodes){
-    //     DsrHelper dsr;
-
-    //     // Adjust dsr parameters here
-        
-    //     this->list.Add(dsr, 100);
-    //     InstallInternetStackToAllNodes(nodes);
-    // }
 
     RoutingProtocol FANETRoutingHelper::GetRoutingProtocol() { return m_protocol; }
 

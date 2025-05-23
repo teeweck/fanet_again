@@ -117,6 +117,41 @@ namespace ns3
         CongestionTrackerConfig congestionTrackerConfig;
     } SimulationStatisticConfig;
 
+    typedef struct _aodvConfig {
+        Time helloInterval;
+        uint16_t ttlStart;
+        uint16_t ttlIncrement;
+        uint16_t ttlThreshold;
+        uint16_t timeoutBuffer;
+        uint32_t rreqRetries;
+        uint32_t rreqRateLimit;
+        uint32_t rerrRateLimit;
+        Time nodeTraversalTime;
+        Time nextHopWait;
+        Time activeRouteTimeout;
+        Time myRouteTimeout;
+        Time blackListTimeout;
+        Time deletePeriod;
+        uint32_t netDiameter;
+        Time netTraversalTime;
+        Time pathDiscoveryTime;
+        uint32_t maxQueueLen;
+        Time maxQueueTime;
+        uint16_t allowedHelloLoss;
+        bool gratuitousReply;
+        bool destinationOnly;
+        bool enableHello;
+        bool enableBroadcast;
+    } AodvConfig;
+
+    typedef struct _olsrConfig {
+        ns3::Time helloInterval;   // HELLO messages emission interval
+        ns3::Time tcInterval;      // TC messages emission interval
+        ns3::Time midInterval;     // MID messages emission interval
+        ns3::Time hnaInterval;     // HNA messages emission interval
+        uint32_t willingness; // 0 - never, 1 - low, 3 - default, 6 - high, 7 - always
+    } OlsrConfig;
+
     class FANETSimulationConfig
     {
         public:
@@ -154,7 +189,11 @@ namespace ns3
             double centerY;
 
             // Routing Configurations
-            std::string routingProtocol;
+            RoutingProtocol routingProtocol;
+            AodvConfig aodvConfig;
+            OlsrConfig olsrConfig;
+            
+
 
             // Fanet Addressing Configurations
             Ipv4Address baseNetworkAddress;

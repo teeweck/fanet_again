@@ -94,8 +94,8 @@ namespace ns3
 
     void FANETSimulator::SetRoutingProtocol()
     {
+        this->router->SetRoutingProtocol(FANETSimulationConfig::GetInstance()->routingProtocol);
         this->router->InstallRoutingProtocol(this->fanet->allNodes);
-
     }
 
     void FANETSimulator::AssignAddress()
@@ -230,14 +230,14 @@ namespace ns3
         // Simulator::Schedule(Seconds(39.5), &NetworkStatisticInfo::PrintNetworkStatistics, app->netStatManager->m_networkStatisticInfo);
 
         Ptr<GDTApp> app = DynamicCast<GDTApp>(fanet->GDTNode.Get(0)->GetApplication(0));
-        Simulator::Schedule(Seconds(38), &GDTApp::PrintCHTable, app);
-        //Simulator::Schedule(Seconds(39.5), &NetworkStatisticInfo::PrintNetworkStatistics, app->netStatManager->m_networkStatisticInfo);
+        //Simulator::Schedule(Seconds(38), &GDTApp::PrintCHTable, app);
+        Simulator::Schedule(Seconds(39.5), &NetworkStatisticInfo::PrintNetworkStatistics, app->netStatManager->m_networkStatisticInfo);
 
         Simulator::Stop(Seconds(configInstance->baseConfig.simulationDuration));
         Simulator::Run();
 
-        //std::cout << "Press Enter to display statistics..." << std::endl;
-        //std::cin.get();  // Waits until Enter is pressed
+        // std::cout << "Press Enter to display statistics..." << std::endl;
+        // std::cin.get();  // Waits until Enter is pressed
 
         NS_LOG_UNCOND(FANETCommunication::byteTracker.GetBytesSentStatistic());
         PLRManager::m_plrTracker.PrintStats();
@@ -262,7 +262,7 @@ namespace ns3
     {
         configInstance = FANETSimulationConfig::GetInstance();
         configInstance->LoadFromJson(jsonFilePath);
-        configInstance->PrintConfig();
+        //configInstance->PrintConfig();
 
         std::ifstream file(jsonFilePath);
         json config;
@@ -284,8 +284,6 @@ namespace ns3
 
         mobility->SetAttribute("centerX", DoubleValue(config["mobility"]["centerX"]));
         mobility->SetAttribute("centerY", DoubleValue(config["mobility"]["centerY"]));
-
-        router->SetAttribute("routingProtocol", EnumValue(routingProtocolMap[config["router"]["routingProtocol"].get<std::string>()]));
         
         ipv4->SetAttribute("baseNetworkAddress", Ipv4AddressValue(Ipv4Address(config["ipv4"]["baseNetworkAddress"].get<std::string>().c_str())));
         ipv4->SetAttribute("baseLinkAddress", Ipv4AddressValue(Ipv4Address(config["ipv4"]["baseLinkAddress"].get<std::string>().c_str())));
