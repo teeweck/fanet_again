@@ -84,6 +84,7 @@ namespace ns3
 
     void FANETSimulator::InstallDevices()
     {
+        //this->fanetDevices->Setup(FANETSimulationConfig::GetInstance()->deviceConfig);
         this->fanetDevices->SetupGDTWifi(this->fanet->GDTNode);
         this->fanetDevices->SetupClustersWifi(this->fanet->clusters);
         this->fanetDevices->SetUpLinksWifi(this->fanet);

@@ -41,8 +41,8 @@ namespace ns3
         deviceConfig.txPowerEnd = config["fanetDevices"]["txPowerEnd"];
 
         deviceConfig.wifiStandard = GetEnumFromMap(wifiStandardMap, config["fanetDevices"]["wifiStandard"], "Invalid WiFi standard");
-        deviceConfig.propagationLossModel = config["fanetDevices"]["wifiChannelPropagationDelay"];
-        deviceConfig.wifiChannelPropagationDelay = config["fanetDevices"]["propagationLossModel"];
+        deviceConfig.propagationLossModel = config["fanetDevices"]["propagationLossModel"];
+        deviceConfig.wifiChannelPropagationDelay = config["fanetDevices"]["wifiChannelPropagationDelay"];
         deviceConfig.macType = config["fanetDevices"]["macType"];
 
         // Mobility 

@@ -6,6 +6,7 @@
 #include "ns3/FANETTopologyHelper.h"
 #include "ns3/FANETAddressHelper.h"
 #include "ns3/FANETAnimationHelper.h"
+#include "ns3/fanet-simulation-config.h"
 
 
 #include <cstdint>
@@ -33,8 +34,8 @@ namespace ns3
         std::string propagationLossModel; /**< Propagation loss model used. */
         std::string macType; /**< MAC type used. */
 
-        Ptr<ns3::PropagationLossModel> CreatePropLossModel(std::string model);
-        Ptr<ns3::PropagationDelayModel> CreatePropDelayModel(std::string model);
+        static Ptr<ns3::PropagationLossModel> CreatePropLossModel(std::string model);
+        static Ptr<ns3::PropagationDelayModel> CreatePropDelayModel(std::string model);
 
     public:
         WifiHelper wifi; /**< WiFi helper for device configuration. */
@@ -56,7 +57,6 @@ namespace ns3
          */
         ~FANETDeviceHelper();
 
-        void Setup();
 
         /**
          * @brief Sets up WiFi for the GDT node.
