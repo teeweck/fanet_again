@@ -28,15 +28,13 @@ namespace ns3
         double m_txPowerStart;
         double m_txPowerEnd;
 
-        WifiStandard clusterWifiStandard = WIFI_STANDARD_80211b; /**< WiFi standard used for clusters. */
-        std::string clusterWifiChannelPropagationDelay; /**< Propagation delay model for cluster WiFi channels. */
-        std::string clusterPropagationLossModel; /**< Propagation loss model for clusters. */
-        std::string clusterMacType; /**< MAC type used for cluster devices. */
+        WifiStandard wifiStandard = WIFI_STANDARD_80211b; /**< WiFi standard used. */
+        std::string wifiChannelPropagationDelay; /**< Propagation delay model for WiFi channels. */
+        std::string propagationLossModel; /**< Propagation loss model used. */
+        std::string macType; /**< MAC type used. */
 
-        WifiStandard linkWifiStandard = WIFI_STANDARD_80211b; /**< WiFi standard used for links. */
-        std::string linkWifiChannelPropagationDelay; /**< Propagation delay model for link WiFi channels. */
-        std::string linkPropagationLossModel; /**< Propagation loss model for links. */
-        std::string linkMacType; /**< MAC type used for link devices. */
+        Ptr<ns3::PropagationLossModel> CreatePropLossModel(std::string model);
+        Ptr<ns3::PropagationDelayModel> CreatePropDelayModel(std::string model);
 
     public:
         WifiHelper wifi; /**< WiFi helper for device configuration. */
@@ -58,15 +56,7 @@ namespace ns3
          */
         ~FANETDeviceHelper();
 
-        /**
-         * @brief Configures default WiFi settings.
-         */
-        void DefaultWifi();
-
-        /**
-         * @brief Configures TDMA-based WiFi settings.
-         */
-        void TdmaWifi();
+        void Setup();
 
         /**
          * @brief Sets up WiFi for the GDT node.

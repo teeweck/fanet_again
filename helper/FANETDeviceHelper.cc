@@ -4,6 +4,7 @@
 #include "ns3/FANETHeader.h"
 #include <iostream>
 #include "ns3/gdt-app.h"
+#include "ns3/fanet-simulation-config.h"
 
 namespace ns3
 {
@@ -17,10 +18,10 @@ namespace ns3
             TypeId("ns3::FANETDeviceHelper")
                 .SetParent<ns3::Object>()
                 .AddConstructor<FANETDeviceHelper>()
-                .AddAttribute(  "clusterWifiStandard",
-                                "Wifi standard to use for clusters",
+                .AddAttribute(  "WifiStandard",
+                                "Wifi standard to use",
                                 EnumValue(WIFI_STANDARD_80211b),
-                                MakeEnumAccessor(&FANETDeviceHelper::clusterWifiStandard),
+                                MakeEnumAccessor(&FANETDeviceHelper::wifiStandard),
                                 MakeEnumChecker(
                                     WIFI_STANDARD_UNSPECIFIED, "WIFI_STANDARD_UNSPECIFIED",
                                     WIFI_STANDARD_80211a, "WIFI_STANDARD_80211A",
@@ -33,58 +34,24 @@ namespace ns3
                                     WIFI_STANDARD_80211ax, "WIFI_STANDARD_80211AX",
                                     WIFI_STANDARD_80211be, "WIFI_STANDARD_80211BE"
                                 ))
-                .AddAttribute(  "clusterWifiChannelPropagationDelay",
-                                "Propagation delay model of cluster wifi",
+                .AddAttribute(  "WifiChannelPropagationDelay",
+                                "Propagation delay model of wifi",
                                 StringValue("ns3::ConstantSpeedPropagationDelayModel"),
-                                MakeStringAccessor(&FANETDeviceHelper::clusterWifiChannelPropagationDelay),
+                                MakeStringAccessor(&FANETDeviceHelper::wifiChannelPropagationDelay),
                                 MakeStringChecker()
                                 )
-                .AddAttribute(  "clusterPropagationLossModel",
-                                "Propagation loss model of cluster wifi",
+                .AddAttribute(  "PropagationLossModel",
+                                "Propagation loss model of wifi",
                                 StringValue("ns3::FriisPropagationLossModel"),
-                                MakeStringAccessor(&FANETDeviceHelper::clusterPropagationLossModel),
+                                MakeStringAccessor(&FANETDeviceHelper::propagationLossModel),
                                 MakeStringChecker()
                                 )
-                .AddAttribute(  "clusterMacType",
-                                "MAC type of the cluster",
+                .AddAttribute(  "MacType",
+                                "MAC type to use",
                                 StringValue("ns3::TdmaWifiMac"),
-                                MakeStringAccessor(&FANETDeviceHelper::clusterMacType),
+                                MakeStringAccessor(&FANETDeviceHelper::macType),
                                 MakeStringChecker()
                                 )      
-                .AddAttribute(  "linkWifiStandard",
-                                "Wifi standard to use for links",
-                                EnumValue(WIFI_STANDARD_80211b),
-                                MakeEnumAccessor(&FANETDeviceHelper::linkWifiStandard),
-                                MakeEnumChecker(
-                                    WIFI_STANDARD_UNSPECIFIED, "WIFI_STANDARD_UNSPECIFIED",
-                                    WIFI_STANDARD_80211a, "WIFI_STANDARD_80211A",
-                                    WIFI_STANDARD_80211b, "WIFI_STANDARD_80211B",
-                                    WIFI_STANDARD_80211g, "WIFI_STANDARD_80211G",
-                                    WIFI_STANDARD_80211p, "WIFI_STANDARD_80211P",
-                                    WIFI_STANDARD_80211n, "WIFI_STANDARD_80211N",
-                                    WIFI_STANDARD_80211ac, "WIFI_STANDARD_80211AC",
-                                    WIFI_STANDARD_80211ad, "WIFI_STANDARD_80211AD",
-                                    WIFI_STANDARD_80211ax, "WIFI_STANDARD_80211AX",
-                                    WIFI_STANDARD_80211be, "WIFI_STANDARD_80211BE"
-                                ))
-                .AddAttribute(  "linkWifiChannelPropagationDelay",
-                                "Propagation delay model of link wifi",
-                                StringValue("ns3::ConstantSpeedPropagationDelayModel"),
-                                MakeStringAccessor(&FANETDeviceHelper::linkWifiChannelPropagationDelay),
-                                MakeStringChecker()
-                                )
-                .AddAttribute(  "linkPropagationLossModel",
-                                "Propagation loss model of link wifi",
-                                StringValue("ns3::FriisPropagationLossModel"),
-                                MakeStringAccessor(&FANETDeviceHelper::linkPropagationLossModel),
-                                MakeStringChecker()
-                                )
-                .AddAttribute(  "linkMacType",
-                                "MAC type of the link",
-                                StringValue("ns3::TdmaWifiMac"),
-                                MakeStringAccessor(&FANETDeviceHelper::linkMacType),
-                                MakeStringChecker()
-                                )
                 .AddAttribute(  "chUpdateInterval",
                                 "Seconds before checking if there is a need to change the cluster head",
                                 DoubleValue(5.0),
@@ -112,32 +79,18 @@ namespace ns3
 
     }
 
-    void FANETDeviceHelper::DefaultWifi() {
-        clusterWifiStandard = WIFI_STANDARD_80211b;
-        clusterWifiChannelPropagationDelay = "ns3::ConstantSpeedPropagationDelayModel";
-        clusterPropagationLossModel = "ns3::FriisPropagationLossModel";
-        clusterMacType = "ns3::AdhocWifiMac";
-    }
-
-    void FANETDeviceHelper::TdmaWifi(){
-        clusterWifiStandard = WIFI_STANDARD_80211b;
-        clusterWifiChannelPropagationDelay = "ns3::ConstantSpeedPropagationDelayModel";
-        clusterPropagationLossModel = "ns3::FriisPropagationLossModel";
-        clusterMacType = "ns3::TdmaWifiMac";
-    }
-
     void FANETDeviceHelper::SetupGDTWifi(NodeContainer GDTNode)
     {
-        wifi.SetStandard(clusterWifiStandard);
+        wifi.SetStandard(wifiStandard);
         //wifi.SetRemoteStationManager("ns3::ConstantRateWifiManager", "DataMode", StringValue("DsssRate11Mbps"), "ControlMode", StringValue("DsssRate11Mbps"));
         
         // Create a separate WiFi channel for the dedicated GDT WiFi device
         YansWifiChannelHelper wifiChannelGDT;
-        if (!clusterWifiChannelPropagationDelay.empty()) {
-            wifiChannelGDT.SetPropagationDelay(clusterWifiChannelPropagationDelay);
+        if (!wifiChannelPropagationDelay.empty()) {
+            wifiChannelGDT.SetPropagationDelay(wifiChannelPropagationDelay);
         }
-        if (!clusterPropagationLossModel.empty()) {
-            wifiChannelGDT.AddPropagationLoss(clusterPropagationLossModel);
+        if (!propagationLossModel.empty()) {
+            wifiChannelGDT.AddPropagationLoss(propagationLossModel);
         }
 
         // Setup the PHY layer for the GDT WiFi device
@@ -146,7 +99,7 @@ namespace ns3
 
         // Configure the MAC layer for AdHoc mode
         WifiMacHelper wifiMacAdHocGDT;
-        wifiMacAdHocGDT.SetType(clusterMacType, "Ssid", SsidValue(Ssid("GDT-WiFi")));
+        wifiMacAdHocGDT.SetType(macType, "Ssid", SsidValue(Ssid("GDT-WiFi")));
 
         // Install the WiFi device on the GDT node
         NetDeviceContainer gdtWiFiDevice = wifi.Install(wifiPhyGDT, wifiMacAdHocGDT, GDTNode.Get(0));
@@ -157,7 +110,7 @@ namespace ns3
 
     void FANETDeviceHelper::SetupClustersWifi(std::vector<NodeContainer> clusters) {
         // Ensure the WiFi standard is set
-        wifi.SetStandard(clusterWifiStandard);
+        wifi.SetStandard(wifiStandard);
         //wifi.SetRemoteStationManager("ns3::ConstantRateWifiManager", "DataMode", StringValue("DsssRate11Mbps"), "ControlMode", StringValue("DsssRate11Mbps"));
 
         // Install WiFi devices for each cluster
@@ -166,11 +119,11 @@ namespace ns3
             // Create a unique Wi-Fi channel for this cluster
             YansWifiChannelHelper wifiChannelCM;
             
-            if (!clusterWifiChannelPropagationDelay.empty()) {
-                wifiChannelCM.SetPropagationDelay(clusterWifiChannelPropagationDelay);
+            if (!wifiChannelPropagationDelay.empty()) {
+                wifiChannelCM.SetPropagationDelay(wifiChannelPropagationDelay);
             }
-            if (!clusterPropagationLossModel.empty()) {
-                wifiChannelCM.AddPropagationLoss(clusterPropagationLossModel);
+            if (!propagationLossModel.empty()) {
+                wifiChannelCM.AddPropagationLoss(propagationLossModel);
             }
 
             // Setup the PHY layer for this cluster with the unique channel
@@ -188,7 +141,7 @@ namespace ns3
 
             // Configure the MAC layer for AdHoc (for both GDT and CH)
             WifiMacHelper wifiMacCM;
-            wifiMacCM.SetType(clusterMacType, "Ssid", SsidValue(Ssid(ssid)));
+            wifiMacCM.SetType(macType, "Ssid", SsidValue(Ssid(ssid)));
 
             // Install WiFi devices on nodes in the current cluster
             NetDeviceContainer clusterDevices = wifi.Install(wifiPhyCluster, wifiMacCM, clusters[i]);
@@ -201,7 +154,7 @@ namespace ns3
     // Create the link for nodes to the GDT to prepare for dynamic assignment of CH during the simulation
     void FANETDeviceHelper::SetUpLinksWifi(Ptr<FANETTopologyHelper> fanet) {
         // Ensure the WiFi standard is set
-        wifi.SetStandard(linkWifiStandard);
+        wifi.SetStandard(wifiStandard);
         //wifi.SetRemoteStationManager("ns3::ConstantRateWifiManager", "DataMode", StringValue("DsssRate11Mbps"), "ControlMode", StringValue("DsssRate11Mbps"));
 
         for (size_t i = 0; i < fanet->clusters.size(); i++){
@@ -218,11 +171,11 @@ namespace ns3
                 
                 // Create a separate WiFi channel for the link between cluster node and GDT 
                 YansWifiChannelHelper wifiChannelLink;
-                if (!linkWifiChannelPropagationDelay.empty()) {
-                    wifiChannelLink.SetPropagationDelay(clusterWifiChannelPropagationDelay);
+                if (!wifiChannelPropagationDelay.empty()) {
+                    wifiChannelLink.SetPropagationDelay(wifiChannelPropagationDelay);
                 }
-                if (!linkPropagationLossModel.empty()) {
-                    wifiChannelLink.AddPropagationLoss(clusterPropagationLossModel);
+                if (!propagationLossModel.empty()) {
+                    wifiChannelLink.AddPropagationLoss(propagationLossModel);
                 }
 
                 // Setup the PHY layer for CH-GDT links
@@ -235,7 +188,7 @@ namespace ns3
 
                 // Configure the MAC layer for AdHoc (for both GDT and CH)
                 WifiMacHelper wifiMacAdHoc;
-                wifiMacAdHoc.SetType(linkMacType, "Ssid", SsidValue(Ssid(ssid)));
+                wifiMacAdHoc.SetType(macType, "Ssid", SsidValue(Ssid(ssid)));
 
                 // Install the WiFi device on the GDT node (AdHoc mode)
                 NetDeviceContainer adhocDeviceGDT = wifi.Install(wifiPhyLink, wifiMacAdHoc, fanet->GDTNode.Get(0));  
@@ -490,6 +443,62 @@ namespace ns3
         {
             std::cout << "Mac Address: " << entry.first << ", Node ID: " << entry.second << std::endl;
         }
+    }
+
+    Ptr<ns3::PropagationLossModel> FANETDeviceHelper::CreatePropLossModel(std::string model)
+    {
+        FANETSimulationConfig* config = FANETSimulationConfig::GetInstance();
+        if (model == "ns3::FriisPropagationLossModel")
+        {
+            Ptr<FriisPropagationLossModel> lossModel = CreateObject<FriisPropagationLossModel>();
+            lossModel->SetFrequency(5.150e9);
+            lossModel->SetSystemLoss(1.0);
+            lossModel->SetMinLoss(0.0);
+            return lossModel;
+        }
+        else if (model == "ns3::TwoRayGroundPropagationLossModel")
+        {
+            Ptr<TwoRayGroundPropagationLossModel> lossModel = CreateObject<TwoRayGroundPropagationLossModel>();
+            lossModel->SetFrequency(5.150e9);
+            lossModel->SetSystemLoss(1.0);
+            lossModel->SetMinDistance(0.5);
+            lossModel->SetHeightAboveZ(0);
+            return lossModel;
+        }
+        else if (model == "ns3::NakagamiPropagationLossModel")
+        {
+            Ptr<NakagamiPropagationLossModel> lossModel = CreateObject<NakagamiPropagationLossModel>();
+            // Set distance thresholds for the piecewise model
+            lossModel->SetAttribute("Distance1", DoubleValue(80.0));   // up to this, use m0
+            lossModel->SetAttribute("Distance2", DoubleValue(200.0));  // up to this, use m1; beyond this, use m2
+
+            // Set the m parameters (fading severity)
+            lossModel->SetAttribute("m0", DoubleValue(1.5));   // for d < Distance1
+            lossModel->SetAttribute("m1", DoubleValue(0.75));  // for Distance1 <= d < Distance2
+            lossModel->SetAttribute("m2", DoubleValue(0.75));  // for d >= Distance2
+            return lossModel;
+        } 
+        else if (model == "ns3::LogDistancePropagationLossModel")
+        {
+            Ptr<LogDistancePropagationLossModel> lossModel = CreateObject<LogDistancePropagationLossModel>();
+            lossModel->SetPathLossExponent(3.0);
+            lossModel->SetReference(1.0, 46.6777);
+            return lossModel;
+        }
+        else
+            NS_FATAL_ERROR("Unsupported PropagationLossModel: " << config->deviceConfig.propagationLossModel);
+    }
+
+    Ptr<ns3::PropagationDelayModel> CreatePropDelayModel(std::string model)
+    {
+        FANETSimulationConfig* config = FANETSimulationConfig::GetInstance();
+        if (model == "ns3::ConstantSpeedPropagationDelayModel")
+        {
+            Ptr<ConstantSpeedPropagationDelayModel> delayModel = CreateObject<ConstantSpeedPropagationDelayModel>();
+            delayModel->SetSpeed(299792458);
+            return delayModel;
+        }
+        NS_FATAL_ERROR("Unsupported PropagationDelayModel: " << config->deviceConfig.wifiChannelPropagationDelay);
     }
 }
 

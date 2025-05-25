@@ -167,6 +167,18 @@ namespace ns3
         Time routeAggregationTime;
     } DsdvConfig;
 
+
+    typedef struct _deviceConfig {
+        double chUpdateInterval;
+        double txPowerStart;
+        double txPowerEnd;
+
+        WifiStandard wifiStandard = WIFI_STANDARD_80211b; /**< WiFi standard used for clusters. */
+        std::string wifiChannelPropagationDelay; /**< Propagation delay model for cluster WiFi channels. */
+        std::string propagationLossModel; /**< Propagation loss model for clusters. */
+        std::string macType; /**< MAC type used for cluster devices. */
+    } DeviceConfig;
+
     class FANETSimulationConfig
     {
         public:
@@ -185,19 +197,7 @@ namespace ns3
             AppConfig appConfig;
 
             // Network Device Configurations
-            double chUpdateInterval;
-            double txPowerStart;
-            double txPowerEnd;
-
-            WifiStandard clusterWifiStandard = WIFI_STANDARD_80211b; /**< WiFi standard used for clusters. */
-            std::string clusterWifiChannelPropagationDelay; /**< Propagation delay model for cluster WiFi channels. */
-            std::string clusterPropagationLossModel; /**< Propagation loss model for clusters. */
-            std::string clusterMacType; /**< MAC type used for cluster devices. */
-
-            WifiStandard linkWifiStandard = WIFI_STANDARD_80211b; /**< WiFi standard used for links. */
-            std::string linkWifiChannelPropagationDelay; /**< Propagation delay model for link WiFi channels. */
-            std::string linkPropagationLossModel; /**< Propagation loss model for links. */
-            std::string linkMacType; /**< MAC type used for link devices. */
+            DeviceConfig deviceConfig;
 
             // Mobility Configurations
             double centerX;

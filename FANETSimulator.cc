@@ -269,18 +269,6 @@ namespace ns3
         file >> config;
 
         Setup();
- 
-        fanetDevices->SetAttribute("chUpdateInterval", DoubleValue(config["fanetDevices"]["chUpdateInterval"]));
-        fanetDevices->SetAttribute("clusterWifiStandard", EnumValue(wifiStandardMap[config["fanetDevices"]["clusterWifiStandard"].get<std::string>()]));
-        fanetDevices->SetAttribute("clusterWifiChannelPropagationDelay", StringValue(config["fanetDevices"]["clusterWifiChannelPropagationDelay"].get<std::string>()));
-        fanetDevices->SetAttribute("clusterPropagationLossModel", StringValue(config["fanetDevices"]["clusterPropagationLossModel"].get<std::string>()));
-        fanetDevices->SetAttribute("clusterMacType", StringValue(config["fanetDevices"]["clusterMacType"].get<std::string>()));
-        fanetDevices->SetAttribute("linkWifiStandard", EnumValue(wifiStandardMap[config["fanetDevices"]["linkWifiStandard"].get<std::string>()]));
-        fanetDevices->SetAttribute("linkWifiChannelPropagationDelay", StringValue(config["fanetDevices"]["linkWifiChannelPropagationDelay"].get<std::string>()));
-        fanetDevices->SetAttribute("linkPropagationLossModel", StringValue(config["fanetDevices"]["linkPropagationLossModel"].get<std::string>()));
-        fanetDevices->SetAttribute("linkMacType", StringValue(config["fanetDevices"]["linkMacType"].get<std::string>()));
-        fanetDevices->SetAttribute("txPowerStart", DoubleValue(config["fanetDevices"]["txPowerStart"]));
-        fanetDevices->SetAttribute("txPowerEnd", DoubleValue(config["fanetDevices"]["txPowerEnd"]));
 
         mobility->SetAttribute("centerX", DoubleValue(config["mobility"]["centerX"]));
         mobility->SetAttribute("centerY", DoubleValue(config["mobility"]["centerY"]));

@@ -36,19 +36,14 @@ namespace ns3
         appConfig.allowBroadcast = config["appData"]["allowBroadcast"];
 
         // Devices
-        chUpdateInterval = config["fanetDevices"]["chUpdateInterval"];
-        txPowerStart = config["fanetDevices"]["txPowerStart"];
-        txPowerEnd = config["fanetDevices"]["txPowerEnd"];
+        deviceConfig.chUpdateInterval = config["fanetDevices"]["chUpdateInterval"];
+        deviceConfig.txPowerStart = config["fanetDevices"]["txPowerStart"];
+        deviceConfig.txPowerEnd = config["fanetDevices"]["txPowerEnd"];
 
-        clusterWifiStandard = GetEnumFromMap(wifiStandardMap, config["fanetDevices"]["clusterWifiStandard"], "Invalid WiFi standard");
-        clusterWifiChannelPropagationDelay = config["fanetDevices"]["clusterWifiChannelPropagationDelay"];
-        clusterPropagationLossModel = config["fanetDevices"]["clusterPropagationLossModel"];
-        clusterMacType = config["fanetDevices"]["clusterMacType"];
-
-        linkWifiStandard = GetEnumFromMap(wifiStandardMap, config["fanetDevices"]["linkWifiStandard"], "Invalid WiFi standard");
-        linkWifiChannelPropagationDelay = config["fanetDevices"]["linkWifiChannelPropagationDelay"];
-        linkPropagationLossModel = config["fanetDevices"]["linkPropagationLossModel"];
-        linkMacType = config["fanetDevices"]["linkMacType"];
+        deviceConfig.wifiStandard = GetEnumFromMap(wifiStandardMap, config["fanetDevices"]["wifiStandard"], "Invalid WiFi standard");
+        deviceConfig.propagationLossModel = config["fanetDevices"]["wifiChannelPropagationDelay"];
+        deviceConfig.wifiChannelPropagationDelay = config["fanetDevices"]["propagationLossModel"];
+        deviceConfig.macType = config["fanetDevices"]["macType"];
 
         // Mobility 
         centerX = config["mobility"]["centerX"];
@@ -183,17 +178,13 @@ namespace ns3
 
         // Device Config
         NS_LOG_UNCOND("\n[Device Config]");
-        NS_LOG_UNCOND("chUpdateInterval: " << chUpdateInterval);
-        NS_LOG_UNCOND("txPowerStart: " << txPowerStart);
-        NS_LOG_UNCOND("txPowerEnd: " << txPowerEnd);
-        NS_LOG_UNCOND("clusterWifiStandard: " << clusterWifiStandard);
-        NS_LOG_UNCOND("clusterWifiChannelPropagationDelay: " << clusterWifiChannelPropagationDelay);
-        NS_LOG_UNCOND("clusterPropagationLossModel: " << clusterPropagationLossModel);
-        NS_LOG_UNCOND("clusterMacType: " << clusterMacType);
-        NS_LOG_UNCOND("linkWifiStandard: " << linkWifiStandard);
-        NS_LOG_UNCOND("linkWifiChannelPropagationDelay: " << linkWifiChannelPropagationDelay);
-        NS_LOG_UNCOND("linkPropagationLossModel: " << linkPropagationLossModel);
-        NS_LOG_UNCOND("linkMacType: " << linkMacType);
+        NS_LOG_UNCOND("chUpdateInterval: " << deviceConfig.chUpdateInterval);
+        NS_LOG_UNCOND("txPowerStart: " << deviceConfig.txPowerStart);
+        NS_LOG_UNCOND("txPowerEnd: " << deviceConfig.txPowerEnd);
+        NS_LOG_UNCOND("WifiStandard: " << deviceConfig.wifiStandard);
+        NS_LOG_UNCOND("WifiChannelPropagationDelay: " << deviceConfig.wifiChannelPropagationDelay);
+        NS_LOG_UNCOND("PropagationLossModel: " << deviceConfig.propagationLossModel);
+        NS_LOG_UNCOND("MacType: " << deviceConfig.macType);
 
         // Mobility
         NS_LOG_UNCOND("\n[Mobility]");
