@@ -74,7 +74,7 @@ namespace ns3
          * @param mask Subnet mask.
          * @param nClusters Number of clusters in the network.
          */
-        void SetUp(Ipv4Address network, Ipv4Address linkNetwork, Ipv4Mask mask, uint32_t nClusters);
+        void SetUp(Ipv4Address network, Ipv4Address linkNetwork, Ipv4Mask mask);
 
         /**
          * @brief Assigns IP addresses to GDT and cluster devices.

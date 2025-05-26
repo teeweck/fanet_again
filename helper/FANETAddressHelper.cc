@@ -18,7 +18,7 @@ namespace ns3
 
     }
 
-    void FANETAddressHelper::SetUp(Ipv4Address network, Ipv4Address linkNetwork, Ipv4Mask mask, uint32_t nClusters){
+    void FANETAddressHelper::SetUp(Ipv4Address network, Ipv4Address linkNetwork, Ipv4Mask mask){
         this->network = network;
         this->linkNetwork = linkNetwork;
         this->mask = mask;

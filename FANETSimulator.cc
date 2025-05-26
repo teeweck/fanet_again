@@ -101,6 +101,7 @@ namespace ns3
 
     void FANETSimulator::AssignAddress()
     {
+        this->ipv4->SetUp(configInstance->baseNetworkAddress, configInstance->baseLinkAddress, configInstance->baseSubnetMask);
         this->ipv4->SetBases(this->fanetDevices->GDTDevice,  this->fanetDevices->clustersDevices, this->fanetDevices->clustersLinkDevices);
         FANETAddressHelper::MapNodeIdtoIpv4(fanet->allNodes);
         FANETAddressHelper::MapIpv4ToNodeId(fanet->allNodes);
@@ -270,10 +271,6 @@ namespace ns3
         file >> config;
 
         Setup();
-        
-        ipv4->SetAttribute("baseNetworkAddress", Ipv4AddressValue(Ipv4Address(config["ipv4"]["baseNetworkAddress"].get<std::string>().c_str())));
-        ipv4->SetAttribute("baseLinkAddress", Ipv4AddressValue(Ipv4Address(config["ipv4"]["baseLinkAddress"].get<std::string>().c_str())));
-        ipv4->SetAttribute("baseSubnetMask", Ipv4MaskValue(Ipv4Mask(config["ipv4"]["baseSubnetMask"].get<std::string>().c_str())));
     }
 }
 

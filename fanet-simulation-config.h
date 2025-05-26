@@ -272,7 +272,7 @@ namespace ns3
             // Fanet Addressing Configurations
             Ipv4Address baseNetworkAddress;
             Ipv4Address baseLinkAddress;
-            Ipv4MaskValue baseSubnetMask;
+            Ipv4Mask baseSubnetMask;
 
             // Network Statistics Configurations
             double updateInterval;
