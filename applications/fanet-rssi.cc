@@ -149,6 +149,12 @@ namespace ns3
             m_rssiTracker.RecordRSSI(rssiData["rssi"]);
         }
 
+        std::map<uint32_t, ns3::RSSIData> ownRssi = app->netStatManager->m_networkStatisticInfo->GetOwnRSSI();
+        for (const auto& entry : ownRssi) {
+            const ns3::RSSIData& rssiData = entry.second;
+            m_rssiTracker.RecordRSSI(rssiData.rssi);  
+        }
+
         app->netStatManager->m_networkStatisticInfo->StoreNetworkRSSI(header->GetNodeId(), nodeRSSI);
         app->netStatManager->m_networkStatisticInfo->StoreNetworkRSSI(app->GetNode()->GetId(), app->netStatManager->m_networkStatisticInfo->GetOwnRSSI());
 
