@@ -38,7 +38,11 @@ namespace ns3
         
         // Create a separate WiFi channel for the dedicated GDT WiFi device
         Ptr<PropagationDelayModel> delayModel = CreatePropDelayModel(config->deviceConfig.wifiChannelPropagationDelay);
-        Ptr<PropagationLossModel> lossModel = CreatePropLossModel(config->deviceConfig.propagationLossModel);
+        Ptr<PropagationLossModel> lossModel = CreatePropLossModel(config->deviceConfig.propagationLossModel1);
+        if (config->deviceConfig.propagationLossModel2 != "nil")
+        {
+            lossModel->SetNext(CreatePropLossModel(config->deviceConfig.propagationLossModel2));
+        }
 
         // Create and configure the channel
         Ptr<YansWifiChannel> wifiChannel = CreateObject<YansWifiChannel>();
@@ -48,6 +52,10 @@ namespace ns3
         // Setup the PHY layer for the GDT WiFi device
         YansWifiPhyHelper wifiPhyGDT;
         wifiPhyGDT.SetChannel(wifiChannel);
+
+        wifiPhyGDT.Set("TxPowerStart", DoubleValue(config->deviceConfig.txPowerStart));
+        wifiPhyGDT.Set("TxPowerEnd", DoubleValue(config->deviceConfig.txPowerEnd));
+        wifiPhyGDT.Set("RxSensitivity", DoubleValue(config->deviceConfig.rxSensitivity));
 
         // Configure the MAC layer for AdHoc mode
         WifiMacHelper wifiMacAdHocGDT;
@@ -71,8 +79,11 @@ namespace ns3
             
             // Create a unique Wi-Fi channel for this cluster
             Ptr<PropagationDelayModel> delayModel = CreatePropDelayModel(config->deviceConfig.wifiChannelPropagationDelay);
-            Ptr<PropagationLossModel> lossModel = CreatePropLossModel(config->deviceConfig.propagationLossModel);
-
+            Ptr<PropagationLossModel> lossModel = CreatePropLossModel(config->deviceConfig.propagationLossModel1);
+            if (config->deviceConfig.propagationLossModel2 != "nil")
+            {
+                lossModel->SetNext(CreatePropLossModel(config->deviceConfig.propagationLossModel2));
+            }
             // Create and configure the channel
             Ptr<YansWifiChannel> wifiChannel = CreateObject<YansWifiChannel>();
             wifiChannel->SetPropagationLossModel(lossModel);
@@ -81,10 +92,12 @@ namespace ns3
             // Setup the PHY layer for this cluster with the unique channel
             YansWifiPhyHelper wifiPhyCluster;
             wifiPhyCluster.SetChannel(wifiChannel);
+            
 
             // TODO: Change this to be able to be manually set by user
             wifiPhyCluster.Set("TxPowerStart", DoubleValue(config->deviceConfig.txPowerStart));
             wifiPhyCluster.Set("TxPowerEnd", DoubleValue(config->deviceConfig.txPowerEnd));
+            wifiPhyCluster.Set("RxSensitivity", DoubleValue(config->deviceConfig.rxSensitivity));
 
             // Configure SSID for the cluster
             std::ostringstream ssidStream;
@@ -124,16 +137,23 @@ namespace ns3
                 
                 // Create a separate WiFi channel for the link between cluster node and GDT 
                 Ptr<PropagationDelayModel> delayModel = CreatePropDelayModel(config->deviceConfig.wifiChannelPropagationDelay);
-                Ptr<PropagationLossModel> lossModel = CreatePropLossModel(config->deviceConfig.propagationLossModel);
-
+                Ptr<PropagationLossModel> lossModel = CreatePropLossModel(config->deviceConfig.propagationLossModel1);
+                if (config->deviceConfig.propagationLossModel2 != "nil")
+                {
+                    lossModel->SetNext(CreatePropLossModel(config->deviceConfig.propagationLossModel2));
+                }
                 // Create and configure the channel
                 Ptr<YansWifiChannel> wifiChannel = CreateObject<YansWifiChannel>();
                 wifiChannel->SetPropagationLossModel(lossModel);
                 wifiChannel->SetPropagationDelayModel(delayModel);
+                
 
                 // Setup the PHY layer for CH-GDT links
                 YansWifiPhyHelper wifiPhyLink;
                 wifiPhyLink.SetChannel(wifiChannel);
+                wifiPhyLink.Set("TxPowerStart", DoubleValue(config->deviceConfig.txPowerStart));
+                wifiPhyLink.Set("TxPowerEnd", DoubleValue(config->deviceConfig.txPowerEnd));
+                wifiPhyLink.Set("RxSensitivity", DoubleValue(config->deviceConfig.rxSensitivity));
                 // Create a unique SSID for each CH-GDT pair
                 std::ostringstream ssidStream;
                 ssidStream << "Link_" << i << "_" << j;
@@ -440,6 +460,7 @@ namespace ns3
             lossModel->SetAttribute("m0", DoubleValue(nakagami.m0));   // for d < Distance1
             lossModel->SetAttribute("m1", DoubleValue(nakagami.m1));  // for Distance1 <= d < Distance2
             lossModel->SetAttribute("m2", DoubleValue(nakagami.m2));  // for d >= Distance2
+
             return lossModel;
         } 
         else if (model == "ns3::LogDistancePropagationLossModel")
@@ -451,7 +472,7 @@ namespace ns3
             return lossModel;
         }
         else
-            NS_FATAL_ERROR("Unsupported PropagationLossModel: " << config->deviceConfig.propagationLossModel);
+            NS_FATAL_ERROR("Unsupported PropagationLossModel: " << model);
     }
 
     Ptr<ns3::PropagationDelayModel> FANETDeviceHelper::CreatePropDelayModel(std::string model)
@@ -464,7 +485,7 @@ namespace ns3
             delayModel->SetSpeed(constSpeed.speed);
             return delayModel;
         }
-        NS_FATAL_ERROR("Unsupported PropagationDelayModel: " << config->deviceConfig.wifiChannelPropagationDelay);
+        NS_FATAL_ERROR("Unsupported PropagationDelayModel: " << model);
     }
 }
 
