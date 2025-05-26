@@ -198,15 +198,17 @@ namespace ns3
         double refLoss;
     } LogDistanceLossConfig;
 
-    
+
     typedef struct _deviceConfig {
         double chUpdateInterval;
         double txPowerStart;
         double txPowerEnd;
+        double rxSensitivity;
 
         WifiStandard wifiStandard = WIFI_STANDARD_80211b; /**< WiFi standard used for clusters. */
         std::string wifiChannelPropagationDelay; /**< Propagation delay model for cluster WiFi channels. */
-        std::string propagationLossModel; /**< Propagation loss model for clusters. */
+        std::string propagationLossModel1; /**< Propagation loss model for clusters. */
+        std::string propagationLossModel2;
         std::string macType; /**< MAC type used for cluster devices. */
 
         ConstSpeedDelayConfig constSpeedDelayConfig;
@@ -217,7 +219,23 @@ namespace ns3
         LogDistanceLossConfig logDist;
     } DeviceConfig;
 
+    typedef struct _randomMobilityConfig {
+        double clusterPlacementRadius;
+        double mobilityBoundRadius;
+        double minSpeed;
+        double maxSpeed;
+    } RandomMobilityConfig;
 
+    typedef struct _inLineMobilityConfig {
+        double spacing;
+    } InLineMobilityConfig;
+
+    typedef struct _mobilityConfig {
+        double gdtX;
+        double gdtY;
+        double radius;
+        std::string clusterMobilityType;
+    } MobilityConfig;
 
     class FANETSimulationConfig
     {
@@ -240,8 +258,9 @@ namespace ns3
             DeviceConfig deviceConfig;
 
             // Mobility Configurations
-            double centerX;
-            double centerY;
+            MobilityConfig mobilityConfig;
+            RandomMobilityConfig randMobilityConfig;
+            InLineMobilityConfig inlineMobilityConfig;
 
             // Routing Configurations
             RoutingProtocol routingProtocol;

@@ -53,16 +53,16 @@ namespace ns3
              * @param xCenter The x-coordinate of the mobility region center.
              * @param yCenter The y-coordinate of the mobility region center.
              */
-            void SetClusterMemberMobility(NodeContainer& clusterMembers, double xCenter, double yCenter);      
+            void SetClusterMemberMobility(NodeContainer& clusterMembers, double xCenter, double yCenter, double angle);      
 
             // void SetClusterHeadMobility(NodeContainer& clusterHeads, double x, double y, uint32_t nClusterHeads, double radius);        
             // void ApplyMobilityP2P(FANETTopologyHelper* fanet);   
 
         private:
             MobilityHelper mobility;
-            
-            double m_centerX;
-            double m_centerY;
+
+            void SetClusterMembersInLineWithAngle(NodeContainer& clusterMembers, double startX, double startY,
+                                                    double spacing, double angle);
     };
 }
 

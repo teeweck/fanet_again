@@ -1,5 +1,6 @@
 #include "FANETMobilityHelper.h"
 #include "ns3/core-module.h"
+#include "ns3/fanet-simulation-config.h"
 
 namespace ns3
 {
@@ -11,21 +12,7 @@ namespace ns3
         static TypeId tid =
             TypeId("ns3::FANETMobilityHelper")
                 .SetParent<ns3::Object>()
-                .AddConstructor<FANETMobilityHelper>()
-                .AddAttribute(
-                    "centerX",
-                    "X coordinate of the point of origin of the FANET",
-                    DoubleValue(0.0),
-                    MakeDoubleAccessor(&FANETMobilityHelper::m_centerX),
-                    MakeDoubleChecker<double>()
-                )
-                .AddAttribute(
-                    "centerY",
-                    "Y coordinate of the point of origin of the FANET",
-                    DoubleValue(0.0),
-                    MakeDoubleAccessor(&FANETMobilityHelper::m_centerY),
-                    MakeDoubleChecker<double>()
-                );
+                .AddConstructor<FANETMobilityHelper>();
 
         return tid;
     }
@@ -40,11 +27,9 @@ namespace ns3
     void FANETMobilityHelper::SetGDTMobility(NodeContainer& gdtNode) {
 
         Ptr<ListPositionAllocator> positionAlloc = CreateObject<ListPositionAllocator>();
-        positionAlloc->Add(Vector(m_centerX, m_centerY, 0.0)); // Static GDT Node
+        auto mobilityConfig = FANETSimulationConfig::GetInstance()->mobilityConfig;
+        positionAlloc->Add(Vector(mobilityConfig.gdtX, mobilityConfig.gdtY, 0.0)); // Static GDT Node
         mobility.SetPositionAllocator(positionAlloc);
-
-        // mobility.SetPositionAllocator("ns3::ListPositionAllocator",
-        //                             "Positions", VectorValue({Vector(0.0, 0.0, 0.0)}));  // GDT at (0,0)
         
         mobility.SetMobilityModel("ns3::ConstantPositionMobilityModel");
         mobility.Install(gdtNode);
@@ -54,60 +39,47 @@ namespace ns3
 
 
     // Set random mobility for cluster members within a sector around their CH
-    void FANETMobilityHelper::SetClusterMemberMobility(NodeContainer& clusterMembers, double xCenter, double yCenter) {
-            // mobility.SetMobilityModel("ns3::RandomWalk2dMobilityModel", 
-            // "Bounds", RectangleValue(Rectangle(-100, 100, -100, 100)), // Increase bounds
-            // "Speed", StringValue("ns3::UniformRandomVariable[Min=0.0|Max=200.0]"));
-            // mobility.Install(fanet.clusters[1]);
-        mobility.SetPositionAllocator("ns3::RandomRectanglePositionAllocator", 
-            "X", StringValue("ns3::UniformRandomVariable[Min=" + std::to_string(xCenter - 100.0) + "|Max=" + std::to_string(xCenter + 100.0) + "]"),
-            "Y", StringValue("ns3::UniformRandomVariable[Min=" + std::to_string(yCenter - 100.0) + "|Max=" + std::to_string(yCenter + 100.0) + "]"));
+    void FANETMobilityHelper::SetClusterMemberMobility(NodeContainer& clusterMembers, double xCenter, double yCenter, double angle) {
+        auto mobilityConfig = FANETSimulationConfig::GetInstance()->mobilityConfig;
+        if (mobilityConfig.clusterMobilityType == "random")
+        {
+            auto rConfig = FANETSimulationConfig::GetInstance()->randMobilityConfig;
+            mobility.SetPositionAllocator("ns3::RandomRectanglePositionAllocator", 
+            "X", StringValue("ns3::UniformRandomVariable[Min=" + std::to_string(xCenter - rConfig.clusterPlacementRadius) + "|Max=" + std::to_string(xCenter + rConfig.clusterPlacementRadius) + "]"),
+            "Y", StringValue("ns3::UniformRandomVariable[Min=" + std::to_string(yCenter - rConfig.clusterPlacementRadius) + "|Max=" + std::to_string(yCenter + rConfig.clusterPlacementRadius) + "]"));
 
-        // Set the Mobility Model with larger bounds for Random Walk
-        mobility.SetMobilityModel("ns3::RandomWalk2dMobilityModel", 
-            "Bounds", RectangleValue(Rectangle(xCenter - 500.0, xCenter + 500.0, yCenter - 500.0, yCenter + 500.0)),
-            "Speed", StringValue("ns3::UniformRandomVariable[Min=10.0|Max=60.0]")
-        );
-
+            // Set the Mobility Model with larger bounds for Random Walk
+            mobility.SetMobilityModel("ns3::RandomWalk2dMobilityModel", 
+                "Bounds", RectangleValue(Rectangle(xCenter - rConfig.mobilityBoundRadius, xCenter + rConfig.mobilityBoundRadius, yCenter - rConfig.mobilityBoundRadius, yCenter + rConfig.mobilityBoundRadius)),
+                "Speed", StringValue("ns3::UniformRandomVariable[Min=" + std::to_string(rConfig.minSpeed) + "|Max=" + std::to_string(rConfig.maxSpeed) + "]")
+            );
+        }
+        else if (mobilityConfig.clusterMobilityType == "inLine")
+        {
+            SetClusterMembersInLineWithAngle(clusterMembers, xCenter, yCenter, 1000, angle);
+        }
+        else 
+            NS_FATAL_ERROR("Unsupported PropagationLossModel: " << mobilityConfig.clusterMobilityType);
 
         mobility.Install(clusterMembers);
     }
-
-    // // Apply mobility to all nodes in the FANET topology, cluster heads are set to be not mobile in this model as P2P is used
-    // void FANETMobilityHelper::ApplyMobilityP2P(FANETTopologyHelper* fanet) {
-    //     NodeContainer singleCH;
-    //     SetGDTMobility(fanet->GDTNode);
-
-    //     double radius = 100.0;  // Distance of cluster heads from GDT
-    //     double angleStep = 360.0 / fanet->clusters.size();  // Evenly space CHs in a circular pattern
-
-    //     for (size_t i = 0; i < fanet->clusters.size(); i++) {
-    //         double angleRad = (angleStep * i) * (M_PI / 180.0);
-    //         double xCH = radius * cos(angleRad);
-    //         double yCH = radius * sin(angleRad);
-            
-    //         // Set mobility for members of this cluster around their CH
-    //         SetClusterMemberMobility(fanet->clustersCMNodes[i], xCH, yCH);
-    //         //SetClusterMemberMobility(fanet->clusters[i], xCH, yCH);
-    //     }
-
-    //     SetClusterHeadMobility(fanet->clusterHeadNodes, 0.0, 0.0, fanet->clusters.size(), radius);
-    // }
 
     void FANETMobilityHelper::ApplyMobilityWireless(Ptr<FANETTopologyHelper> fanet) {
         NodeContainer singleCH;
         SetGDTMobility(fanet->GDTNode);
 
-        double radius = 100.0;  // Distance of cluster heads from GDT
+        auto mobilityConfig = FANETSimulationConfig::GetInstance()->mobilityConfig;
+
+        double radius = mobilityConfig.radius;  // Distance of cluster heads from GDT
         double angleStep = 360.0 / fanet->clusters.size();  // Evenly space CHs in a circular pattern
 
         for (size_t i = 0; i < fanet->clusters.size(); i++) {
             double angleRad = (angleStep * i) * (M_PI / 180.0);
-            double xCH = m_centerX + radius * cos(angleRad);
-            double yCH = m_centerY + radius * sin(angleRad);
+            double xCH = mobilityConfig.gdtX + radius * cos(angleRad);
+            double yCH = mobilityConfig.gdtY + radius * sin(angleRad);
             
             // Set mobility for members of this cluster to be around the area of their assignment
-            SetClusterMemberMobility(fanet->clusters[i], xCH, yCH);
+            SetClusterMemberMobility(fanet->clusters[i], xCH, yCH, angleRad);
         }
 
         NS_LOG_INFO("Cluster Nodes mobility set");
@@ -141,5 +113,31 @@ namespace ns3
 
         return closestNode;
     }
+
+void FANETMobilityHelper::SetClusterMembersInLineWithAngle(
+    NodeContainer& clusterMembers,
+    double startX, double startY,
+    double spacing,
+    double angle)
+{
+    Ptr<ListPositionAllocator> positionAlloc = CreateObject<ListPositionAllocator>();
+    
+    // Normalize direction vector (unit length)
+    double dx = std::cos(angle);
+    double dy = std::sin(angle);
+
+    for (uint32_t i = 0; i < clusterMembers.GetN(); ++i)
+    {
+        double x = startX + i * spacing * dx;
+        double y = startY + i * spacing * dy;
+        positionAlloc->Add(Vector(x, y, 0.0));
+    }
+
+    mobility.SetPositionAllocator(positionAlloc);
+    mobility.SetMobilityModel("ns3::ConstantPositionMobilityModel");
+    mobility.Install(clusterMembers);
+}
+
+
 
 }

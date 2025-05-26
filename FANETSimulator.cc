@@ -270,9 +270,6 @@ namespace ns3
         file >> config;
 
         Setup();
-
-        mobility->SetAttribute("centerX", DoubleValue(config["mobility"]["centerX"]));
-        mobility->SetAttribute("centerY", DoubleValue(config["mobility"]["centerY"]));
         
         ipv4->SetAttribute("baseNetworkAddress", Ipv4AddressValue(Ipv4Address(config["ipv4"]["baseNetworkAddress"].get<std::string>().c_str())));
         ipv4->SetAttribute("baseLinkAddress", Ipv4AddressValue(Ipv4Address(config["ipv4"]["baseLinkAddress"].get<std::string>().c_str())));

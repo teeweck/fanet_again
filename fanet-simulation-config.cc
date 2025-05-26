@@ -39,9 +39,11 @@ namespace ns3
         deviceConfig.chUpdateInterval = config["fanetDevices"]["chUpdateInterval"];
         deviceConfig.txPowerStart = config["fanetDevices"]["txPowerStart"];
         deviceConfig.txPowerEnd = config["fanetDevices"]["txPowerEnd"];
+        deviceConfig.rxSensitivity = config["fanetDevices"]["rxSensitivity"];
 
         deviceConfig.wifiStandard = GetEnumFromMap(wifiStandardMap, config["fanetDevices"]["wifiStandard"], "Invalid WiFi standard");
-        deviceConfig.propagationLossModel = config["fanetDevices"]["propagationLossModel"];
+        deviceConfig.propagationLossModel1 = config["fanetDevices"]["propagationLossModel1"];
+        deviceConfig.propagationLossModel2 = config["fanetDevices"]["propagationLossModel2"];
         deviceConfig.wifiChannelPropagationDelay = config["fanetDevices"]["wifiChannelPropagationDelay"];
         deviceConfig.macType = config["fanetDevices"]["macType"];
 
@@ -68,8 +70,22 @@ namespace ns3
         deviceConfig.logDist.refLoss = lossConfig["logDistance"]["referenceLoss"];
 
         // Mobility 
-        centerX = config["mobility"]["centerX"];
-        centerY = config["mobility"]["centerY"];
+        mobilityConfig.gdtX = config["mobility"]["gdtX"];
+        mobilityConfig.gdtY = config["mobility"]["gdtY"];
+        mobilityConfig.radius = config["mobility"]["radius"];
+        mobilityConfig.clusterMobilityType = config["mobility"]["clusterMobilityType"].get<std::string>();
+        if (mobilityConfig.clusterMobilityType == "random")
+        {
+            auto rConfig = config["mobility"]["randomMobilityConfig"];
+            randMobilityConfig.clusterPlacementRadius = rConfig["clusterPlacementRadius"];
+            randMobilityConfig.mobilityBoundRadius = rConfig["mobilityBoundRadius"];
+            randMobilityConfig.minSpeed = rConfig["minSpeed"];
+            randMobilityConfig.maxSpeed = rConfig["maxSpeed"];
+        }
+        else if (mobilityConfig.clusterMobilityType == "inline")
+        {
+            inlineMobilityConfig.spacing = config["mobility"]["inLineMobilityConfig"]["spacing"];
+        }
 
         // Routing
         routingProtocol = routingProtocolMap[config["router"]["routingProtocol"].get<std::string>()];
@@ -205,13 +221,14 @@ namespace ns3
         NS_LOG_UNCOND("txPowerEnd: " << deviceConfig.txPowerEnd);
         NS_LOG_UNCOND("WifiStandard: " << deviceConfig.wifiStandard);
         NS_LOG_UNCOND("WifiChannelPropagationDelay: " << deviceConfig.wifiChannelPropagationDelay);
-        NS_LOG_UNCOND("PropagationLossModel: " << deviceConfig.propagationLossModel);
+        NS_LOG_UNCOND("PropagationLossModel1: " << deviceConfig.propagationLossModel1);
+        NS_LOG_UNCOND("PropagationLossModel2: " << deviceConfig.propagationLossModel2);
         NS_LOG_UNCOND("MacType: " << deviceConfig.macType);
 
         // Mobility
         NS_LOG_UNCOND("\n[Mobility]");
-        NS_LOG_UNCOND("centerX: " << centerX);
-        NS_LOG_UNCOND("centerY: " << centerY);
+        NS_LOG_UNCOND("centerX: " << mobilityConfig.gdtX);
+        NS_LOG_UNCOND("centerY: " << mobilityConfig.gdtY);
 
         // Routing
         NS_LOG_UNCOND("\n[Routing]");
