@@ -24,8 +24,14 @@ namespace ns3
      */
     class FANETDeviceHelper : public Object {
     private:
-
+        /// @brief Method to create propagation loss model with configurations obtained from the config file
+        /// @param model Propagation Loss Model to use
+        /// @return Pointer to the PropagationLossModel created
         static Ptr<ns3::PropagationLossModel> CreatePropLossModel(std::string model);
+
+        /// @brief Method to create propagation delay model with configurations obtained from the config file
+        /// @param model Propagation Delay Model to use
+        /// @return Pointer to the PropagationDelayModel created
         static Ptr<ns3::PropagationDelayModel> CreatePropDelayModel(std::string model);
 
     public:
@@ -97,12 +103,19 @@ namespace ns3
          */
         void NotifyCHStatusChange(Ptr<Node> node, std::string status);
 
+        /// @brief Method to populate the Mac : nodeId map 
+        /// @param allNodes NodeContainer containing all the nodes in the network
         static void MapMacToNodeId(NodeContainer allNodes);
 
+        /// @brief Method to obtain the nodeId from the Mac : nodeId map
+        /// @param mac Mac Address to search for in the map
         static int GetNodeIdFromMac(Mac48Address mac);
 
+        /// @brief Method to print the mac address of the node
+        /// @param node Pointer to the node of interest
         static void PrintMacAddresses(Ptr<Node> node);
 
+        /// @brief Method to print the Mac : NodeId map
         static void PrintMacToNodeIdMap();
     }; 
 }

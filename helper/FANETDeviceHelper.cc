@@ -204,6 +204,7 @@ namespace ns3
             {
                 Ptr<Node> clusterNode = ipv4->clustersLinkInterfaces[i][j].Get(1).first->GetObject<Node>();
 
+                // Find the closted node
                 if (closestNode->GetId() == clusterNode->GetId())
                 {
                     Ptr<Ipv4> gdtIpv4Ptr = ipv4->clustersLinkInterfaces[i][j].Get(0).first;
@@ -211,23 +212,28 @@ namespace ns3
                     uint32_t gdtInterfaceIndex = ipv4->clustersLinkInterfaces[i][j].Get(0).second;
                     uint32_t clusterNodeInterfaceIndex = ipv4->clustersLinkInterfaces[i][j].Get(1).second;
 
+                    // update the Cluster Head addresses in GDT
                     Ptr<GDTApp> gdtApp = DynamicCast<GDTApp>(fanet->GDTNode.Get(0)->GetApplication(0));
                     gdtApp->CHAddresses.push_back(clusterNodeIpv4Ptr->GetAddress(clusterNodeInterfaceIndex, 0).GetLocal());
 
+                    // Enable the link interfaces between gdt and the CH
                     gdtIpv4Ptr->SetUp(gdtInterfaceIndex);
                     clusterNodeIpv4Ptr->SetUp(clusterNodeInterfaceIndex);
 
+                    // Storing the nodes in the link
                     fanet->CHNodes.push_back(clusterNode);
                     std::vector<Ptr<Node>> link;
                     link.push_back(fanet->GDTNode.Get(0));
                     link.push_back(clusterNode);
                     fanet->links.push_back(link);
 
+                    // Storing the devices in the link
                     std::vector<Ptr<NetDevice>> linkDevice;
                     linkDevice.push_back(clustersLinkDevices[i][j].Get(0));
                     linkDevice.push_back(clustersLinkDevices[i][j].Get(1));
                     linksDevices.push_back(linkDevice);
                     
+                    // Storing the interfaces in the link
                     std::vector<std::pair<Ptr<Ipv4>, uint32_t>> linkInterface;
                     linkInterface.push_back(ipv4->clustersLinkInterfaces[i][j].Get(0));
                     linkInterface.push_back(ipv4->clustersLinkInterfaces[i][j].Get(1));
@@ -236,6 +242,7 @@ namespace ns3
                     NS_LOG_INFO("At time " << Simulator::Now().GetSeconds() << "s, Node " 
                           << clusterNode->GetId() << " selected as cluster head");
 
+                    // Schedule to notify the application layer of the promotion
                     Simulator::ScheduleNow(&FANETDeviceHelper::NotifyCHStatusChange, this, clusterNode, "BECOME_CH");
 
                     break;
@@ -243,6 +250,7 @@ namespace ns3
             }
         }
 
+        // Schedule the reassignment of cluster heads after the specified interval
         Simulator::Schedule(Seconds(FANETSimulationConfig::GetInstance()->deviceConfig.chUpdateInterval), &FANETDeviceHelper::ReassignClusterHeads, this, fanet, ipv4, anim);
     }
 
