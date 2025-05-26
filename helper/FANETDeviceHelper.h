@@ -25,15 +25,6 @@ namespace ns3
     class FANETDeviceHelper : public Object {
     private:
 
-        double m_CHUpdateInterval;
-        double m_txPowerStart;
-        double m_txPowerEnd;
-
-        WifiStandard wifiStandard = WIFI_STANDARD_80211b; /**< WiFi standard used. */
-        std::string wifiChannelPropagationDelay; /**< Propagation delay model for WiFi channels. */
-        std::string propagationLossModel; /**< Propagation loss model used. */
-        std::string macType; /**< MAC type used. */
-
         static Ptr<ns3::PropagationLossModel> CreatePropLossModel(std::string model);
         static Ptr<ns3::PropagationDelayModel> CreatePropDelayModel(std::string model);
 

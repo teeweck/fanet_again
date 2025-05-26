@@ -17,56 +17,7 @@ namespace ns3
         static TypeId tid = 
             TypeId("ns3::FANETDeviceHelper")
                 .SetParent<ns3::Object>()
-                .AddConstructor<FANETDeviceHelper>()
-                .AddAttribute(  "WifiStandard",
-                                "Wifi standard to use",
-                                EnumValue(WIFI_STANDARD_80211b),
-                                MakeEnumAccessor(&FANETDeviceHelper::wifiStandard),
-                                MakeEnumChecker(
-                                    WIFI_STANDARD_UNSPECIFIED, "WIFI_STANDARD_UNSPECIFIED",
-                                    WIFI_STANDARD_80211a, "WIFI_STANDARD_80211A",
-                                    WIFI_STANDARD_80211b, "WIFI_STANDARD_80211B",
-                                    WIFI_STANDARD_80211g, "WIFI_STANDARD_80211G",
-                                    WIFI_STANDARD_80211p, "WIFI_STANDARD_80211P",
-                                    WIFI_STANDARD_80211n, "WIFI_STANDARD_80211N",
-                                    WIFI_STANDARD_80211ac, "WIFI_STANDARD_80211AC",
-                                    WIFI_STANDARD_80211ad, "WIFI_STANDARD_80211AD",
-                                    WIFI_STANDARD_80211ax, "WIFI_STANDARD_80211AX",
-                                    WIFI_STANDARD_80211be, "WIFI_STANDARD_80211BE"
-                                ))
-                .AddAttribute(  "WifiChannelPropagationDelay",
-                                "Propagation delay model of wifi",
-                                StringValue("ns3::ConstantSpeedPropagationDelayModel"),
-                                MakeStringAccessor(&FANETDeviceHelper::wifiChannelPropagationDelay),
-                                MakeStringChecker()
-                                )
-                .AddAttribute(  "PropagationLossModel",
-                                "Propagation loss model of wifi",
-                                StringValue("ns3::FriisPropagationLossModel"),
-                                MakeStringAccessor(&FANETDeviceHelper::propagationLossModel),
-                                MakeStringChecker()
-                                )
-                .AddAttribute(  "MacType",
-                                "MAC type to use",
-                                StringValue("ns3::TdmaWifiMac"),
-                                MakeStringAccessor(&FANETDeviceHelper::macType),
-                                MakeStringChecker()
-                                )      
-                .AddAttribute(  "chUpdateInterval",
-                                "Seconds before checking if there is a need to change the cluster head",
-                                DoubleValue(5.0),
-                                MakeDoubleAccessor(&FANETDeviceHelper::m_CHUpdateInterval),
-                                MakeDoubleChecker<double>())       
-                .AddAttribute(  "txPowerStart",
-                                "Minimum transmission power (in dBm) used by the WiFi PHY layer. This sets the lower bound of the possible transmit power range.",
-                                DoubleValue(20.0),
-                                MakeDoubleAccessor(&FANETDeviceHelper::m_txPowerStart),
-                                MakeDoubleChecker<double>()) 
-                .AddAttribute(  "txPowerEnd",
-                                "Maximum transmission power (in dBm) used by the WiFi PHY layer. This sets the upper bound of the possible transmit power range.",
-                                DoubleValue(20.0),
-                                MakeDoubleAccessor(&FANETDeviceHelper::m_txPowerEnd),
-                                MakeDoubleChecker<double>());        
+                .AddConstructor<FANETDeviceHelper>();
         return tid;
     }
 
@@ -132,8 +83,8 @@ namespace ns3
             wifiPhyCluster.SetChannel(wifiChannel);
 
             // TODO: Change this to be able to be manually set by user
-            wifiPhyCluster.Set("TxPowerStart", DoubleValue(m_txPowerStart));
-            wifiPhyCluster.Set("TxPowerEnd", DoubleValue(m_txPowerEnd));
+            wifiPhyCluster.Set("TxPowerStart", DoubleValue(config->deviceConfig.txPowerStart));
+            wifiPhyCluster.Set("TxPowerEnd", DoubleValue(config->deviceConfig.txPowerEnd));
 
             // Configure SSID for the cluster
             std::ostringstream ssidStream;
@@ -142,7 +93,7 @@ namespace ns3
 
             // Configure the MAC layer for AdHoc (for both GDT and CH)
             WifiMacHelper wifiMacCM;
-            wifiMacCM.SetType(macType, "Ssid", SsidValue(Ssid(ssid)));
+            wifiMacCM.SetType(config->deviceConfig.macType, "Ssid", SsidValue(Ssid(ssid)));
 
             // Install WiFi devices on nodes in the current cluster
             NetDeviceContainer clusterDevices = wifi.Install(wifiPhyCluster, wifiMacCM, clusters[i]);
@@ -190,7 +141,7 @@ namespace ns3
 
                 // Configure the MAC layer for AdHoc (for both GDT and CH)
                 WifiMacHelper wifiMacAdHoc;
-                wifiMacAdHoc.SetType(macType, "Ssid", SsidValue(Ssid(ssid)));
+                wifiMacAdHoc.SetType(config->deviceConfig.macType, "Ssid", SsidValue(Ssid(ssid)));
 
                 // Install the WiFi device on the GDT node (AdHoc mode)
                 NetDeviceContainer adhocDeviceGDT = wifi.Install(wifiPhyLink, wifiMacAdHoc, fanet->GDTNode.Get(0));  
@@ -453,38 +404,42 @@ namespace ns3
         if (model == "ns3::FriisPropagationLossModel")
         {
             Ptr<FriisPropagationLossModel> lossModel = CreateObject<FriisPropagationLossModel>();
-            lossModel->SetFrequency(5.150e9);
-            lossModel->SetSystemLoss(1.0);
-            lossModel->SetMinLoss(0.0);
+            FriisLossConfig friis = config->deviceConfig.friis;
+            lossModel->SetFrequency(friis.frequency);
+            lossModel->SetSystemLoss(friis.systemLoss);
+            lossModel->SetMinLoss(friis.minLoss);
             return lossModel;
         }
         else if (model == "ns3::TwoRayGroundPropagationLossModel")
         {
             Ptr<TwoRayGroundPropagationLossModel> lossModel = CreateObject<TwoRayGroundPropagationLossModel>();
-            lossModel->SetFrequency(5.150e9);
-            lossModel->SetSystemLoss(1.0);
-            lossModel->SetMinDistance(0.5);
-            lossModel->SetHeightAboveZ(0);
+            TwoRayGroundLossConfig twoRayGround = config->deviceConfig.twoRayGround;
+            lossModel->SetFrequency(twoRayGround.frequency);
+            lossModel->SetSystemLoss(twoRayGround.systemLoss);
+            lossModel->SetMinDistance(twoRayGround.minDistance);
+            lossModel->SetHeightAboveZ(twoRayGround.heightAboveZ);
             return lossModel;
         }
         else if (model == "ns3::NakagamiPropagationLossModel")
         {
             Ptr<NakagamiPropagationLossModel> lossModel = CreateObject<NakagamiPropagationLossModel>();
+            NakagamiLossConfig nakagami = config->deviceConfig.nakagami;
             // Set distance thresholds for the piecewise model
-            lossModel->SetAttribute("Distance1", DoubleValue(80.0));   // up to this, use m0
-            lossModel->SetAttribute("Distance2", DoubleValue(200.0));  // up to this, use m1; beyond this, use m2
+            lossModel->SetAttribute("Distance1", DoubleValue(nakagami.distance1));   // up to this, use m0
+            lossModel->SetAttribute("Distance2", DoubleValue(nakagami.distance2));  // up to this, use m1; beyond this, use m2
 
             // Set the m parameters (fading severity)
-            lossModel->SetAttribute("m0", DoubleValue(1.5));   // for d < Distance1
-            lossModel->SetAttribute("m1", DoubleValue(0.75));  // for Distance1 <= d < Distance2
-            lossModel->SetAttribute("m2", DoubleValue(0.75));  // for d >= Distance2
+            lossModel->SetAttribute("m0", DoubleValue(nakagami.m0));   // for d < Distance1
+            lossModel->SetAttribute("m1", DoubleValue(nakagami.m1));  // for Distance1 <= d < Distance2
+            lossModel->SetAttribute("m2", DoubleValue(nakagami.m2));  // for d >= Distance2
             return lossModel;
         } 
         else if (model == "ns3::LogDistancePropagationLossModel")
         {
             Ptr<LogDistancePropagationLossModel> lossModel = CreateObject<LogDistancePropagationLossModel>();
-            lossModel->SetPathLossExponent(3.0);
-            lossModel->SetReference(1.0, 46.6777);
+            LogDistanceLossConfig logDist = config->deviceConfig.logDist;
+            lossModel->SetPathLossExponent(logDist.exponent);
+            lossModel->SetReference(logDist.refDistance, logDist.refLoss);
             return lossModel;
         }
         else
@@ -497,7 +452,8 @@ namespace ns3
         if (model == "ns3::ConstantSpeedPropagationDelayModel")
         {
             Ptr<ConstantSpeedPropagationDelayModel> delayModel = CreateObject<ConstantSpeedPropagationDelayModel>();
-            delayModel->SetSpeed(299792458);
+            ConstSpeedDelayConfig constSpeed = config->deviceConfig.constSpeedDelayConfig;
+            delayModel->SetSpeed(constSpeed.speed);
             return delayModel;
         }
         NS_FATAL_ERROR("Unsupported PropagationDelayModel: " << config->deviceConfig.wifiChannelPropagationDelay);

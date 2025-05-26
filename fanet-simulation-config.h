@@ -167,7 +167,38 @@ namespace ns3
         Time routeAggregationTime;
     } DsdvConfig;
 
+    typedef struct _constSpeedDelayConfig {
+        double speed;
+    } ConstSpeedDelayConfig;
 
+    typedef struct _friisLossConfig {
+        double frequency;
+        double systemLoss;
+        double minLoss;
+    } FriisLossConfig;
+
+    typedef struct _twoRayGroundLossConfig {
+        double frequency;
+        double systemLoss;
+        double minDistance;
+        double heightAboveZ;
+    } TwoRayGroundLossConfig;
+
+    typedef struct _nakagamiLossConfig {
+        double distance1;
+        double distance2;
+        double m0;
+        double m1;
+        double m2;
+    } NakagamiLossConfig;
+
+    typedef struct _logDistanceLossConfig {
+        double exponent;
+        double refDistance;
+        double refLoss;
+    } LogDistanceLossConfig;
+
+    
     typedef struct _deviceConfig {
         double chUpdateInterval;
         double txPowerStart;
@@ -177,7 +208,16 @@ namespace ns3
         std::string wifiChannelPropagationDelay; /**< Propagation delay model for cluster WiFi channels. */
         std::string propagationLossModel; /**< Propagation loss model for clusters. */
         std::string macType; /**< MAC type used for cluster devices. */
+
+        ConstSpeedDelayConfig constSpeedDelayConfig;
+
+        FriisLossConfig friis;
+        TwoRayGroundLossConfig twoRayGround;
+        NakagamiLossConfig nakagami;
+        LogDistanceLossConfig logDist;
     } DeviceConfig;
+
+
 
     class FANETSimulationConfig
     {

@@ -45,6 +45,28 @@ namespace ns3
         deviceConfig.wifiChannelPropagationDelay = config["fanetDevices"]["wifiChannelPropagationDelay"];
         deviceConfig.macType = config["fanetDevices"]["macType"];
 
+        deviceConfig.constSpeedDelayConfig.speed = config["fanetDevices"]["delayModelConfig"]["constantSpeed"]["speed"];
+
+        auto lossConfig = config["fanetDevices"]["lossModelConfig"];
+        deviceConfig.friis.frequency = lossConfig["friis"]["frequency"];
+        deviceConfig.friis.systemLoss = lossConfig["friis"]["systemLoss"];
+        deviceConfig.friis.minLoss = lossConfig["friis"]["minLoss"];
+
+        deviceConfig.twoRayGround.frequency = lossConfig["twoRayGround"]["frequency"];
+        deviceConfig.twoRayGround.systemLoss = lossConfig["twoRayGround"]["systemLoss"];
+        deviceConfig.twoRayGround.minDistance = lossConfig["twoRayGround"]["minDistance"];
+        deviceConfig.twoRayGround.heightAboveZ = lossConfig["twoRayGround"]["heightAboveZ"];
+
+        deviceConfig.nakagami.distance1 = lossConfig["nakagami"]["distance1"];
+        deviceConfig.nakagami.distance2 = lossConfig["nakagami"]["distance2"];
+        deviceConfig.nakagami.m0 = lossConfig["nakagami"]["m0"];
+        deviceConfig.nakagami.m1 = lossConfig["nakagami"]["m1"];
+        deviceConfig.nakagami.m2 = lossConfig["nakagami"]["m2"];
+
+        deviceConfig.logDist.exponent = lossConfig["logDistance"]["exponent"];
+        deviceConfig.logDist.refDistance = lossConfig["logDistance"]["referenceDistance"];
+        deviceConfig.logDist.refLoss = lossConfig["logDistance"]["referenceLoss"];
+
         // Mobility 
         centerX = config["mobility"]["centerX"];
         centerY = config["mobility"]["centerY"];
