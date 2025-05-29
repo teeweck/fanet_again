@@ -1,48 +1,140 @@
 {
   "nClusters": 3,
-  "nClusterNodes": "2 2 2",
-  "nNodes": 7,
+  "nClusterNodes": "3 3 3",
   "cycleDuration": 200,
   "filename": "hello.xml",
-  "simulationDuration": 6.9,
+  "simulationDuration": 40,
+  "enableCompression": true,
   "appData": {
     "gdtPort": 8080,
     "clusterPort": 8080,
-    "pktProcDelay": 10,
-    "pktSendDelay": 10
+    "pktProcDelay": 100,
+    "pktSendDelay": 10,
+    "rcvBufferSize": 65536,
+    "ipTos": 0,
+    "allowBroadcast": true
   },
   "fanetDevices": {
     "chUpdateInterval": 5.0,
-    "clusterWifiStandard": "WIFI_STANDARD_80211b",
+    "clusterWifiStandard": "WIFI_STANDARD_80211a",
     "clusterWifiChannelPropagationDelay": "ns3::ConstantSpeedPropagationDelayModel",
     "clusterPropagationLossModel": "ns3::FriisPropagationLossModel",
     "clusterMacType": "ns3::TdmaWifiMac",
-    "linkWifiStandard": "WIFI_STANDARD_80211b",
+    "linkWifiStandard": "WIFI_STANDARD_80211a",
     "linkWifiChannelPropagationDelay": "ns3::ConstantSpeedPropagationDelayModel",
     "linkPropagationLossModel": "ns3::FriisPropagationLossModel",
     "linkMacType": "ns3::TdmaWifiMac",
-    "txPowerStart": 20.0,
-    "txPowerEnd": 20.0
+    "txPowerStart": 40.0,
+    "txPowerEnd": 40.0
   },
   "mobility": {
-    "centerX": 300.0,
-    "centerY": 300.0
+    "centerX": 200.0,
+    "centerY": 200.0
   },
   "router": {
-    "routingProtocol": "AODV"
+    "routingProtocol": "AODV",
+    "aodv": {
+      "HelloInterval": 1,
+      "TtlStart": 1,
+      "TtlIncrement": 2,
+      "TtlThreshold": 7,
+      "TimeoutBuffer": 2,
+      "RreqRetries": 2,
+      "RreqRateLimit": 10,
+      "RerrRateLimit": 10,
+      "NodeTraversalTime": 40,
+      "NextHopWait": 50,
+      "ActiveRouteTimeout": 3,
+      "MyRouteTimeout": 11.2,
+      "BlackListTimeout": 5.6,
+      "DeletePeriod": 15,
+      "NetDiameter": 35,
+      "NetTraversalTime": 2.8,
+      "PathDiscoveryTime": 5.6,
+      "MaxQueueLen": 64,
+      "MaxQueueTime": 30,
+      "AllowedHelloLoss": 2,
+      "GratuitousReply": true,
+      "DestinationOnly": false,
+      "EnableHello": true,
+      "EnableBroadcast": true
+    },
+    "olsr": {
+      "HelloInterval": 2.0,
+      "TcInterval": 5.0,
+      "MidInterval": 5.0,
+      "HnaInterval": 5.0,
+      "Willingness": 3
+    },
+    "dsdv": {
+      "PeriodicUpdateInterval": 15,
+      "SettlingTime": 5,
+      "MaxQueueLen": 500,
+      "MaxQueuedPacketsPerDst": 5,
+      "MaxQueueTime": 30,
+      "EnableBuffering": true,
+      "EnableWST": true,
+      "Holdtimes": 3,
+      "WeightedFactor": 0.875,
+      "EnableRouteAggregation": false,
+      "RouteAggregationTime": 1
+    }
   },
   "ipv4": {
     "baseNetworkAddress": "10.1.0.0",
     "baseLinkAddress": "10.2.0.0",
     "baseSubnetMask": "255.255.255.0"
   },
-  "networkStatistics": {
-    "interval": 7.0,
-    "timeout": 7,
-    "maxRetries": 3,
-    "txPower": 20.0,
-    "congestionThreshold": 10,
-    "plrDataPktToSend": 20,
-    "plrDataPktInterval": 0.2
+"networkStatistics": {
+    "netstatUpdateInterval": 5.0,
+    "netstatCollection": {
+      "startTime": 7.0,
+      "interval": 7.0,
+      "maxRetryCount": 3,
+      "timeout": 7.0,
+      "waitTime": 5.0
+    },
+    "congestionManager": {
+      "congestionThreshold": 10,
+      "maxRetryCount": 3,
+      "timeout": 5.0
+    },
+    "latencyManager": {
+      "maxRetryCount": 3,
+      "timeout": 5.0
+    },
+    "rssiManager": {
+      "maxRetryCount": 3,
+      "timeout": 5.0
+    },
+    "plrManager": {
+      "maxRetryCount": 3,
+      "timeout": 5.0,
+      "dataPktToSend": 20,
+      "dataPktInterval": 0.2
+    }
+  },
+  "simulationStatistics": {
+    "enableDataSaving": true,
+    "byteTracker": {
+      "filename": "byteTracker.csv",
+      "units": "bytes"
+    },
+    "PLRTracker": {
+      "filename": "plrTracker.csv",
+      "numBuckets": 10
+    },
+    "RTTTracker": {
+      "filename": "rttTracker.csv",
+      "numBuckets": 10,
+      "bucketSize": 0.3
+    },
+    "RSSITracker": {
+      "filename": "rssiTracker.csv",
+      "numBuckets": 10
+    },
+    "CongestionStatusTracker": {
+      "filename": "congestionStatusTracker.csv"
+    }
   }
 }

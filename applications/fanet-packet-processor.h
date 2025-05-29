@@ -10,14 +10,26 @@
 
 namespace ns3
 {
+    /// @brief Class that manages the packets received by the application
     class FANETPacketProcessor : public ns3::Object
     {
         public:
+            /// @brief Method to register this object as a NS3 object and set the attributes
+            /// @return TypeId
             static TypeId GetTypeId();
+
+            /// @brief Constructor of FANETPacketProcessor
             FANETPacketProcessor();
+
+            /// @brief Destructor of FANETPacket Processor
             virtual ~FANETPacketProcessor();
+
+            /// @brief Delay to introduce during processing of packet
             uint32_t m_procDelay; 
+            /// @brief Delay to introduce during the sending of packet
             uint32_t m_sendDelay;
+
+            void Setup (uint32_t procDelay, uint32_t sendDelay);
 
             /**
              * @brief Retrieves the packet queue.
@@ -70,9 +82,19 @@ namespace ns3
             /// @brief  Queue to store sender addresses associated with received packets
             std::queue<Address> m_addressQueue;    
 
-            
-      
-
+            /**
+             * @brief Processes an incoming FANET packet by dispatching it to the appropriate handler function.
+             * 
+             * This function checks the service and type fields of the FANET header and looks up
+             * the corresponding handler in the provided nested map of function callbacks.
+             * If a matching handler is found, it is invoked with the given header, packet, and sender address.
+             * 
+             * @param serviceHandlers A nested map containing handler functions organized by service and packet type.
+             *                        The outer map key is the service ID, and the inner map key is the packet type.
+             * @param header Pointer to the FANETHeader containing metadata about the packet (e.g., service and type).
+             * @param packet Pointer to the actual ns-3 Packet to be processed.
+             * @param from The network address from which the packet originated.
+             */
             void ProcessPacket(
                 std::unordered_map<int, std::unordered_map<int, std::function<void(FANETHeader*, Ptr<Packet>, Address)>>> &serviceHandlers,
                 FANETHeader* header, Ptr<Packet> packet, Address from);

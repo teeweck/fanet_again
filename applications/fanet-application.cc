@@ -6,6 +6,7 @@
 #include "ns3/cluster-node-app.h"
 #include "ns3/gdt-app.h"
 #include "ns3/fanet-network-statistic.h"
+#include "ns3/fanet-simulation-config.h"
 
 namespace ns3 
 {
@@ -14,7 +15,6 @@ namespace ns3
     FANETApplication::FANETApplication()
         : 
         m_socket(nullptr), 
-        m_destAddr(Ipv4Address("0.0.0.0")), 
         m_port(8080)
     {
         packetProcessor = CreateObject<FANETPacketProcessor>();
@@ -24,26 +24,20 @@ namespace ns3
 
     FANETApplication::~FANETApplication(){}
 
-    void FANETApplication::SetDestAddr(Ipv4Address destAddr) { m_destAddr = destAddr; }
-
     void FANETApplication::SetPort(uint16_t port) { m_port = port; }
 
     Ptr<Socket> FANETApplication::GetSocket() { return m_socket; }
-
-    Ipv4Address FANETApplication::GetDestAddr() { return m_destAddr; }
 
     uint16_t FANETApplication::GetPort() { return m_port; }
 
 
     void FANETApplication::EnableInfoLog()
     {
-        LogComponentEnable("FANETPlr", LOG_LEVEL_INFO);
         LogComponentEnable("FANETApplication", LOG_LEVEL_INFO);
     }
 
     void FANETApplication::EnableDebugLog()
     {
-        LogComponentEnable("FANETPlr", LOG_LEVEL_DEBUG);
         LogComponentEnable("FANETApplication", LOG_LEVEL_DEBUG);
     }
 
@@ -61,12 +55,19 @@ namespace ns3
     {
         if (!m_socket)
         {
+            // Creation of the socket as well as its parameters.
+            FANETSimulationConfig* config = FANETSimulationConfig::GetInstance();
+
             m_socket = Socket::CreateSocket(GetNode(), UdpSocketFactory::GetTypeId());
-            InetSocketAddress local = InetSocketAddress(Ipv4Address::GetAny(), m_port);
+            InetSocketAddress local = InetSocketAddress(Ipv4Address::GetAny(), config->appConfig.gdtPort);
             m_socket->Bind(local);
-            m_socket->SetAllowBroadcast(true);
             m_socket->SetRecvCallback(MakeCallback(&FANETApplication::HandleRead, this));
-            m_socket->SetAttribute("RcvBufSize", UintegerValue(65536));
+
+            m_socket->SetAttribute("RcvBufSize", UintegerValue(config->appConfig.rcvBufferSize));
+            m_socket->SetIpTos(config->appConfig.ipTos);
+            m_socket->SetAllowBroadcast(config->appConfig.allowBroadcast);
+
+            // Enable the RSSI manager to start automatically storing the RSSIData calculated when receiving packets
             netStatManager->m_rssiManager->SetupTrace(this);
         }
 
@@ -77,17 +78,29 @@ namespace ns3
     {
         Ptr<FANETApplication> app = this->GetObject<FANETApplication>();
         FANETHeader header;
+
+        // Set the PacketType and ServiceType as inputed by the user
         header.SetType(type);
         header.SetService(service);
-        if (Ptr<GDTApp> gdtapp = DynamicCast<GDTApp>(app)) header.SetClusterId(9999);
+
+        // Check if this node is a GDT or a drone
+        // if GDT set the ClusterId field to 
+        if (Ptr<GDTApp> gdtapp = DynamicCast<GDTApp>(app)) header.SetClusterId(GDT_CLUSTER);
         else if (Ptr<ClusterNodeApp> clusterNodeApp = DynamicCast<ClusterNodeApp>(app)) header.SetClusterId(clusterNodeApp->GetClusterIndex());
+
+        // Set the NodeId field with the id of this ndoe
         header.SetNodeId(GetNode()->GetId());
+
+        // If broadcast, set the IsBroadcast field to true and the BroadcastFrom field to the Ipv4Address of this node
         if (destAddress.IsBroadcast()) {
             header.SetIsBroadcast(true);
             Ptr<Ipv4> ipv4 = GetNode()->GetObject<Ipv4>();
             header.SetBroadcastFrom(ipv4->GetAddress(1, 0).GetLocal());
+
+            // If the node is GDT, set the IsBroadcastForwarding to true
             if (Ptr<GDTApp> gdtapp = DynamicCast<GDTApp>(app)) header.SetIsBroadcastForwarding(true);
         }
+
         return header;        
     }
 }

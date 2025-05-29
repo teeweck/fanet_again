@@ -4,6 +4,7 @@
 #include "ns3/gdt-app.h"
 #include "ns3/cluster-node-app.h"
 #include "ns3/FANETAddressHelper.h"
+#include "ns3/fanet-simulation-config.h"
 
 namespace ns3
 {
@@ -69,6 +70,8 @@ namespace ns3
             << " received Netstat Collection request from GDT");
 
         Simulator::Schedule(Seconds(0.0), &NetworkStatisticManager::QueryNetStat, app->netStatManager);
+        // Time to wait for the querying of netstat before sending the currently collated response
+        // Note that setting the value too low results in some data being incomplete
         Simulator::Schedule(Seconds(m_waitTime), &NetstatCollectionManager::SendResponse, this);
     }
 
@@ -83,7 +86,7 @@ namespace ns3
         packet->CopyData(reinterpret_cast<uint8_t*>(&netstatStr[0]), packetSize); 
 
         json parsed;
-        if (FANETCommunication::doCompressString)
+        if (FANETSimulationConfig::GetInstance()->baseConfig.enableCompression)
         {
             std::string decompressedNetstat = FANETCommunication::DecompressString(netstatStr);
             parsed = json::parse(decompressedNetstat);
@@ -91,9 +94,11 @@ namespace ns3
         else
             parsed = json::parse(netstatStr);
 
-        
+        // Storing of all collated netstat data from the cluster head into the network wide info storage
         Ptr<NetworkStatisticInfo> netstatInfo = app->netStatManager->m_networkStatisticInfo;
         netstatInfo->LoadNetworkStatisticJson(parsed);
+        
+        // Storing own netstat into the network wide info storage
         bool status = app->netStatManager->m_congestionManager->isCongested(app->packetProcessor);
         netstatInfo->StoreCongestionStatus(status, Simulator::Now().GetSeconds());
         netstatInfo->StoreNetworkCongestionStatus(0, netstatInfo->GetOwnCongestionStatus());
@@ -102,7 +107,7 @@ namespace ns3
         netstatInfo->StoreNetworkTxPLR(0, netstatInfo->GetOwnTxPLR());
 
 
-
+        // Cancel the timeout event
         EventId event = m_timeoutEvent[header->GetNodeId()].timeoutEvent;     
         if (event.IsRunning())
             Simulator::Cancel(event);
@@ -116,12 +121,14 @@ namespace ns3
         Ptr<Packet> packet = Create<Packet>();
         packet->AddHeader(header);
 
+        // Send the Query request to all the cluster heads
         Ptr<GDTApp> gdtApp = DynamicCast<GDTApp>(app);
         gdtApp->SendPacketToClusterHeads(packet);
 
         NS_LOG_INFO("At time " << Simulator::Now().GetSeconds() 
             << "s, GDT sent netstat query request to cluster heads");
 
+        // Setting up the timeout event for the cluster heads
         for (size_t i = 0; i < gdtApp->CHAddresses.size(); i++)
         {
             uint32_t nodeId = FANETAddressHelper::GetNodeIdFromIpv4(gdtApp->CHAddresses[i]);
@@ -153,7 +160,7 @@ namespace ns3
             std::string netstat = app->netStatManager->m_networkStatisticInfo->GetNetworkStatisticJsonStr();
             Ptr<Packet> packet;
 
-            if (FANETCommunication::doCompressString)
+            if (FANETSimulationConfig::GetInstance()->baseConfig.enableCompression)
             {
                 std::string compressedNetstat = FANETCommunication::CompressString(netstat);
                 packet = Create<Packet>(reinterpret_cast<const uint8_t*>(compressedNetstat.data()), compressedNetstat.size());

@@ -644,5 +644,4 @@ namespace ns3
         return GetNetworkStatisticJson().dump();
     }
 
-
 }

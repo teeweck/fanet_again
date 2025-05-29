@@ -5,6 +5,7 @@
 #include "ns3/inet-socket-address.h"
 #include "ns3/FANETAddressHelper.h"
 #include "ns3/fanet-network-statistic.h"
+#include "ns3/fanet-simulation-config.h"
 
 
 namespace ns3
@@ -59,10 +60,6 @@ namespace ns3
         Ipv4Address senderIp;
         if (header->GetIsBroadcast())
         {
-            // if (!header->GetIsBroadcastForwarding())
-            //     senderIp = InetSocketAddress::ConvertFrom(from).GetIpv4();
-            // else senderIp = header->GetBroadCastFrom();
-
             senderIp = header->GetBroadCastFrom();
         }
         else
@@ -73,7 +70,7 @@ namespace ns3
             << " received latency " << (header->GetService() == ServiceType::LATENCY_UPDATE ? "update" : "query")
             << " request from Node " << header->GetNodeId());
 
-        // Sent back the time the packet was sent from the sender node for it to calculate the RTT
+        // Schedule the sending of response
         if (header->GetService() == LATENCY_UPDATE)
         {
             double sentTime;
@@ -84,7 +81,7 @@ namespace ns3
             Simulator::ScheduleNow(&LatencyManager::SendResponse, this, app, header->GetNodeId(), senderIp, RequestType::NETSTAT_QUERY, 0.0);
        
 
-        FANETCommunication::HandleNetworkBroadcast(app, header, packet, from);
+        FANETCommunication::HandleNetworkBroadcast(app, header, packet);
     }
 
     void LatencyManager::HandleResponse(Ptr<FANETApplication> app, FANETHeader* header, Ptr<Packet> packet, Address from)
@@ -99,9 +96,9 @@ namespace ns3
             double sentTime;
             packet->CopyData((uint8_t*) &sentTime, sizeof(double));
 
+            // Calculate store the RTT data
             double RTT = CalculateLatency(sentTime, rcvTime);
             m_rttTracker.RecordRTT(RTT);
-
             app->netStatManager->m_networkStatisticInfo->StoreLatency(header->GetNodeId(), RTT, rcvTime);
 
             NS_LOG_INFO("At time " << rcvTime
@@ -116,8 +113,9 @@ namespace ns3
             latencyString.resize(packetSize);  // Resize string to match the packet size
             packet->CopyData(reinterpret_cast<uint8_t*>(&latencyString[0]), packetSize);
 
+            // Handle decompression if neccessary
             json parsed;
-            if (FANETCommunication::doCompressString)
+            if (FANETSimulationConfig::GetInstance()->baseConfig.enableCompression)
             {
                 std::string decompressedLatencyString = FANETCommunication::DecompressString(latencyString);
                 parsed = json::parse(decompressedLatencyString);
@@ -125,6 +123,7 @@ namespace ns3
             else 
                 parsed = json::parse(latencyString);
 
+            // Store the data obtained from that node
             std::map<uint32_t, RTTData> nodeLatency;
             for (const auto& [nodeIdStr, rttData] : parsed.items())
             {
@@ -139,6 +138,7 @@ namespace ns3
                 << " received latency query response from Node " << header->GetNodeId());
         }
 
+        // Cancel the timeout event for that node
         auto &requests = m_timeoutEvent[header->GetNodeId()];
         RequestType type = header->GetService() == ServiceType::LATENCY_UPDATE ? RequestType::NETSTAT_UPDATE : RequestType::NETSTAT_QUERY;
         auto it = std::find_if(requests.begin(), requests.end(), [type](const RequestEvent &event) { return event.type == type; });
@@ -154,6 +154,7 @@ namespace ns3
 
     void LatencyManager::SendRequest(Ptr<FANETApplication> app, uint32_t nodeId, Ipv4Address destAddress, RequestType type)
     {
+        // If request alr in progress skip it
         if (IsRequestInProgress(nodeId, type))
         {
             NS_LOG_INFO("At time, " << Simulator::Now().GetSeconds() 
@@ -182,6 +183,7 @@ namespace ns3
 
         packet->AddHeader(header);
 
+        // Handle when GDT wants to send to its cluster heads
         if (nodeId == 0 && destAddress == Ipv4Address("0.0.0.0"))
         {
             Ptr<GDTApp> gdtApp = DynamicCast<GDTApp>(app);
@@ -206,6 +208,7 @@ namespace ns3
         int result = FANETCommunication::SendPacket(app, packet, destAddress);
         
 
+        // Setting up the timeout events for the appropriate node base on the destAddress
         if (destAddress.IsBroadcast())
         {
             for (uint32_t i = 0; i < m_fanet->allNodes.GetN(); i++)
@@ -281,12 +284,12 @@ namespace ns3
         packet->AddHeader(header);
         int result = FANETCommunication::SendPacket(app, packet, destAddress);
 
+        // Schedule a new timeout event for the request
         it->timeoutEvent = Simulator::Schedule(Seconds(m_timeout), &LatencyManager::HandleTimeout, this, app, nodeId, it->requestId);
     }
 
     void LatencyManager::SendResponse(Ptr<FANETApplication> app, uint32_t nodeId, Ipv4Address destAddress, RequestType req, double sentTime)
     {
-        // Send back the response packet with the latency calculated and 
         Ptr<Packet> packet;
         FANETHeader header;
         if (req == RequestType::NETSTAT_UPDATE)
@@ -298,7 +301,7 @@ namespace ns3
         {
             header = app->CreateHeader(RESPONSE, LATENCY_QUERY, destAddress);
             std::string latencyJsonStr = app->netStatManager->m_networkStatisticInfo->GetLatencyJsonStr();
-            if (FANETCommunication::doCompressString)
+            if (FANETSimulationConfig::GetInstance()->baseConfig.enableCompression)
             {
                 std::string compressedLatencyJsonStr = FANETCommunication::CompressString(latencyJsonStr);
                 packet = Create<Packet>(reinterpret_cast<const uint8_t*>(compressedLatencyJsonStr.data()),  compressedLatencyJsonStr.size());
@@ -335,7 +338,7 @@ namespace ns3
                             << ". Retrying (" << it->retryCount << "/" << m_maxRetries << ")...");
 
                 ResendRequest(app, nodeId, FANETAddressHelper::GetIpv4FromNodeId(nodeId), it);
-
+ 
                 if (it->type == RequestType::NETSTAT_UPDATE)
                     FANETByteTracker::LatencyUpdateReqTimeouts++;
                 else

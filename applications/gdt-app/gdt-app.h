@@ -11,47 +11,51 @@
 #include "ns3/FANETHeader.h"
 #include "ns3/fanet-ch-promo.h"
 
-namespace ns3
+namespace ns3 
 {
     /**
-     * @class GDTApp
+     * @class GDTApp  
      * @brief An application that manages the operations in a GDT
+     * 
+     * @details
+     * This application provide the method for a GDT to send packets to all the cluster heads
      */
     class GDTApp : public FANETApplication
     {
         public:
             /// @brief Constructor of GDTApp
             GDTApp();
-            /// @brief Destructor of GDTApp
-            ~GDTApp();
-
-            std::map<uint32_t, uint32_t> m_clusterHeads;
-
-            std::vector<Ipv4Address> CHAddresses;
-
-            //CHPromoManager chPromoManager;
 
             /**
-             * @brief Configure the application with the port number to listen to
-             * @param the port number used for communication
+             * @brief Destructor for GDTApp
+             * 
+             * @details
+             * Closes the m_socket if its open
              */
-            void SetPort(uint16_t port);
+            ~GDTApp();
+
+            /// @brief 
+            std::vector<Ipv4Address> CHAddresses;
 
             /// @brief Enable NS_LOG_INFO for this component
-            void EnableInfoLog() override;
+            void EnableInfoLog();
             
             /// @brief Enable NS_LOG_DEBUG for this component
-            void EnableDebugLog() override;
+            void EnableDebugLog();
 
+            /// @brief Sends the packet to all the current cluster heads
+            /// @param packet Packet to send
             void SendPacketToClusterHeads(Ptr<Packet> packet);
+
+            /// @brief Prints out all the current cluster heads
+            void PrintCHTable();
 
 
         private:
 
-            
-
             /// @brief Starts the application
             virtual void StartApplication() override;
+            
             /// @brief Stop the application and close the socket
             virtual void StopApplication() override;
 
@@ -63,7 +67,13 @@ namespace ns3
              */
             virtual void DoInitialize() override;
 
-            void RegisterHandlers() override;
+            /**
+             * @brief Registers packet handlers for different FANET services.
+             * 
+             * This method overrides the base class implementation to register service-specific handlers,
+             * ensuring the application processes incoming packets correctly.
+             */
+            virtual void RegisterHandlers() override;
     };
 }
 

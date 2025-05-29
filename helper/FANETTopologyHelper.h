@@ -38,6 +38,7 @@ namespace ns3
 
             /// @brief Vector storing pointers to all current cluster head (CH) nodes.
             std::vector<Ptr<Node>> CHNodes;
+            
             /// @brief Vector of vectors, where each inner vector contains pointers to nodes forming links.
             std::vector<std::vector<Ptr<Node>>> links;
 

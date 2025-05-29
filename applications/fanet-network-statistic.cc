@@ -4,6 +4,7 @@
 #include "ns3/wifi-net-device.h"
 #include "ns3/cluster-node-app.h"
 #include "ns3/gdt-app.h"
+#include "ns3/fanet-simulation-config.h"
 
 namespace ns3 
 {
@@ -15,63 +16,7 @@ namespace ns3
         static TypeId tid = 
                 TypeId("NetworkStatisticManager")
                     .SetParent<ns3::Object>()
-                    .AddConstructor<NetworkStatisticManager>()
-                    .AddAttribute(
-                        "interval",
-                        "Interval before the next network statistic gathering",
-                        DoubleValue(7.0),
-                        MakeDoubleAccessor(&NetworkStatisticManager::m_interval),
-                        MakeDoubleChecker<double>()
-                    )
-                    .AddAttribute(
-                        "nNodes",
-                        "Number of nodes in the FANET",
-                        UintegerValue(0),
-                        MakeUintegerAccessor(&NetworkStatisticManager::m_nNodes),
-                        MakeUintegerChecker<uint32_t>()
-                    )
-                    .AddAttribute(
-                        "plrDataPktToSend",
-                        "Number of data packets to send in order to determine PLR",
-                        UintegerValue(20),
-                        MakeUintegerAccessor(&NetworkStatisticManager::m_plrDataPktToSend),
-                        MakeUintegerChecker<uint32_t>()
-                    )
-                    .AddAttribute(
-                        "plrDataPktInterval",
-                        "Interval between each sending of PLR packets",
-                        DoubleValue(0.5),
-                        MakeDoubleAccessor(&NetworkStatisticManager::m_plrDataPktInterval),
-                        MakeDoubleChecker<double>()
-                    )
-                    .AddAttribute(
-                        "timeout",
-                        "Time before resending a request packet",
-                        DoubleValue(3.0),
-                        MakeDoubleAccessor(&NetworkStatisticManager::m_timeout),
-                        MakeDoubleChecker<double>()
-                    )
-                    .AddAttribute(
-                        "maxRetries",
-                        "Number of times to resend request packets",
-                        UintegerValue(0),
-                        MakeUintegerAccessor(&NetworkStatisticManager::m_maxRetries),
-                        MakeUintegerChecker<uint32_t>()
-                    )
-                    .AddAttribute(
-                        "txPower",
-                        "Transmission power of the nodes for RSSI calculation",
-                        DoubleValue(20.0),
-                        MakeDoubleAccessor(&NetworkStatisticManager::m_txPower),
-                        MakeDoubleChecker<double>()
-                    )
-                    .AddAttribute(
-                        "congestionThreshold",
-                        "Threshold number of packets in tx/rx queue before considering that there is a network congestion",
-                        UintegerValue(10),
-                        MakeUintegerAccessor(&NetworkStatisticManager::m_congestionThreshold),
-                        MakeUintegerChecker<uint32_t>()
-                    );
+                    .AddConstructor<NetworkStatisticManager>();
 
         return tid;
     }
@@ -93,21 +38,34 @@ namespace ns3
 
     void NetworkStatisticManager::Setup(Ptr<Node> node, Ptr<FANETTopologyHelper> fanet)
     {
+        // Aggregate so that GetObject works for all these
         node->AggregateObject(m_rssiManager);
         node->AggregateObject(m_congestionManager);
         node->AggregateObject(m_plrManager);
         node->AggregateObject(m_latencyManager);
         node->AggregateObject(m_networkStatisticInfo);
         node->AggregateObject(m_netstatCollectionManager);
+
+        FANETSimulationConfig* config = FANETSimulationConfig::GetInstance();
         
-        m_plrManager->Setup(m_nNodes, fanet, m_timeout, m_maxRetries);
-        m_latencyManager->Setup(m_nNodes, fanet, m_timeout, m_maxRetries);
-        m_rssiManager->Setup(m_txPower, m_nNodes, fanet, m_timeout, m_maxRetries);
-        m_netstatCollectionManager->Setup(m_timeout, m_maxRetries, 5);
+        // Set up all the netstat maanagers
+        m_plrManager->Setup(config->baseConfig.nNodes, fanet, config->plrManagerConfig.timeoutConfig.timeout, config->plrManagerConfig.timeoutConfig.maxRetryCount);
+        m_plrManager->m_plrTracker.Setup(config->simulationStatisticConfig.plrTrackerConfig.numBuckets);
+        
+        m_rssiManager->Setup(config->baseConfig.nNodes, fanet, config->rssiManagerConfig.timeout, config->rssiManagerConfig.maxRetryCount);
+        m_rssiManager->m_rssiTracker.Setup(config->simulationStatisticConfig.rssiTrackerConfig.numBuckets);
+
+        m_latencyManager->Setup(config->baseConfig.nNodes, fanet, config->latencyManagerConfig.timeout, config->latencyManagerConfig.maxRetryCount);
+        m_latencyManager->m_rttTracker.Setup(config->simulationStatisticConfig.rttTrackerConfig.numBuckets, config->simulationStatisticConfig.rttTrackerConfig.bucketSize);
+
         Ptr<WifiNetDevice> netDevice = DynamicCast<WifiNetDevice>(node->GetDevice(0));
         Ptr<TdmaWifiMac> mac;
         if (netDevice) mac = DynamicCast<TdmaWifiMac>(netDevice->GetMac());
-        m_congestionManager->Setup(m_nNodes, fanet, mac, m_congestionThreshold, m_timeout, m_maxRetries);
+        CongestionManagerConfig congestConfig = config->congestionManagerConfig;
+        m_congestionManager->Setup(config->baseConfig.nNodes, fanet, mac, congestConfig.congestionThreshold, congestConfig.timeoutConfig.timeout, congestConfig.timeoutConfig.maxRetryCount);
+        
+        NetstatCollectionConfig netstatConfig = config->netstatCollectionConfig;
+        m_netstatCollectionManager->Setup(netstatConfig.timeout, netstatConfig.maxRetryCount, netstatConfig.waitTime);
         m_app = DynamicCast<FANETApplication>(node->GetApplication(0));
     }
 
@@ -151,16 +109,17 @@ namespace ns3
     void NetworkStatisticManager::UpdateNetStat()
     {
         uint32_t nodeId = m_app->GetNode()->GetId();
+        FANETSimulationConfig* config = FANETSimulationConfig::GetInstance();
         if (Ptr<ClusterNodeApp> clusterNodeApp = DynamicCast<ClusterNodeApp>(m_app))
         {
             Ipv4Address clusterBroadcastAddress = clusterNodeApp->GetClusterBroadcastIP();
-            m_plrManager->StartPLRTest(m_app, 0.0, nodeId, clusterBroadcastAddress, m_plrDataPktToSend, m_plrDataPktInterval);
+            m_plrManager->StartPLRTest(m_app, 0.0, nodeId, clusterBroadcastAddress, config->plrManagerConfig.dataPktToSend, config->plrManagerConfig.dataPktInterval);
             m_latencyManager->MeasureLatencyToNode(m_app, 0.2, nodeId, clusterBroadcastAddress);
         }
         else if (Ptr<GDTApp> gdtApp = DynamicCast<GDTApp>(m_app))
         {
             gdtApp->netStatManager->m_latencyManager->MeasureLatencyToNode(m_app, 0.0, 0, Ipv4Address("0.0.0.0"));
-            gdtApp->netStatManager->m_plrManager->StartPLRTest(m_app, 0.2, 0, Ipv4Address("0.0.0.0"), m_plrDataPktToSend, m_plrDataPktInterval);
+            gdtApp->netStatManager->m_plrManager->StartPLRTest(m_app, 0.2, 0, Ipv4Address("0.0.0.0"), config->plrManagerConfig.dataPktToSend, config->plrManagerConfig.dataPktInterval);
         }
     }
 

@@ -11,25 +11,27 @@ namespace ns3
     class FANETApplication;
     class ClusterNodeApp;
     class GDTApp;
+
+    /// @brief Class that manages the sending and receving CH Promotion notifications
     class CHPromoManager
     {
         private:
+            /// @brief Boolean to indicate whether ClusterNode is a Cluster Head or not
             bool m_isCH;
-            Ipv4Address m_gdtIp;
 
         public:
 
+            /// @brief Constructor of CHPromoManager
             CHPromoManager();
         
+            /// @brief Destructor of CHPromoManager
             virtual ~CHPromoManager();
-
-            void Setup(Ipv4Address gdtIp);
 
             /// @brief Getter method to obtain the cluster head status of the node
             bool GetCHStatus();
 
             /**
-             * @brief Notifies the GDT (Global Decision Table) about the node's cluster head (CH) status change.
+             * @brief Notifies the GDT (Ground Data Terminal) about the node's cluster head (CH) status change.
              * 
              * If the node is promoted to a cluster head, it schedules a message to notify the GDT.
              * Otherwise, it logs a message indicating that the node has been demoted.
@@ -48,18 +50,16 @@ namespace ns3
             void SendNotifyGdtMessage(Ptr<ClusterNodeApp>);
 
             /**
-             * @brief Handles a received cluster head promotion (CH_PROMO) message.
+             * @brief Handles a CH_PROMO packet type packet.
              * 
-             * This function extracts the message content from the packet and determines whether the node should 
-             * promote itself to a cluster head or step down. It updates the node's cluster head status accordingly.
+             * If cluster node, update the change in CH status and notify the GDT
+             * If GDT, log out the change in CH status of the cluster node
              * 
              * @param header Pointer to the FANET packet header.
              * @param packet Pointer to the received packet.
              * @param from   Address of the sender.
              */
             void HandleCHPromo(Ptr<FANETApplication> app, FANETHeader* header, Ptr<Packet> packet, Address from);
-
-            void PrintCHTable(Ptr<GDTApp> app);
     };
 }
 

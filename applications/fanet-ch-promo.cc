@@ -8,7 +8,7 @@ namespace ns3
     NS_LOG_COMPONENT_DEFINE("CHPromoManager");
 
     CHPromoManager::CHPromoManager()
-        : m_isCH(false), m_gdtIp("0.0.0.0")
+        : m_isCH(false)
     {
 
     }
@@ -18,11 +18,6 @@ namespace ns3
 
     }
 
-    void CHPromoManager::Setup(Ipv4Address gdtIp)
-    {
-        m_gdtIp = gdtIp;
-    }
-
     bool CHPromoManager::GetCHStatus()
     {
         return m_isCH;
@@ -30,30 +25,31 @@ namespace ns3
 
     void CHPromoManager::NotifyGDT(Ptr<ClusterNodeApp> app, bool isCH)
     {
+        // Update the status of the cluster node
         m_isCH = isCH;
 
+        // if there is a cluster head promotion send the notification of the promotion to GDT
         if (isCH) Simulator::ScheduleNow(&CHPromoManager::SendNotifyGdtMessage, this, app);
         else NS_LOG_DEBUG("Node " << app->GetNode()->GetId() << " demoted back to CH");
     }
 
     void CHPromoManager::SendNotifyGdtMessage(Ptr<ClusterNodeApp> app)
     {
-
+        // Creation of header
         FANETHeader header;
         header.SetType(HELLO);
         header.SetClusterId(app->GetClusterIndex());
         header.SetNodeId(app->GetNode()->GetId());
         header.SetService(CH_PROMO);
 
+        // Adding the promotion message and header into the packet
         std::ostringstream message;
         message << "PROMOTED";
-
-
         Ptr<Packet> packet = Create<Packet>((uint8_t*) message.str().c_str(), message.str().length());
-
         packet->AddHeader(header);
 
-        if (FANETCommunication::SendPacket(app, packet, m_gdtIp) > 0)
+        // Send the Promotion Notification to GDT
+        if (FANETCommunication::SendPacket(app, packet, app->GetGdtIp()) > 0)
         {
             NS_LOG_INFO("At time " << Simulator::Now().GetSeconds() 
                 << " Cluster " << app->GetClusterIndex()
@@ -76,6 +72,7 @@ namespace ns3
         packet->CopyData(buffer, packet->GetSize());
         std::string msg((char*)buffer);
 
+        // Handles the message sent by lower levels to the application to indicate the change of CH status
         if (Ptr<ClusterNodeApp> clusterNodeApp = DynamicCast<ClusterNodeApp>(app))
         {
             NS_LOG_DEBUG("Node " << clusterNodeApp->GetNode()->GetId() << " application received CH status notification: " << msg);
@@ -94,12 +91,12 @@ namespace ns3
             return;
         }
 
+        // Handles the notification of CH Promotion in the GDT
+        // might want to have the gdt store the list of CH here locally as currently the list of CH is stored globally
         if (Ptr<GDTApp> gdtApp = DynamicCast<GDTApp> (app))
         {
             uint32_t clusterId = header->GetClusterId();
             uint32_t nodeId = header->GetNodeId();
-
-            gdtApp->m_clusterHeads[clusterId] = nodeId;
 
             NS_LOG_INFO("At time " << Simulator::Now().GetSeconds()
                 << ", GDT received notification from Cluster " << clusterId
@@ -107,13 +104,5 @@ namespace ns3
                 << " that it " << msg << " to CH"); 
         }
      
-    }
-
-    void CHPromoManager::PrintCHTable(Ptr<GDTApp> app)
-    {
-        NS_LOG_INFO("=== Cluster Head Table ===");
-
-        for (const auto& ch : app->m_clusterHeads)
-            NS_LOG_INFO("Cluster " << ch.first << " → CH Node " << ch.second);
     }
 }

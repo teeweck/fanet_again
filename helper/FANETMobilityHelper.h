@@ -48,21 +48,25 @@ namespace ns3
             static Ptr<Node> GetClosestNode(Ptr<Node> target, NodeContainer nodes);
 
             /**
-             * @brief Sets random mobility for cluster members within a specified sector.
+             * @brief Sets mobility for cluster members within a specified sector.
              * @param clusterMembers The NodeContainer with cluster member nodes.
              * @param xCenter The x-coordinate of the mobility region center.
              * @param yCenter The y-coordinate of the mobility region center.
              */
-            void SetClusterMemberMobility(NodeContainer& clusterMembers, double xCenter, double yCenter);      
-
-            // void SetClusterHeadMobility(NodeContainer& clusterHeads, double x, double y, uint32_t nClusterHeads, double radius);        
-            // void ApplyMobilityP2P(FANETTopologyHelper* fanet);   
+            void SetClusterMemberMobility(NodeContainer& clusterMembers, double xCenter, double yCenter, double angle);      
 
         private:
+            /// @brief Helper to set the mobility of the nodes
             MobilityHelper mobility;
-            
-            double m_centerX;
-            double m_centerY;
+
+            /// @brief Method to set the cluster nodes in a line with set spacing in between them
+            /// @param clusterMembers NodeContainer storing the nodes belonging to the clusters
+            /// @param startX X position of the first node
+            /// @param startY Y position of the first node
+            /// @param spacing Spacing between the cluster nodes
+            /// @param angle Angle with respect to the gdt of the first node
+            void SetClusterMembersInLineWithAngle(NodeContainer& clusterMembers, double startX, double startY,
+                                                    double spacing, double angle);
     };
 }
 

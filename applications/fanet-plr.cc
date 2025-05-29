@@ -7,11 +7,12 @@
 #include "ns3/cluster-node-app.h"
 #include "ns3/FANETAddressHelper.h"
 #include "ns3/fanet-network-statistic.h"
+#include "ns3/fanet-simulation-config.h"
 
-
+// Current most of the methods in this manager has alot of lines might want to break it into small methods in the future
 namespace ns3
 {
-    NS_LOG_COMPONENT_DEFINE("FANETPlr");
+    NS_LOG_COMPONENT_DEFINE("PLRManager");
 
     PLRTracker PLRManager::m_plrTracker;
 
@@ -44,7 +45,6 @@ namespace ns3
         m_packetsSentPLR.assign(nNodes, 0);
         m_seqNumRcv.resize(nNodes);
 
-        m_retryCount.assign(nNodes, 0);
         m_timeout = timeout;
         m_maxRetries = maxRetries;
         m_fanet = fanet;
@@ -80,7 +80,8 @@ namespace ns3
             m_seqNumRcv[nodeId].insert(seqNum);
         } 
         // handling for incorrect sequence of plr packets e.g. receive seq 2->3->4->1
-        //if this occured, it means that the other node has scheduled a new PLR test
+        //if this occured, check for the possibility of an out of orther sequence in the test
+        // if the sequence number has already been received it indicates a new test has been initiated
         else 
         {
             if (m_seqNumRcv[nodeId].count(seqNum) == 0)
@@ -107,7 +108,7 @@ namespace ns3
             << app->GetNode()->GetId() << " received PLR packet from Node " << header->GetNodeId() << " (Seq no. = " << seqNum << ") . Current PLR: " << CalculatePLR(nodeId) * 100 << "%");
 
         //HandleNetworkBroadcast(app, header, packet, from);
-        FANETCommunication::HandleNetworkBroadcast(app, header, packet, from);
+        FANETCommunication::HandleNetworkBroadcast(app, header, packet);
     }
 
     void PLRManager::HandleRequest(Ptr<FANETApplication> app, FANETHeader* header, Ptr<Packet> packet, Address from)
@@ -118,21 +119,10 @@ namespace ns3
         Ipv4Address senderIp;
         if (header->GetIsBroadcast())
         {
-            // if (!header->GetIsBroadcastForwarding())
-            //     senderIp = InetSocketAddress::ConvertFrom(from).GetIpv4();
-            // else senderIp = header->GetBroadCastFrom();
             senderIp = header->GetBroadCastFrom();
         }
         else
             senderIp = InetSocketAddress::ConvertFrom(from).GetIpv4();
-
-        double plr = CalculatePLR(header->GetNodeId());
-        app->netStatManager->m_networkStatisticInfo->StoreRxPLR(header->GetNodeId(), plr, Simulator::Now().GetSeconds());
-        m_plrTracker.AddPLR(plr);
-        m_seqNumRcv[header->GetNodeId()].clear();
-        m_expectedSeqPLR[header->GetNodeId()] = 0;
-        m_lostPacketsPLR[header->GetNodeId()] = 0;
-        m_receivedPacketsPLR[header->GetNodeId()] = 0;
         
         NS_LOG_INFO("At time " << Simulator::Now().GetSeconds() 
             << "s, Node " << app->GetNode()->GetId() 
@@ -140,26 +130,43 @@ namespace ns3
             << " request from Node " << header->GetNodeId());
         
         if (header->GetService() == PLR_UPDATE)
+        {
+            double plr = CalculatePLR(header->GetNodeId());
+
+            // Store the PLR data into its on RxPLR
+            app->netStatManager->m_networkStatisticInfo->StoreRxPLR(header->GetNodeId(), plr, Simulator::Now().GetSeconds());
+            m_plrTracker.AddPLR(plr);
+
+            // Clear the vectors to prepare for the next test
+            m_seqNumRcv[header->GetNodeId()].clear();
+            m_expectedSeqPLR[header->GetNodeId()] = 0;
+            m_lostPacketsPLR[header->GetNodeId()] = 0;
+            m_receivedPacketsPLR[header->GetNodeId()] = 0;
             Simulator::ScheduleNow(&PLRManager::SendResponse, this, app, header->GetNodeId(), senderIp, RequestType::NETSTAT_UPDATE);
+        }
         else
             Simulator::ScheduleNow(&PLRManager::SendResponse, this, app, header->GetNodeId(), senderIp, RequestType::NETSTAT_QUERY);
 
-        FANETCommunication::HandleNetworkBroadcast(app, header, packet, from);
+        FANETCommunication::HandleNetworkBroadcast(app, header, packet);
     }
 
     void PLRManager::HandleResponse(Ptr<FANETApplication> app, FANETHeader* header, Ptr<Packet> packet, Address from)
     {
+        // PLR Update Handler
         if (header->GetService() == ServiceType::PLR_UPDATE)
         {
             double plr;
             packet->CopyData(reinterpret_cast<uint8_t*>(&plr), sizeof(plr));
 
+            // Reset vectors for next test
             m_packetsSentPLR[header->GetNodeId()] = 0;
             m_sequenceNumberPLR[header->GetNodeId()] = 0;
             
-
+            // Store the txPLR into its own storage
             app->netStatManager->m_networkStatisticInfo->StoreTxPLR(header->GetNodeId(), plr, Simulator::Now().GetSeconds());
         }
+
+        // PLR Query Handler
         else 
         {
             std::string plrString;
@@ -168,7 +175,8 @@ namespace ns3
             packet->CopyData(reinterpret_cast<uint8_t*>(&plrString[0]), packetSize);
 
             json parsed;
-            if (FANETCommunication::doCompressString)
+            // Handle compression
+            if (FANETSimulationConfig::GetInstance()->baseConfig.enableCompression)
             {
                 std::string decompressedPlrString = FANETCommunication::DecompressString(plrString);
                 parsed = json::parse(decompressedPlrString);
@@ -176,13 +184,17 @@ namespace ns3
             else
                 parsed = json::parse(plrString);
 
+            // Store the received collated PLR data
             std::map<uint32_t, PLRData> nodePLR;
             for (const auto& [nodeIdStr, plrData] : parsed.items())
             {
                 uint32_t nodeId = static_cast<uint32_t>(std::stoul(nodeIdStr));
                 nodePLR[nodeId] = PLRData{.plr = plrData["plr"], .lastUpdated = plrData["lastUpdated"]};
             }
+            // Store in the aggregated TxPLR storage
             app->netStatManager->m_networkStatisticInfo->StoreNetworkTxPLR(header->GetNodeId(), nodePLR);
+
+            // Store own PLR data
             app->netStatManager->m_networkStatisticInfo->StoreNetworkTxPLR(app->GetNode()->GetId(), app->netStatManager->m_networkStatisticInfo->GetOwnTxPLR());
         }
 
@@ -191,6 +203,7 @@ namespace ns3
                     << (header->GetService() == PLR_UPDATE ? "update" : "query")
                     << " response from Node " << header->GetNodeId());
 
+        // Cancel timeout request now that the response packet has been received
         auto &requests = m_timeoutEvent[header->GetNodeId()];
         RequestType type = header->GetService() == ServiceType::PLR_UPDATE ? RequestType::NETSTAT_UPDATE : RequestType::NETSTAT_QUERY;
         auto it = std::find_if(requests.begin(), requests.end(), [type](const RequestEvent &event) { return event.type == type; });
@@ -206,8 +219,8 @@ namespace ns3
 
     void PLRManager::SendRequest(Ptr<FANETApplication> app, uint32_t nodeId, Ipv4Address destAddress, RequestType type)
     {
+        // Create Header according to the request type
         FANETHeader header;
-
         if (type == RequestType::NETSTAT_UPDATE)
         {
             header = app->CreateHeader(REQUEST, PLR_UPDATE, destAddress);
@@ -220,13 +233,17 @@ namespace ns3
         Ptr<Packet> packet = Create<Packet>();
         packet->AddHeader(header);
 
+        // If GDT wants to send to all its cluster heads
         if (nodeId == 0 && destAddress == Ipv4Address("0.0.0.0"))
         {
             Ptr<GDTApp> gdtApp = DynamicCast<GDTApp>(app);
+
+            // Send the packet to all the cluster head. NOTE: This is a P2P
             gdtApp->SendPacketToClusterHeads(packet);
             NS_LOG_INFO("At time " << Simulator::Now().GetSeconds() << "s, GDT Node " 
                 << app->GetNode()->GetId() << " sent PLR " << (type == RequestType::NETSTAT_UPDATE ? "update" : "query") << " request to Cluster Heads");
 
+            // Set up the timeout event for all the cluster heads
             for (size_t i = 0; i < gdtApp->CHAddresses.size(); i++)
             {
                 uint64_t reqId = GenerateRequestId();
@@ -248,6 +265,10 @@ namespace ns3
             << " sent PLR " << (type == RequestType::NETSTAT_UPDATE ? "update" : "query")
             << " request to " << nodeId);
 
+        // Set up timeout event accordingly depending on the destAddress
+        // if broadcast, set up the timeout even for all the nodes
+        // if cluster broadcast set up the timeout even for only the cluster node
+        // if p2p, only set it up for that node
         if (destAddress.IsBroadcast())
         {
             for (uint32_t i = 0; i < m_fanet->allNodes.GetN(); i++)
@@ -301,6 +322,7 @@ namespace ns3
 
     void PLRManager::ResendRequest(Ptr<FANETApplication> app, uint32_t nodeId, Ipv4Address destAddress, std::vector<RequestEvent>::iterator it)
     {
+        // Recreate the packet with the correct request type
         FANETHeader header;
         Ptr<Packet> packet;
         if (it->type == RequestType::NETSTAT_UPDATE)
@@ -318,10 +340,12 @@ namespace ns3
             NS_LOG_INFO("At time " << Simulator::Now().GetSeconds() << "s, Node " 
                 << app->GetNode()->GetId() << " sent Latency query request to Node " << nodeId);
         }
-
         packet->AddHeader(header);
+
+        // Send the packet
         int result = FANETCommunication::SendPacket(app, packet, destAddress);
 
+        // Set up the timeout event for request
         it->timeoutEvent = Simulator::Schedule(Seconds(m_timeout), &PLRManager::HandleTimeout, this, app, nodeId, it->requestId);
     }
 
@@ -339,6 +363,7 @@ namespace ns3
 
     void PLRManager::SendData(Ptr<FANETApplication> app, uint32_t nodeId, Ipv4Address destAddress, uint32_t pktsToSend, double interval)
     {
+        // Send the PLR data packet with increment seq no. until pktsToSend is reached
         if (m_packetsSentPLR[nodeId] < pktsToSend)
         {
             FANETHeader header = app->CreateHeader(DATA, PLR, destAddress);
@@ -346,6 +371,7 @@ namespace ns3
             Ptr<Packet> packet = Create<Packet>((uint8_t*) &m_sequenceNumberPLR[nodeId], sizeof(uint32_t));
             packet->AddHeader(header);
 
+            // For when GDT wants to send to all its cluster heads
             if (nodeId == 0 && destAddress == Ipv4Address("0.0.0.0"))
             {
                 Ptr<GDTApp> gdtApp = DynamicCast<GDTApp>(app);
@@ -381,7 +407,7 @@ namespace ns3
                     << m_sequenceNumberPLR[nodeId] << ") Node " << nodeId);
             }
 
-
+            // Increment the seq no. for each node depending on dest addr.
             if (destAddress.IsBroadcast())
             {
                 for (size_t i = 0; i < m_sequenceNumberPLR.size(); i++)
@@ -413,13 +439,17 @@ namespace ns3
                 m_packetsSentPLR[nodeId]++;
             } 
 
-
+            // Schedule the next sending of the data packet
             Simulator::Schedule(Seconds(interval), &PLRManager::SendData, this, app, nodeId, destAddress, pktsToSend, interval);
         } 
+
+        // When all the data packets have been sent for that node
         else 
         {
+            // Reset the number of packets that have been sent
             m_packetsSentPLR[nodeId] = 0;
             NS_LOG_DEBUG("All PLR packets have been sent");
+            // Send the update request to obtain the TxPLR from this node to the target node
             SendRequest(app, nodeId, destAddress, RequestType::NETSTAT_UPDATE);
         }
     }
@@ -431,17 +461,19 @@ namespace ns3
 
         if (type == RequestType::NETSTAT_UPDATE)
         {
+            // Send the updated RxPLR to the node that started test
             header = app->CreateHeader(PacketType::RESPONSE, ServiceType::PLR_UPDATE, destAddress);
             std::map<uint32_t, PLRData> rxPLR = app->netStatManager->m_networkStatisticInfo->GetRxPLR();
             double plr = rxPLR.at(nodeId).plr;
-            //app->netStatManager->m_networkStatisticInfo->StoreRxPLR(nodeId, plr, Simulator::Now().GetSeconds());
             packet = Create<Packet>(reinterpret_cast<const uint8_t*>(&plr), sizeof(double));
         }
         else
         {
             header = app->CreateHeader(PacketType::RESPONSE, ServiceType::PLR_QUERY, destAddress);
             std::string plrJsonStr = app->netStatManager->m_networkStatisticInfo->GetTxPLRJsonStr();
-            if (FANETCommunication::doCompressString)
+
+            // Compress the str if flag is true
+            if (FANETSimulationConfig::GetInstance()->baseConfig.enableCompression)
             {
                 std::string compressedPlrJsonStr = FANETCommunication::CompressString(plrJsonStr);
                 packet = Create<Packet>(reinterpret_cast<const uint8_t*>(compressedPlrJsonStr.data()), compressedPlrJsonStr.size());

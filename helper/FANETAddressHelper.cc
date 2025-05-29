@@ -18,7 +18,7 @@ namespace ns3
 
     }
 
-    void FANETAddressHelper::SetUp(Ipv4Address network, Ipv4Address linkNetwork, Ipv4Mask mask, uint32_t nClusters){
+    void FANETAddressHelper::SetUp(Ipv4Address network, Ipv4Address linkNetwork, Ipv4Mask mask){
         this->network = network;
         this->linkNetwork = linkNetwork;
         this->mask = mask;
@@ -70,24 +70,6 @@ namespace ns3
 
         return;
     }
-
-    // void FANETAddressHelper::SetBases(std::vector<NetDeviceContainer> clustersDevices, std::vector<NetDeviceContainer> GDTtoCHLinksDevices){
-    //     for (size_t i = 0; i < clustersDevices.size(); i++){
-    //         ipv4.SetBase(network, mask);
-    //         Ipv4InterfaceContainer clusterInterface = ipv4.Assign(clustersDevices[i]);
-    //         clustersInterfaces.push_back(clusterInterface);
-    //         IncrementNetwork();
-    //     }
-
-    //     for (size_t i = 0; i < GDTtoCHLinksDevices.size(); i++){
-    //         ipv4.SetBase(network, mask);
-    //         Ipv4InterfaceContainer linkInterface = ipv4.Assign(GDTtoCHLinksDevices[i]);
-    //         GDTtoCHLinksInterfaces.push_back(linkInterface);  
-    //         IncrementNetwork();
-    //     }
-
-    //     Ipv4GlobalRoutingHelper::PopulateRoutingTables();
-    // }
 
     void FANETAddressHelper::SetBases(NetDeviceContainer GDTDevice, std::vector<NetDeviceContainer> clustersDevices, std::vector<std::vector<NetDeviceContainer>> clustersLinkDevices)
     {
@@ -181,7 +163,6 @@ namespace ns3
             Ptr<Ipv4> ipv4 = node->GetObject<Ipv4>();
             if (ipv4)
             {
-                // Assuming you want the first non-loopback address
                 for (uint32_t i = 0; i < ipv4->GetNInterfaces(); ++i)
                 {
                     for (uint32_t j = 0; j < ipv4->GetNAddresses(i); ++j)

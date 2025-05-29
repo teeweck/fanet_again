@@ -6,6 +6,7 @@
 #include "ns3/FANETTopologyHelper.h"
 #include "ns3/FANETAddressHelper.h"
 #include "ns3/FANETAnimationHelper.h"
+#include "ns3/fanet-simulation-config.h"
 
 
 #include <cstdint>
@@ -23,20 +24,15 @@ namespace ns3
      */
     class FANETDeviceHelper : public Object {
     private:
+        /// @brief Method to create propagation loss model with configurations obtained from the config file
+        /// @param model Propagation Loss Model to use
+        /// @return Pointer to the PropagationLossModel created
+        static Ptr<ns3::PropagationLossModel> CreatePropLossModel(std::string model);
 
-        double m_CHUpdateInterval;
-        double m_txPowerStart;
-        double m_txPowerEnd;
-
-        WifiStandard clusterWifiStandard = WIFI_STANDARD_80211b; /**< WiFi standard used for clusters. */
-        std::string clusterWifiChannelPropagationDelay; /**< Propagation delay model for cluster WiFi channels. */
-        std::string clusterPropagationLossModel; /**< Propagation loss model for clusters. */
-        std::string clusterMacType; /**< MAC type used for cluster devices. */
-
-        WifiStandard linkWifiStandard = WIFI_STANDARD_80211b; /**< WiFi standard used for links. */
-        std::string linkWifiChannelPropagationDelay; /**< Propagation delay model for link WiFi channels. */
-        std::string linkPropagationLossModel; /**< Propagation loss model for links. */
-        std::string linkMacType; /**< MAC type used for link devices. */
+        /// @brief Method to create propagation delay model with configurations obtained from the config file
+        /// @param model Propagation Delay Model to use
+        /// @return Pointer to the PropagationDelayModel created
+        static Ptr<ns3::PropagationDelayModel> CreatePropDelayModel(std::string model);
 
     public:
         WifiHelper wifi; /**< WiFi helper for device configuration. */
@@ -58,15 +54,6 @@ namespace ns3
          */
         ~FANETDeviceHelper();
 
-        /**
-         * @brief Configures default WiFi settings.
-         */
-        void DefaultWifi();
-
-        /**
-         * @brief Configures TDMA-based WiFi settings.
-         */
-        void TdmaWifi();
 
         /**
          * @brief Sets up WiFi for the GDT node.
@@ -116,12 +103,19 @@ namespace ns3
          */
         void NotifyCHStatusChange(Ptr<Node> node, std::string status);
 
+        /// @brief Method to populate the Mac : nodeId map 
+        /// @param allNodes NodeContainer containing all the nodes in the network
         static void MapMacToNodeId(NodeContainer allNodes);
 
+        /// @brief Method to obtain the nodeId from the Mac : nodeId map
+        /// @param mac Mac Address to search for in the map
         static int GetNodeIdFromMac(Mac48Address mac);
 
+        /// @brief Method to print the mac address of the node
+        /// @param node Pointer to the node of interest
         static void PrintMacAddresses(Ptr<Node> node);
 
+        /// @brief Method to print the Mac : NodeId map
         static void PrintMacToNodeIdMap();
     }; 
 }

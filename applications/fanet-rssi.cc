@@ -9,10 +9,13 @@
 #include "ns3/FANETHeader.h"
 #include "ns3/FANETDeviceHelper.h"
 #include "ns3/fanet-network-statistic-info.h"
+#include "ns3/fanet-simulation-config.h"
 
 #include <sstream>   
 #include <iomanip>   
 
+
+// Future work to add the noise as well
 namespace ns3
 {
     RSSITracker RSSIManager::m_rssiTracker;
@@ -29,32 +32,22 @@ namespace ns3
         Ptr<Node> receiverNode = rssiManager->GetObject<Node>();
         uint32_t receiverId = receiverNode->GetId();
 
-        
-
         WifiMacHeader hdr;
         Ptr<Packet> copy = packet->Copy();
 
-
-
         if (copy->PeekHeader(hdr)) {
             if (hdr.IsAck() || hdr.IsCts() || hdr.IsRts()) {
-            // Ignore control frames
-            return;
-        }
+                // Ignore control frames
+                return;
+            }
 
             Mac48Address sender = hdr.GetAddr2(); 
             int nodeId = FANETDeviceHelper::GetNodeIdFromMac(sender);
 
-            //NS_LOG_INFO("At time " << Simulator::Now().GetSeconds() <<", Node " << receiverId << " Received packet from: " << nodeId << " with RSSI: " << rssi);
-             
-            //
-            // Forward it to your manager
-            //rssiManager->LogMeasuredRSSI(rssi, Simulator::Now().GetSeconds(), sender);
-
+            /// Store the RSSI data
             Ptr<NetworkStatisticInfo> netStatInfo = receiverNode->GetObject<NetworkStatisticInfo>();
             netStatInfo->StoreRSSI(nodeId, rssi, Simulator::Now().GetSeconds());
         }
-
     }
 
 
@@ -64,6 +57,8 @@ namespace ns3
     {
 
         Ptr<Node> node = app->GetNode();
+
+        // For every device on this node, attach the trace 
         for (uint32_t i = 0; i < node->GetNDevices(); i++)
         {
             Ptr<NetDevice> dev = app->GetNode()->GetDevice(i);
@@ -71,15 +66,12 @@ namespace ns3
             if (wifiDev)
             {
                 Ptr<WifiPhy> phy = wifiDev->GetPhy();
-                // Use MakeCallback with the correct signature for the callback
                 phy->TraceConnectWithoutContext("MonitorSnifferRx",
-                    MakeBoundCallback(&RSSITraceForwarder, this)); // Use member function reference
+                    MakeBoundCallback(&RSSITraceForwarder, this)); 
             }
         }
 
     }
-
-
 
     TypeId RSSIManager::GetTypeId()
     {
@@ -92,7 +84,6 @@ namespace ns3
     }
 
     RSSIManager::RSSIManager()
-        : m_txPower(20.0)
     {
 
     }
@@ -102,11 +93,8 @@ namespace ns3
 
     }
 
-    void RSSIManager::Setup(double txPower, uint32_t nNodes, Ptr<FANETTopologyHelper> fanet, double timeout, uint32_t maxRetries)
+    void RSSIManager::Setup(uint32_t nNodes, Ptr<FANETTopologyHelper> fanet, double timeout, uint32_t maxRetries)
     {
-        m_txPower = txPower;
-        m_propModel = CreateObject<FriisPropagationLossModel>();
-
         m_retryCount.assign(nNodes, 0);
         m_timeoutEvent.resize(nNodes);
         m_timeout = timeout;
@@ -122,9 +110,6 @@ namespace ns3
         Ipv4Address senderIp;
         if (header->GetIsBroadcast())
         {
-            // if (!header->GetIsBroadcastForwarding())
-            //     senderIp = InetSocketAddress::ConvertFrom(from).GetIpv4();
-            // else senderIp = header->GetBroadCastFrom();
             senderIp = header->GetBroadCastFrom();
         }
         else
@@ -137,7 +122,7 @@ namespace ns3
         SendResponse(app, header->GetNodeId(), senderIp);
 
         //HandleNetworkBroadcast(app, header, packet, from);
-        FANETCommunication::HandleNetworkBroadcast(app, header, packet, from);
+        FANETCommunication::HandleNetworkBroadcast(app, header, packet);
     }
 
     void RSSIManager::HandleResponse(Ptr<FANETApplication> app, FANETHeader* header, Ptr<Packet> packet, Address from)
@@ -148,7 +133,8 @@ namespace ns3
         rssiString.resize(packetSize);  // Resize string to match the packet size
         packet->CopyData(reinterpret_cast<uint8_t*>(&rssiString[0]), packetSize);
 
-        if (FANETCommunication::doCompressString)
+        // Decompress if neccessary 
+        if (FANETSimulationConfig::GetInstance()->baseConfig.enableCompression)
         {
             rssiString = FANETCommunication::DecompressString(rssiString);
         }
@@ -163,27 +149,16 @@ namespace ns3
             m_rssiTracker.RecordRSSI(rssiData["rssi"]);
         }
 
+        std::map<uint32_t, ns3::RSSIData> ownRssi = app->netStatManager->m_networkStatisticInfo->GetOwnRSSI();
+        for (const auto& entry : ownRssi) {
+            const ns3::RSSIData& rssiData = entry.second;
+            m_rssiTracker.RecordRSSI(rssiData.rssi);  
+        }
+
         app->netStatManager->m_networkStatisticInfo->StoreNetworkRSSI(header->GetNodeId(), nodeRSSI);
         app->netStatManager->m_networkStatisticInfo->StoreNetworkRSSI(app->GetNode()->GetId(), app->netStatManager->m_networkStatisticInfo->GetOwnRSSI());
 
-
-        // Parse the string into individual RSSI values
-        // std::vector<double> rssiList;
-        // std::istringstream ss(rssiString);
-        // std::string rssiValue;
-        // while (std::getline(ss, rssiValue, ' ')) {
-        //     try {
-        //         // Convert each space-separated value to double
-        //         rssiList.push_back(std::stod(rssiValue));
-        //     } catch (const std::invalid_argument& e) {
-        //         NS_LOG_WARN("Invalid RSSI value received: " << rssiValue);
-        //     }
-        // }
-
-        //StoreRSSI(header->GetNodeId(), rssiList, Simulator::Now().GetSeconds());
-
-        //m_RSSIStorage[header->GetNodeId()] = rssiList;
-
+        // Cancel the timeout event for that node
         if (m_timeoutEvent[header->GetNodeId()].IsRunning())
         {
             Simulator::Cancel(m_timeoutEvent[header->GetNodeId()]);
@@ -194,31 +169,16 @@ namespace ns3
         NS_LOG_INFO("At time " << Simulator::Now().GetSeconds() 
             << "s, Node " << app->GetNode()->GetId() 
             << " received RSSI from Node " << header->GetNodeId());
-    
-   
-
-        // for (uint32_t i = 0; i < m_networkRSSI.size(); ++i)
-        // {
-        //     if (!m_networkRSSI[i].rssi.empty())
-        //     {
-        //         std::ostringstream oss;
-        //         for (double val : m_networkRSSI[i].rssi)
-        //         {
-        //             oss << val << " ";
-        //         }
-        //         NS_LOG_INFO("Node " << i << " RSSI values: " << oss.str());
-        //     }
-        // }
-
     }
 
-    int RSSIManager::SendRequest(Ptr<FANETApplication> app, uint32_t nodeId, Ipv4Address destAddress)
+    void RSSIManager::SendRequest(Ptr<FANETApplication> app, uint32_t nodeId, Ipv4Address destAddress)
     {
         FANETHeader header = app->CreateHeader(REQUEST, RSSI_QUERY, destAddress);
 
         Ptr<Packet> packet = Create<Packet>();
         packet->AddHeader(header);
 
+        // For when GDT wants to send the query request to all its cluster heads
         if (nodeId == 0 && destAddress == Ipv4Address("0.0.0.0"))
         {
             Ptr<GDTApp> gdtApp = DynamicCast<GDTApp>(app);
@@ -230,12 +190,13 @@ namespace ns3
             {
                 m_timeoutEvent[FANETAddressHelper::GetNodeIdFromIpv4(gdtApp->CHAddresses[i])];
             }
-            return 1;
+            return;
         }
 
-
+        // Send the packet
         int sentBytes = FANETCommunication::SendPacket(app, packet, destAddress);
 
+        // Set up the timeout event for the nodes accordingly base on the destAddress
         if (destAddress.IsBroadcast())
         {
             for (uint32_t i = 0; i < m_fanet->allNodes.GetN(); i++)
@@ -264,10 +225,10 @@ namespace ns3
         NS_LOG_INFO("At time " << Simulator::Now().GetSeconds() 
             << "s, Node " << app->GetNode()->GetId() 
             << " sent RSSI request to " << nodeId);
-        return sentBytes;
+        return;
     }
 
-    int RSSIManager::SendResponse(Ptr<FANETApplication> app, uint32_t nodeId, Ipv4Address destAddress)
+    void RSSIManager::SendResponse(Ptr<FANETApplication> app, uint32_t nodeId, Ipv4Address destAddress)
     {
         FANETHeader header = app->CreateHeader(RESPONSE, RSSI_QUERY, destAddress);
 
@@ -277,7 +238,7 @@ namespace ns3
         Ptr<NetworkStatisticInfo> netStatInfo = app->netStatManager->m_networkStatisticInfo;
         std::string rssiStr = netStatInfo->GetRSSIJsonStr();
 
-        if (FANETCommunication::doCompressString)
+        if (FANETSimulationConfig::GetInstance()->baseConfig.enableCompression)
         {
             rssiStr = FANETCommunication::CompressString(rssiStr);
         }
@@ -296,19 +257,12 @@ namespace ns3
                 << " sent RSSI response to Node " << nodeId);
         }
         
-        return sentBytes;
+        return;
     }
     
     void RSSIManager::QueryNodeRssiData(Ptr<FANETApplication> app, double startTime, uint32_t nodeId, Ipv4Address destAddress)
     {
         Simulator::Schedule(Seconds(startTime), &RSSIManager::SendRequest, this, app, nodeId, destAddress);
-    }
-
-    double RSSIManager::CalculateRSSI(Ptr<Node> srcNode, Ptr<Node> targetNode)
-    {
-        Ptr<MobilityModel> srcMob = srcNode->GetObject<MobilityModel>();
-        Ptr<MobilityModel> targetMob = targetNode->GetObject<MobilityModel>();
-        return m_propModel->CalcRxPower(m_txPower, srcMob, targetMob);
     }
 
     void RSSIManager::HandleTimeout(Ptr<FANETApplication> app, uint32_t nodeId)

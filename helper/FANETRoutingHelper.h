@@ -37,10 +37,17 @@ namespace ns3
             void InstallInternetStackToAllNodes(NodeContainer nodes);
 
         public:
+            /// @brief Constructor
             FANETRoutingHelper();
+
+            /// @brief Destructor
             ~FANETRoutingHelper();
 
             static TypeId GetTypeId();
+
+            /// @brief Method to set the routing protocol to be installed to the nodes
+            /// @param protocol Routing protocol to use
+            void SetRoutingProtocol(RoutingProtocol protocol);
 
             // Methods to set the routing protocol used
             /**
@@ -60,8 +67,9 @@ namespace ns3
              * @param nodes The container of nodes to configure.
              */
             void SetDSDV(NodeContainer nodes);
-            //void SetDSR(NodeContainer nodes);
-
+            
+            /// @brief 
+            /// @return 
             RoutingProtocol GetRoutingProtocol();
 
             void InstallRoutingProtocol(NodeContainer nodes);
