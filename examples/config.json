@@ -1,6 +1,6 @@
 {
-  "nClusters": 3,
-  "nClusterNodes": "3 3 3",
+  "nClusters": 5,
+  "nClusterNodes": "6 6 6 6 6",
   "cycleDuration": 200,
   "filename": "hello.xml",
   "simulationDuration": 40,
@@ -16,20 +16,61 @@
   },
   "fanetDevices": {
     "chUpdateInterval": 5.0,
-    "clusterWifiStandard": "WIFI_STANDARD_80211a",
-    "clusterWifiChannelPropagationDelay": "ns3::ConstantSpeedPropagationDelayModel",
-    "clusterPropagationLossModel": "ns3::FriisPropagationLossModel",
-    "clusterMacType": "ns3::TdmaWifiMac",
-    "linkWifiStandard": "WIFI_STANDARD_80211a",
-    "linkWifiChannelPropagationDelay": "ns3::ConstantSpeedPropagationDelayModel",
-    "linkPropagationLossModel": "ns3::FriisPropagationLossModel",
-    "linkMacType": "ns3::TdmaWifiMac",
+    "wifiStandard": "WIFI_STANDARD_80211a",
+    "wifiChannelPropagationDelay": "ns3::ConstantSpeedPropagationDelayModel",
+    "propagationLossModel1": "ns3::FriisPropagationLossModel",
+    "propagationLossModel2": "nil",
+    "lossModelConfig" : {
+      "friis" : {
+        "frequency" : 5.150e9,
+        "systemLoss" : 1.0,
+        "minLoss" : 0.0
+      },
+      "twoRayGround" : {
+        "frequency" : 5.150e9,
+        "systemLoss" : 1.0,
+        "minDistance" : 0.5,
+        "heightAboveZ" : 0.0
+      },
+      "nakagami" : {
+        "distance1" : 80.0,
+        "distance2" : 200.0,
+        "m0" : 1.5,
+        "m1" : 0.75,
+        "m2": 0.75
+      },
+      "logDistance": {
+      "exponent": 2.0,
+      "referenceDistance": 1.0,
+      "referenceLoss": 40.0
+      }
+    },
+    "delayModelConfig" : {
+      "constantSpeed" : {
+        "speed" : 299792458
+      }
+    },
+    "macType": "ns3::TdmaWifiMac",
     "txPowerStart": 40.0,
-    "txPowerEnd": 40.0
+    "txPowerEnd": 40.0,
+    "rxSensitivity": -150.0
+
   },
   "mobility": {
-    "centerX": 200.0,
-    "centerY": 200.0
+    "gdtX": 1000.0,
+    "gdtY": 1000.0,
+    "radius": 3000.0,
+    "clusterMobilityType": "random",
+    "randomMobilityConfig": {
+      "clusterPlacementRadius": 3000.0,
+      "mobilityBoundRadius": 3500.0,
+      "minSpeed": 4.0,
+      "maxSpeed": 10.0,
+      "rxSensitivity": -150.0
+    },
+    "inLineMobilityConfig": {
+      "spacing": 20.0
+    }
   },
   "router": {
     "routingProtocol": "AODV",
