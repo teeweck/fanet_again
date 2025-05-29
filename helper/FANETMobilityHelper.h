@@ -48,7 +48,7 @@ namespace ns3
             static Ptr<Node> GetClosestNode(Ptr<Node> target, NodeContainer nodes);
 
             /**
-             * @brief Sets random mobility for cluster members within a specified sector.
+             * @brief Sets mobility for cluster members within a specified sector.
              * @param clusterMembers The NodeContainer with cluster member nodes.
              * @param xCenter The x-coordinate of the mobility region center.
              * @param yCenter The y-coordinate of the mobility region center.
